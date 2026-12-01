@@ -1,0 +1,31 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python scripts/validate.py
+      - run: python -m unittest discover -s tests -v
+      - name: Check JS syntax when prototype exists
+        run: find prototype -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -r -n1 node --check
+      - name: Run prototype tests when present
+        run: |
+          if [ -f prototype/package.json ]; then
+            cd prototype
+            if [ -f package-lock.json ]; then npm ci; fi
+            npm test --if-present
+          fi

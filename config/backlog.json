@@ -1,0 +1,79 @@
+[
+  {
+    "key": "PREVIS-01",
+    "title": "[PREVIS-01] Reloj central y controles de revisión",
+    "branch": "feature/animatic-clock",
+    "labels": [
+      "type:feature",
+      "phase:previs"
+    ],
+    "milestone": "v0.1-previs",
+    "body": "## Objetivo\nCrear reloj pausado/reanudable, estados y controles; servidor local documentado. Sin 3D.\n\n## Criterios de aceptación\n- [ ] Cumplir P01, P02, P12, P13 de docs/ACEPTACION.md.\n- [ ] Adjuntar resultados reales y limitaciones.\n- [ ] Revisión humana antes del merge.\n\n## Fuera de alcance\nArte definitivo, 3D y backend.\n\nRama sugerida: `feature/animatic-clock`.\n<!-- backlog:PREVIS-01 -->"
+  },
+  {
+    "key": "PREVIS-02",
+    "title": "[PREVIS-02] Hoguera y transición al santuario",
+    "branch": "feature/bonfire-intro",
+    "labels": [
+      "type:visual",
+      "phase:previs"
+    ],
+    "milestone": "v0.1-previs",
+    "body": "## Objetivo\nLlamarada, ascenso, negro, descenso de arriba abajo y caballero fijo de derecha a izquierda. Depende de PREVIS-01.\n\n## Criterios de aceptación\n- [ ] Cumplir P03, P04, P05, P18 de docs/ACEPTACION.md.\n- [ ] Adjuntar resultados reales y limitaciones.\n- [ ] Revisión humana antes del merge.\n\n## Fuera de alcance\nArte definitivo, 3D y backend.\n\nRama sugerida: `feature/bonfire-intro`.\n<!-- backlog:PREVIS-02 -->"
+  },
+  {
+    "key": "PREVIS-03",
+    "title": "[PREVIS-03] Inventario global y pausa de animaciones",
+    "branch": "feature/global-inventory",
+    "labels": [
+      "type:feature",
+      "phase:previs"
+    ],
+    "milestone": "v0.1-previs",
+    "body": "## Objetivo\nI global, ESC, tres vistas DSIII adaptadas, detalle, pausa y reanudación exactas. Depende de PREVIS-01.\n\n## Criterios de aceptación\n- [ ] Cumplir P08, P09, P15 de docs/ACEPTACION.md.\n- [ ] Adjuntar resultados reales y limitaciones.\n- [ ] Revisión humana antes del merge.\n\n## Fuera de alcance\nArte definitivo, 3D y backend.\n\nRama sugerida: `feature/global-inventory`.\n<!-- backlog:PREVIS-03 -->"
+  },
+  {
+    "key": "PREVIS-04",
+    "title": "[PREVIS-04] Herrería y tres impactos",
+    "branch": "feature/blacksmith",
+    "labels": [
+      "type:visual",
+      "phase:previs"
+    ],
+    "milestone": "v0.1-previs",
+    "body": "## Objetivo\nTres impactos antes de reveal; bucle posterior y carteles simples. Depende de PREVIS-01.\n\n## Criterios de aceptación\n- [ ] Cumplir P06, P18 de docs/ACEPTACION.md.\n- [ ] Adjuntar resultados reales y limitaciones.\n- [ ] Revisión humana antes del merge.\n\n## Fuera de alcance\nArte definitivo, 3D y backend.\n\nRama sugerida: `feature/blacksmith`.\n<!-- backlog:PREVIS-04 -->"
+  },
+  {
+    "key": "PREVIS-05",
+    "title": "[PREVIS-05] Contacto y navegación inversa",
+    "branch": "feature/summon-contact",
+    "labels": [
+      "type:feature",
+      "phase:previs"
+    ],
+    "milestone": "v0.1-previs",
+    "body": "## Objetivo\nContacto esquemático sin envío; retroceso simplificado. Depende de PREVIS-02 y 04.\n\n## Criterios de aceptación\n- [ ] Cumplir P07, P11 de docs/ACEPTACION.md.\n- [ ] Adjuntar resultados reales y limitaciones.\n- [ ] Revisión humana antes del merge.\n\n## Fuera de alcance\nArte definitivo, 3D y backend.\n\nRama sugerida: `feature/summon-contact`.\n<!-- backlog:PREVIS-05 -->"
+  },
+  {
+    "key": "PREVIS-06",
+    "title": "[PREVIS-06] Viaje, títulos de zona y blog",
+    "branch": "feature/bonfire-travel-blog",
+    "labels": [
+      "type:feature",
+      "phase:previs"
+    ],
+    "milestone": "v0.1-previs",
+    "body": "## Objetivo\nMarca Oscura al hero, blog tipo Obsidian, viaje bidireccional, banner de zona pausado por inventario. Depende de PREVIS-02 y 03.\n\n## Criterios de aceptación\n- [ ] Cumplir P10, P16, P17 de docs/ACEPTACION.md.\n- [ ] Adjuntar resultados reales y limitaciones.\n- [ ] Revisión humana antes del merge.\n\n## Fuera de alcance\nArte definitivo, 3D y backend.\n\nRama sugerida: `feature/bonfire-travel-blog`.\n<!-- backlog:PREVIS-06 -->"
+  },
+  {
+    "key": "PREVIS-07",
+    "title": "[PREVIS-07] Pruebas integradas y revisión de previs",
+    "branch": "test/navigation",
+    "labels": [
+      "type:test",
+      "phase:previs"
+    ],
+    "milestone": "v0.1-previs",
+    "body": "## Objetivo\nEjecutar criterios completos, evidencias visuales y feedback humano. Depende de las anteriores; no cerrar hito sin aprobación.\n\n## Criterios de aceptación\n- [ ] Cumplir P01–P18 de docs/ACEPTACION.md.\n- [ ] Adjuntar resultados reales y limitaciones.\n- [ ] Revisión humana antes del merge.\n\n## Fuera de alcance\nArte definitivo, 3D y backend.\n\nRama sugerida: `test/navigation`.\n<!-- backlog:PREVIS-07 -->"
+  }
+]

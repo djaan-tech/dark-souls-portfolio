@@ -1,0 +1,47 @@
+[
+  {
+    "name": "type:feature",
+    "color": "1d76db",
+    "description": "Nueva funcionalidad"
+  },
+  {
+    "name": "type:fix",
+    "color": "b60205",
+    "description": "Error"
+  },
+  {
+    "name": "type:visual",
+    "color": "7057ff",
+    "description": "Cambio artístico o de animación"
+  },
+  {
+    "name": "type:docs",
+    "color": "0075ca",
+    "description": "Documentación"
+  },
+  {
+    "name": "type:refactor",
+    "color": "fbca04",
+    "description": "Arquitectura o refactor"
+  },
+  {
+    "name": "type:test",
+    "color": "0e8a16",
+    "description": "Pruebas"
+  },
+  {
+    "name": "type:chore",
+    "color": "ededed",
+    "description": "Infraestructura"
+  },
+  {
+    "name": "phase:previs",
+    "color": "bfdadc",
+    "description": "Preproducción"
+  },
+  {
+    "name": "status:blocked",
+    "color": "d93f0b",
+    "description": "Bloqueado"
+  }
+]

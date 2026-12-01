@@ -1,0 +1,12 @@
+#!/bin/sh
+# Portable Git hook, also used by Git for Windows.
+if command -v python3 >/dev/null 2>&1 && python3 --version >/dev/null 2>&1; then
+  exec python3 scripts/repo.py hook pre-push
+elif command -v python >/dev/null 2>&1 && python --version >/dev/null 2>&1; then
+  exec python scripts/repo.py hook pre-push
+elif command -v py >/dev/null 2>&1; then
+  exec py -3 scripts/repo.py hook pre-push
+else
+  echo 'Python 3 requerido para verificar operaciones Git.' >&2
+  exit 1
+fi

@@ -1,0 +1,135 @@
+{
+  "note": "Propuestas editables, segundos, no timings aprobados",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "scroll": {
+    "thresholdPx": 60,
+    "rearmMs": 180
+  },
+  "easing": {
+    "camera": "easeInOutSine",
+    "impact": "easeOutCubic",
+    "fade": "linear"
+  },
+  "transitions": {
+    "T01": {
+      "duration": 4.9,
+      "burst": [
+        0,
+        0.5
+      ],
+      "rise": [
+        0.5,
+        1.8
+      ],
+      "black": [
+        1.8,
+        2.4
+      ],
+      "descend": [
+        2.4,
+        3.9
+      ],
+      "knightSlide": [
+        3.4,
+        4.9
+      ],
+      "aboutFade": [
+        4.3,
+        4.9
+      ],
+      "revealDirection": "top-to-bottom",
+      "knightDirection": "right-to-left"
+    },
+    "T02": {
+      "duration": 3.3,
+      "fade": [
+        0,
+        0.6
+      ],
+      "impactTimes": [
+        0.9,
+        1.65,
+        2.4
+      ],
+      "reveal": [
+        2.55,
+        3.3
+      ],
+      "loopPeriod": 1.4
+    },
+    "T03": {
+      "duration": 1.1
+    },
+    "T04": {
+      "duration": 1.8
+    },
+    "T05": {
+      "duration": 1.6,
+      "target": "BLOG",
+      "fadeOut": [
+        0,
+        0.6
+      ],
+      "black": [
+        0.6,
+        0.8
+      ],
+      "fadeIn": [
+        0.8,
+        1.6
+      ],
+      "zoneTitle": "GRANDES ARCHIVOS"
+    },
+    "reverse": {
+      "duration": 0.7
+    },
+    "inventory": {
+      "duration": 0.18,
+      "pauseMainClock": true
+    },
+    "contact": {
+      "duration": 0.25
+    },
+    "T06": {
+      "duration": 1.6,
+      "target": "SANTUARIO",
+      "fadeOut": [
+        0,
+        0.6
+      ],
+      "black": [
+        0.6,
+        0.8
+      ],
+      "fadeIn": [
+        0.8,
+        1.6
+      ],
+      "zoneTitle": "SANTUARIO DE ENLACE DEL FUEGO"
+    },
+    "zoneTitle": {
+      "duration": 2.4,
+      "fadeIn": [
+        0,
+        0.45
+      ],
+      "hold": [
+        0.45,
+        1.95
+      ],
+      "fadeOut": [
+        1.95,
+        2.4
+      ],
+      "start": "onTravelArrival",
+      "pauseWithInventory": true,
+      "nonBlocking": true
+    },
+    "detail": {
+      "duration": 0.12
+    }
+  }
+}

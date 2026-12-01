@@ -1,0 +1,26 @@
+[
+  {
+    "title": "v0.1-previs",
+    "description": "Animatic navegable de baja fidelidad"
+  },
+  {
+    "title": "v0.2-motion",
+    "description": "Animaciones y composiciones aprobadas"
+  },
+  {
+    "title": "v0.3-3d",
+    "description": "Escenarios y personajes tridimensionales"
+  },
+  {
+    "title": "v0.4-functional",
+    "description": "Inventario, blog y contacto funcionales"
+  },
+  {
+    "title": "v0.5-polish",
+    "description": "Pixelado, iluminación, sonido y optimización"
+  },
+  {
+    "title": "v1.0.0",
+    "description": "Portfolio definitivo"
+  }
+]

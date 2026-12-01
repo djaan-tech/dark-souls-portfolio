@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Animatic del portfolio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="page-width topbar-inner">
+      <a class="wordmark" href="./" aria-label="Inicio del animatic">Portfolio<span></span>Previsualización</a>
+      <button id="open-inventory" type="button" class="inventory-button" aria-haspopup="dialog" aria-keyshortcuts="I" disabled>
+        Inventario <kbd aria-hidden="true">I</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-width">
+    <div class="page-heading">
+      <h1>Animatic del portfolio</h1>
+      <div class="mode-switch" role="group" aria-label="Modo de reproducción">
+        <button id="mode-review" type="button" aria-pressed="true" disabled>Revisión</button>
+        <button id="mode-route" type="button" aria-pressed="false" disabled>Recorrido</button>
+      </div>
+    </div>
+
+    <p id="load-status" role="status">Cargando la configuración local…</p>
+    <noscript><p>Activa JavaScript para usar el reloj y los controles.</p></noscript>
+    <div class="workspace" id="workspace" hidden>
+      <section class="viewer" aria-labelledby="scene-title">
+        <header class="viewer-header">
+          <div>
+            <p class="label">Visor 2D</p>
+            <h2 id="scene-title"></h2>
+          </div>
+          <p class="viewer-status"><span aria-hidden="true"></span><span id="status" role="status"></span></p>
+        </header>
+        <div id="stage" class="stage" role="group" aria-label="Lienzo de previsualización" tabindex="0">
+          <div id="frames"></div>
+          <div class="stage-progress" aria-hidden="true"></div>
+        </div>
+        <p id="scene-description" class="scene-description"></p>
+
+        <div id="review-controls" class="transport">
+          <div class="playback" role="group" aria-label="Controles de revisión">
+            <button type="button" id="play" class="primary-button"><span id="play-icon" aria-hidden="true">▶</span><span id="play-label">Reproducir</span></button>
+            <button type="button" id="restart">Reiniciar</button>
+          </div>
+          <div class="timeline">
+            <div class="timeline-heading">
+              <label for="scrubber">Posición en la escena</label>
+              <span class="time"><span id="current-time"></span> / <span id="total-time"></span></span>
+            </div>
+            <input id="scrubber" type="range" min="0" max="0" step="1" value="0">
+          </div>
+        </div>
+
+        <div id="route-controls" class="transport" hidden>
+          <div class="playback" role="group" aria-label="Controles de recorrido">
+            <button type="button" id="back" aria-keyshortcuts="ArrowUp ArrowLeft PageUp"><span aria-hidden="true">↑</span> Anterior</button>
+            <button type="button" id="next" class="primary-button" aria-keyshortcuts="ArrowDown ArrowRight PageDown"><span aria-hidden="true">↓</span> Siguiente</button>
+          </div>
+          <div class="timeline">
+            <div class="timeline-heading">
+              <label for="route-progress">Avance de transición</label>
+              <span class="time" id="route-time"></span>
+            </div>
+            <progress id="route-progress" max="1" value="0"></progress>
+          </div>
+        </div>
+      </section>
+
+      <aside class="scenes" aria-labelledby="scene-list-heading">
+        <h2 id="scene-list-heading">Escenas</h2>
+        <ol id="scene-list"></ol>
+        <p id="mode-help" class="mode-help"></p>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="inventory" aria-labelledby="inventory-title" aria-describedby="inventory-note">
+    <div class="dialog-header">
+      <h2 id="inventory-title">Inventario provisional</h2>
+      <button type="button" id="close-inventory" aria-keyshortcuts="I Escape" autofocus>Cerrar <kbd aria-hidden="true">Esc</kbd></button>
+    </div>
+    <p id="inventory-note">El reloj está detenido. Al cerrar, volverás al mismo instante.</p>
+    <dl class="inventory-state">
+      <div><dt>Escena</dt><dd id="inventory-scene"></dd></div>
+      <div><dt>Instante</dt><dd id="inventory-time"></dd></div>
+    </dl>
+  </dialog>
+</body>
+</html>

@@ -8,6 +8,9 @@
     "thresholdPx": 60,
     "rearmMs": 180
   },
+  "review": {
+    "duration": 6
+  },
   "easing": {
     "camera": "easeInOutSine",
     "impact": "easeOutCubic",

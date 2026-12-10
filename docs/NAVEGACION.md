@@ -1,14 +1,22 @@
-# Navegación y estados
+# Navegación de la previs · revisión #8
 
-## Recorrido principal
-HERO → T01 (llamarada/ascenso/negro/descenso) → SANTUARIO → T02 (negro/tres golpes/revelación) → HERRERIA → T03 (fundido) → CONTACTO.
+El recorrido comienza en la hoguera original. El selector de escenas y el deslizador pertenecen al modo Revisión. Allí pueden inspeccionarse seis estados estables y ocho clips sin realizar primero el recorrido.
 
-## Ramas globales
-- I / botón accesible: desde toda escena, durante cualquier transición y desde el blog → INVENTARIO. Se conserva `sceneId`, `transitionId`, progreso, dirección, posición de scroll y estado previo. Pausar reloj, bucles y entradas de navegación. Cerrar mediante I o ESC (primero cerrar detalle activo si ESC). Restaurar estado antes de reactivar reloj. Scroll dentro de panel no mueve cámara. I no actúa en campos de texto. No abrir dos inventarios.
-- Marca oscura → T04 disolución en cenizas → HERO estable (sin repetir automáticamente la introducción). Clic en hoguera → menú de viaje → T05 → Grandes Archivos (banner de llegada) → árbol de notas a la izquierda y lectura a la derecha. Viaje de regreso desde el blog → T06 → SANTUARIO estable (banner de llegada); acceso mediante botón de viaje esquemático. Marca oscura sigue volviendo a HERO estable. El banner no se repite al cambiar de nota o cerrar inventario. I pausa también su reloj; salir de la zona lo cancela. Propuesta: desde una transición se cancela la anterior de forma controlada y la marca oscura tiene prioridad; si hay modal, cerrarlo primero.
-- Señal luminosa → formulario y enlaces (solo mock); ESC/clic exterior cierra y recupera foco. No enviar datos.
+| Origen | Entrada | Resultado |
+|---|---|---|
+| Hoguera inicial | Avanzar | T01 → Santuario. Al llegar se puede activar la marca del suelo para leer About me. |
+| Santuario | Rueda | T02. El desplazamiento cubre la escena desde abajo. Parar mantiene la cortina y retroceder la abre. Alcanzado el negro, el reloj reproduce tres golpes y la apertura radial. |
+| Santuario | Tecla o botón de avance | Reproduce automáticamente la cortina y la misma secuencia de golpes. |
+| Herrería | Avanzar | T03 → Contacto. Tocar la señal abre el formulario local. |
+| Hoguera inicial | `Viajar` → `Grandes Archivos` | T05 → hoguera de Grandes Archivos con el título `GRANDES ARCHIVOS`. El lector aún no se abre. |
+| Hoguera de Grandes Archivos | Avanzar de nuevo | T07 → lector de notas, con árbol a la izquierda y texto a la derecha. La rueda dentro del lector desplaza el contenido. |
+| Lector | Marca Oscura | T04 → hoguera de Grandes Archivos. |
+| Hoguera de Grandes Archivos | `Viajar` → `Santuario de Enlace del Fuego` | T06 → hoguera inicial con el título `SANTUARIO DE ENLACE DEL FUEGO`. Sigue en reposo al desaparecer el título; hace falta otro gesto para reproducir T01. |
+| Recorrido principal | Marca Oscura | T04 → hoguera original. |
+| Estado estable con predecesor | Retroceder | Fundido corto al estado anterior; los impactos no se reproducen al revés. |
 
-## Control del scroll
-Un gesto deliberado solicita avanzar/retroceder una escena. En modo recorrido, no vincular frames al scroll. Mientras se reproduce una transición, ignorar peticiones adicionales; al acabar, esperar un gesto nuevo (no acumular ni lanzar escenas por inercia). Retroceso: fundido corto a estado estable anterior; no invertir chispas o martillo. En blog y paneles, scroll convencional. El selector y scrub son controles internos de revisión, no navegación de producción.
+Las transiciones automáticas consumen un gesto. Se descartan nuevas solicitudes hasta terminar y se exige un gesto nuevo tras el rearme. La cortina inicial de T02 es la excepción vinculada a la rueda. Los botones permiten realizar el recorrido en pantalla táctil.
 
-Propuestas ajustables: umbral de rueda 60 px acumulados por gesto, 180 ms de rearme sin rueda, teclas flecha/página y botones táctiles equivalentes. En previsualización, ofrecer salto directo a cada escena para facilitar revisión. En producción prever navegación accesible y opción omitir intro.
+I o el botón abre el inventario desde cualquier escena, transición, banner o diálogo. Mientras está abierto se conserva escena, tiempo, desplazamiento y estado de reproducción. Esc cierra primero el detalle; I cierra el inventario. El foco vuelve al control de origen. I se puede escribir normalmente en campos de texto.
+
+Los títulos se muestran una vez por llegada de T05 o T06. Cambiar de nota, cerrar una capa o volver mediante la Marca no los reinicia. Abandonar la zona cancela el título.

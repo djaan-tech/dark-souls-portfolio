@@ -1,5 +1,3 @@
-# Referencias — Santuario / About me
+# Composición del Santuario
 
-https://darksouls.fandom.com/wiki/Firelink_Shrine_(Dark_Souls_III) — arquitectura conceptual.
-
-Enlace orientativo de la planificación anterior; no se ha verificado su disponibilidad en esta entrega. Añadir capturas propias con fuente y propósito. No incluirlas en el prototipo público.
+Referencia facilitada por el propietario: `maxresdefault.jpg`. El arco alto, el altar y la escalera comparten eje. Los arcos laterales, pilares y velas en niveles sostienen la simetría frontal. El esquema sitúa a la Guardiana en el lado derecho y reserva la entrada izquierda al caballero. La fotografía se conserva fuera del repositorio.

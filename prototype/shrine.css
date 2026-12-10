@@ -1,0 +1,50 @@
+#shrine-embers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+}
+#shrine-map {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  transform-origin: 50% 65%;
+}
+#shrine-map canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#shrine-map .shrine-light {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: max(44px, 5.3%);
+  height: max(44px, 8.5%);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  touch-action: manipulation;
+}
+#shrine-map .shrine-light:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  border-color: #e6cd9890;
+  background: radial-gradient(ellipse, transparent 38%, #ebd8a512);
+}
+#shrine-map .shrine-light:focus-visible { outline-offset: 2px; }
+#shrine-info {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem 1.25rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border);
+}
+#milestone-info { flex: 1 1 18rem; min-width: 0; }
+#milestone-info h2 { font-size: clamp(1.2rem, 2.2vw, 1.65rem); }
+#milestone-info p { margin: .35rem 0 0; }
+#milestone-info .shrine-meta { color: var(--muted); font-size: .83rem; }
+#milestone-info .shrine-meta::first-letter { text-transform: uppercase; }
+#milestone-info .shrine-description { max-width: 70ch; }

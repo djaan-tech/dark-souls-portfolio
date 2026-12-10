@@ -1,6 +1,8 @@
 import { createClock, createWheelGesture, scenes } from "./clock.mjs";
+import { drawScene } from "./motion.mjs";
+import { setupPanels, setupReader } from "./panels.mjs";
+import { createShrineView } from "./shrine-view.mjs";
 
-const byId = (id) => document.getElementById(id);
 const ui = Object.fromEntries([...document.querySelectorAll("[id]")].map((element) => [element.id, element]));
 const seconds = new Intl.NumberFormat("es", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 const formatTime = (ms) => `${seconds.format(ms / 1000)} s`;
@@ -9,6 +11,30 @@ const directions = new Map([
   ["ArrowDown", 1], ["ArrowRight", 1], ["PageDown", 1],
 ]);
 const textInputTypes = new Set(["text", "search", "email", "number", "password", "tel", "url"]);
+const sceneHints = {
+  hoguera: "Pulsa la hoguera para viajar o desplaza la rueda para iniciar la secuencia.",
+  santuario: "Pulsa el trono para descargar el CV, las velas del arco central para explorar la trayectoria o la marca del suelo para leer Sobre mí.",
+  herreria: "Pasa el cursor o el foco por los carteles. Continúa hacia la señal.",
+  contacto: "Pulsa la señal de saponita para abrir el contacto.",
+  "hoguera-archivos": "Pulsa la hoguera para viajar o avanza para abrir el lector.",
+  archivos: "Elige una nota del árbol. La Marca Oscura vuelve a la hoguera de los Archivos.",
+};
+const canvasDescriptions = {
+  hoguera: "Caballero sentado de espaldas frente a una hoguera, entre ruinas oscuras.",
+  santuario: "Escalinata frontal bajo una sucesión de arcos, con la Guardiana a la derecha.",
+  herreria: "Herrero y yunque en el centro de una fragua oscura.",
+  contacto: "Señal luminosa de saponita sobre un suelo oscuro.",
+  "hoguera-archivos": "Libros y estantes oscuros alrededor de una hoguera.",
+  archivos: "Grandes Archivos.",
+};
+
+const clamp = (value) => Math.min(1, Math.max(0, value));
+const interval = (time, [start, end]) => clamp((time - start) / (end - start));
+const curves = {
+  linear: (x) => x,
+  easeInOutSine: (x) => (1 - Math.cos(Math.PI * x)) / 2,
+  easeOutCubic: (x) => 1 - (1 - x) ** 3,
+};
 
 function setText(element, value) {
   if (element.textContent !== value) element.textContent = value;
@@ -20,31 +46,43 @@ function isTyping(target) {
     || (target instanceof HTMLInputElement && textInputTypes.has(target.type));
 }
 
+function position(element, x, y) {
+  element.style.setProperty("--x", `${x * 100}%`);
+  element.style.setProperty("--y", `${y * 100}%`);
+}
+
 async function setup() {
-  const response = await fetch("../config/timeline.json", { cache: "no-store" });
-  if (!response.ok) throw new Error(`No se pudo cargar config/timeline.json (HTTP ${response.status}).`);
-  const config = await response.json();
+  async function loadConfig(name) {
+    const response = await fetch(`../config/${name}.json`, { cache: "no-store" });
+    if (!response.ok) throw new Error(`No se pudo cargar ${name}.json (HTTP ${response.status}).`);
+    return response.json();
+  }
+  const [config, { hitos }] = await Promise.all([loadConfig("timeline"), loadConfig("trayectoria")]);
   const clock = createClock(config);
   const wheel = createWheelGesture(config);
   const { width, height } = config.viewport ?? {};
-  if (![width, height].every((value) => Number.isFinite(value) && value > 0)) {
-    throw new Error("viewport.width y viewport.height deben ser números mayores que cero.");
-  }
+  if (![width, height].every((value) => Number.isInteger(value) && value > 0)) throw new Error("El viewport requiere dos dimensiones positivas.");
+
+  const timings = config.transitions;
+  const canvas = ui["scene-canvas"];
+  canvas.width = width;
+  canvas.height = height;
   ui.stage.style.setProperty("--viewport-ratio", `${width} / ${height}`);
+  ui.inventory.style.setProperty("--dialog-duration", `${timings.inventory.duration}s`);
+  ui.contact.style.setProperty("--dialog-duration", `${timings.contact.duration}s`);
+  ui["item-detail"].style.setProperty("--dialog-duration", `${timings.detail.duration}s`);
+  position(ui["about-hotspot"], .50, .84);
+  position(ui["shrine-cv"], .50, .37);
+  position(ui["shrine-candles"], .50, .758);
+  ui.stage.style.setProperty("--shrine-hover", `${config.shrine.hover}s`);
+  ui.stage.style.setProperty("--shrine-sparks", `${config.shrine.sparks}s`);
+  position(ui["contact-hotspot"], .50, .76);
+  for (const [index, label] of [...ui["forge-labels"].children].entries()) {
+    position(label, index < 3 ? .18 : .82, [.34, .50, .66][index % 3]);
+  }
 
-  const frames = new Map();
   const sceneButtons = new Map();
-  let animationId = 0;
-  let previousFocus;
   for (const scene of scenes) {
-    const frame = new Image(width, height);
-    frame.className = "frame";
-    frame.alt = `Esquema de ${scene.name}.`;
-    frame.src = `../secciones/${scene.folder}/wireframe.svg`;
-    frame.hidden = true;
-    ui.frames.append(frame);
-    frames.set(scene.id, frame);
-
     const item = document.createElement("li");
     const button = document.createElement("button");
     button.type = "button";
@@ -56,44 +94,132 @@ async function setup() {
     sceneButtons.set(scene.id, button);
   }
 
+  let animationId = 0;
+  let previousScene;
+  let aboutOpen = false;
+  let wheelConsumed = false;
+  let lastWheel = -Infinity;
+  const fade = (time, range) => curves[config.easing.fade](interval(time, range));
+  const panels = setupPanels(ui, { act, lockGesture, formatTime, hitos });
+  const shrine = createShrineView({
+    layer: ui["shrine-map"], info: ui["shrine-info"], canvas, hitos,
+    onReturn: () => act("closeShrine"),
+  });
+  let wasConsulting = false;
+  let focusLightsOnEntry = false;
+  setupReader(ui);
+
+  function renderLayers(state) {
+    const { scene, transition, elapsed, zoneTitle } = state;
+    const source = scene.id;
+    const destination = transition?.to.id;
+    const id = transition?.id;
+    const time = elapsed / 1000;
+    const leavingReader = source === "archivos" && transition;
+    const enteringReader = destination === "archivos" && id === "T07";
+    const readerVisible = source === "archivos" || (enteringReader && time >= timings.T07.reveal[0]);
+
+    ui.stage.dataset.reading = String(source === "archivos" || Boolean(enteringReader));
+    ui.reader.hidden = !readerVisible;
+    ui.reader.inert = Boolean(transition);
+    if (readerVisible) {
+      const reveal = enteringReader ? fade(time, timings.T07.reveal) : 1;
+      const opacity = leavingReader ? 1 - fade(time, timings[id].fadeOut) : 1;
+      ui.reader.style.setProperty("--reader-cut", `${(1 - reveal) * 100}%`);
+      ui.reader.style.setProperty("--reader-alpha", opacity);
+    }
+    canvas.setAttribute("aria-label", canvasDescriptions[source]);
+    canvas.setAttribute("aria-hidden", String(Boolean(state.consultation) || (source === "archivos" && !transition)));
+
+    if (source !== previousScene) {
+      aboutOpen = false;
+      previousScene = source;
+    }
+    const outgoingFade = id === "T02" ? timings.T02.fade : timings[id]?.fadeOut;
+    const opacity = outgoingFade ? 1 - fade(time, outgoingFade) : Number(!transition);
+    ui["about-panel"].hidden = !aboutOpen || opacity === 0 || Boolean(state.consultation);
+    ui["about-panel"].style.opacity = opacity;
+    const frontal = source === "santuario" && !transition && !state.consultation;
+    for (const id of ["shrine-cv", "shrine-candles", "about-hotspot"]) ui[id].hidden = !frontal;
+    ui["about-hotspot"].setAttribute("aria-expanded", String(aboutOpen));
+    ui["contact-hotspot"].hidden = source !== "contacto" || Boolean(transition);
+    ui["fire-hotspot"].hidden = !["hoguera", "hoguera-archivos"].includes(source) || Boolean(transition);
+    if (!ui["fire-hotspot"].hidden) {
+      const inArchives = source === "hoguera-archivos";
+      position(ui["fire-hotspot"], inArchives ? .48 : .42, inArchives ? .70 : .69);
+    }
+
+    const forgeLabels = ui["forge-labels"];
+    const forgeReveal = id === "T02" ? curves[config.easing.impact](interval(time, timings.T02.reveal)) : 0;
+    forgeLabels.hidden = source !== "herreria" && forgeReveal === 0;
+    forgeLabels.inert = Boolean(transition);
+    forgeLabels.style.opacity = source === "herreria" ? opacity : 1;
+    forgeLabels.style.clipPath = id === "T02"
+      ? `ellipse(${forgeReveal * 900 / 1280 * 100}% ${forgeReveal * 900 / 720 * 100}% at 50% 60%)`
+      : "";
+
+    const zone = ui["zone-title"];
+    zone.hidden = !zoneTitle;
+    if (zoneTitle) {
+      const { fadeIn, fadeOut } = timings.zoneTitle;
+      const alpha = Math.min(fade(time, fadeIn), 1 - fade(time, fadeOut));
+      setText(zone.firstElementChild, zoneTitle);
+      zone.style.setProperty("--zone-opacity", alpha);
+    }
+  }
+
   function render(state) {
-    const { scene, transition, progress, frameProgress, elapsed, duration, playing, inventory } = state;
-    const inReview = state.mode === "review";
+    const { scene, transition, progress, elapsed, duration, playing, inventory } = state;
+    const review = state.mode === "review";
     const title = transition ? `${scene.name} → ${transition.to.name}` : scene.name;
-    for (const [id, frame] of frames) {
-      const current = scene.id === id;
-      const incoming = transition?.to.id === id;
-      frame.hidden = !current && !incoming;
-      if (frame.hidden) continue;
-      frame.style.opacity = incoming ? frameProgress : 1;
-      frame.style.zIndex = incoming ? "1" : "0";
-      frame.style.setProperty("--zoom", inReview ? 1 + .02 * frameProgress : 1);
+    if ((!state.consultation || !wasConsulting) && (scene.id !== "archivos" || transition)) drawScene(canvas, state, config);
+    renderLayers(state);
+    if (state.consultation) {
+      shrine.render(state.consultation.progress, state.consultation.time, config.shrine);
+      if (focusLightsOnEntry && state.consultation.progress === 1 && !inventory) {
+        focusLightsOnEntry = false;
+        if (document.activeElement === ui.stage) ui["shrine-map"].querySelector("button")?.focus({ preventScroll: true });
+      }
+    } else if (wasConsulting) {
+      focusLightsOnEntry = false;
+      shrine.reset();
+      lockGesture();
+      ui["shrine-candles"].focus({ preventScroll: true });
+    }
+    if (wasConsulting !== Boolean(state.consultation)) {
+      wasConsulting = Boolean(state.consultation);
+      for (const id of ["dark-sign", "mode-route", "mode-review", "route-controls", "review-controls", "review-library"]) ui[id].inert = wasConsulting;
     }
 
     setText(ui["scene-title"], title);
-    setText(ui["scene-description"], transition ? "Fundido de diagnóstico entre esquemas." : scene.description);
-    let status = "En espera";
+    const hint = state.manual
+      ? "Continúa con la rueda para completar el fundido, o invierte el gesto para volver."
+      : "La transición completa su curso con el reloj.";
+    const description = review && scene.id !== "santuario" ? scene.description : sceneHints[scene.id];
+    setText(ui["scene-description"], state.consultation ? "Selecciona una luz para consultar el periodo y su ficha." : transition ? (review ? `Clip ${transition.id === "reverse" ? "de retroceso" : transition.id}` : hint) : description);
+    let status = "En recorrido";
     if (inventory) status = "En pausa · Inventario";
+    else if (state.consultation) status = "Trayectoria";
+    else if (review) status = playing ? "En reproducción" : "En pausa";
+    else if (state.manual) status = "Fundido con rueda";
     else if (transition) status = "En transición";
-    else if (playing) status = "En reproducción";
-    else if (inReview) status = "En pausa";
     setText(ui.status, status);
-    ui.stage.style.setProperty("--progress", progress);
 
-    ui["mode-review"].setAttribute("aria-pressed", String(inReview));
-    ui["mode-route"].setAttribute("aria-pressed", String(!inReview));
-    ui["review-controls"].hidden = !inReview;
-    ui["route-controls"].hidden = inReview;
-    for (const [id, button] of sceneButtons) {
-      button.setAttribute("aria-current", String(id === scene.id));
-      button.setAttribute("aria-disabled", String(!inReview));
-      button.tabIndex = inReview ? 0 : -1;
+    if (ui.workspace.dataset.mode !== state.mode) {
+      ui.workspace.dataset.mode = state.mode;
+      ui["mode-review"].setAttribute("aria-pressed", String(review));
+      ui["mode-route"].setAttribute("aria-pressed", String(!review));
+      ui["review-controls"].hidden = !review;
+      ui["route-controls"].hidden = review;
+      ui["review-library"].hidden = !review;
     }
-    setText(ui["mode-help"], inReview
-      ? "Elige un esquema y mueve el deslizador para revisar un instante."
-      : "Usa la rueda sobre el visor, las flechas, Re Pág y Av Pág o los botones.");
+    const atHome = !transition && ["hoguera", "hoguera-archivos"].includes(scene.id);
+    ui["dark-sign"].setAttribute("aria-disabled", String(atHome || transition?.id === "T04"));
+    ui["dark-sign"].title = atHome ? "Ya estás en la hoguera de esta zona" : "Volver a la hoguera";
 
-    if (inReview) {
+    if (review) {
+      for (const [id, button] of sceneButtons) button.setAttribute("aria-current", String(!transition && id === scene.id));
+      ui["clip-select"].value = transition?.id ?? "";
       setText(ui["current-time"], formatTime(elapsed));
       setText(ui["total-time"], formatTime(duration));
       ui.scrubber.max = duration;
@@ -104,8 +230,11 @@ async function setup() {
     } else {
       ui.back.setAttribute("aria-disabled", String(!state.canGoBack));
       ui.next.setAttribute("aria-disabled", String(!state.canGoForward));
-      ui["route-progress"].value = progress;
-      setText(ui["route-time"], transition ? `${formatTime(elapsed)} / ${formatTime(duration)}` : "—");
+      ui["route-timeline"].hidden = !transition;
+      if (transition) {
+        ui["route-progress"].value = progress;
+        setText(ui["route-time"], `${formatTime(elapsed)} / ${formatTime(duration)}`);
+      }
     }
   }
 
@@ -130,85 +259,120 @@ async function setup() {
     return state;
   }
 
-  function toggleInventory() {
+  function lockGesture() {
     wheel.lock();
-    if (ui.inventory.open) {
-      ui.inventory.close();
-      act("inventory", false);
-      const restore = previousFocus instanceof HTMLElement && previousFocus.isConnected && previousFocus !== document.body
-        ? previousFocus
-        : ui["open-inventory"];
-      restore.focus({ preventScroll: true });
-      return;
-    }
-    previousFocus = document.activeElement;
-    const state = act("inventory", true);
-    setText(ui["inventory-scene"], ui["scene-title"].textContent);
-    setText(ui["inventory-time"], formatTime(state.elapsed));
-    ui.inventory.showModal();
+    wheelConsumed = true;
   }
 
   function navigate(direction) {
-    wheel.lock();
+    lockGesture();
     act("navigate", direction);
   }
 
-  ui["mode-review"].addEventListener("click", () => {
-    wheel.lock();
-    act("setMode", "review");
-  });
-  ui["mode-route"].addEventListener("click", () => {
-    wheel.lock();
-    act("setMode", "route");
-  });
+  for (const mode of ["review", "route"]) {
+    ui[`mode-${mode}`].addEventListener("click", () => {
+      lockGesture();
+      act("setMode", mode);
+    });
+  }
   ui.play.addEventListener("click", () => act("togglePlay"));
   ui.restart.addEventListener("click", () => act("restart"));
   ui.scrubber.addEventListener("input", () => act("seek", ui.scrubber.valueAsNumber));
+  ui["clip-select"].addEventListener("change", (event) => {
+    if (event.target.value) act("previewClip", event.target.value);
+    else act("selectScene", clock.snapshot().scene.id);
+  });
   ui.back.addEventListener("click", () => navigate(-1));
   ui.next.addEventListener("click", () => navigate(1));
-  ui["open-inventory"].addEventListener("click", toggleInventory);
-  ui["close-inventory"].addEventListener("click", toggleInventory);
-  ui.inventory.addEventListener("cancel", (event) => {
-    event.preventDefault();
-    toggleInventory();
+  ui["dark-sign"].addEventListener("click", () => {
+    lockGesture();
+    act("home");
   });
-  ui.inventory.addEventListener("wheel", (event) => wheel.consume(event.deltaY, performance.now(), true));
+  ui["fire-hotspot"].addEventListener("click", () => panels.openTravel(clock.snapshot().scene.id === "hoguera-archivos"));
+  ui["contact-hotspot"].addEventListener("click", panels.openContact);
+  ui["shrine-candles"].addEventListener("click", (event) => {
+    lockGesture();
+    focusLightsOnEntry = event.detail === 0;
+    if (focusLightsOnEntry) ui.stage.focus({ preventScroll: true });
+    act("openShrine");
+  });
+  ui["about-hotspot"].addEventListener("click", () => {
+    aboutOpen = !aboutOpen;
+    renderLayers(clock.snapshot());
+  });
 
   document.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target)) return;
     if (event.key.toLowerCase() === "i") {
       event.preventDefault();
-      if (!event.repeat) toggleInventory();
+      if (!event.repeat) panels.toggleInventory();
       return;
     }
 
     const direction = directions.get(event.key);
-    if (!direction || ui.inventory.open || clock.snapshot().mode !== "route"
-      || (event.target instanceof HTMLElement && event.target.matches("input, select"))) return;
+    const state = clock.snapshot();
+    if (state.consultation && !document.querySelector("dialog[open]")) {
+      if (event.key === "Escape") { event.preventDefault(); act("closeShrine"); }
+      if (direction && ui.stage.contains(event.target)) event.preventDefault();
+      return;
+    }
+    if (!direction || state.mode !== "route" || state.scene.id === "archivos"
+      || document.querySelector("dialog[open]")
+      || event.target instanceof Element && event.target.closest("input, select, #reader")) return;
     event.preventDefault();
     if (!event.repeat) navigate(direction);
   });
 
-  ui.stage.addEventListener("wheel", (event) => {
-    if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX) || clock.snapshot().mode !== "route") return;
-    event.preventDefault();
+  document.addEventListener("wheel", (event) => {
+    if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
     const now = performance.now();
+    const modal = document.querySelector("dialog[open]");
+    if (modal) {
+      lastWheel = now;
+      wheel.consume(event.deltaY, now, true);
+      lockGesture();
+      return;
+    }
+    const current = clock.snapshot();
+    if (current.consultation) {
+      lastWheel = now;
+      lockGesture();
+      if (ui.stage.contains(event.target)) event.preventDefault();
+      return;
+    }
+    if (current.mode !== "route" || current.scene.id === "archivos") return;
+    const overStage = event.target instanceof Node && ui.stage.contains(event.target);
+    if (!overStage && document.documentElement.scrollHeight > innerHeight + 1) return;
+    event.preventDefault();
+
+    if (now - lastWheel >= config.scroll.rearmMs) wheelConsumed = false;
+    lastWheel = now;
     clock.tick(now);
     const state = clock.snapshot();
     const units = [1, 16, ui.stage.clientHeight];
-    const direction = wheel.consume(event.deltaY * units[event.deltaMode], now, Boolean(state.transition || state.inventory));
-    if (direction) act("navigate", direction, now);
-    else update(state);
+    const delta = event.deltaY * units[event.deltaMode];
+    if (state.transition && !state.manual) lockGesture();
+    if (!wheelConsumed && (state.manual || (!state.transition && state.scene.id === "santuario" && delta > 0))) {
+      wheel.consume(delta, now, true);
+      const nextState = act("wheelFade", delta, now);
+      if (!nextState.manual) lockGesture();
+      return;
+    }
+    const direction = wheel.consume(delta, now, wheelConsumed);
+    if (direction) {
+      lockGesture();
+      act("navigate", direction, now);
+    } else {
+      update(state);
+    }
   }, { passive: false });
 
-  render(clock.snapshot());
+  act("setMode", "route");
   ui.workspace.hidden = false;
   ui["load-status"].hidden = true;
-  ui["mode-review"].disabled = false;
-  ui["mode-route"].disabled = false;
-  ui["open-inventory"].disabled = false;
+  for (const id of ["dark-sign", "mode-route", "mode-review", "open-inventory"]) ui[id].disabled = false;
 }
 
 setup().catch((error) => {
-  byId("load-status").textContent = `${error.message} Abre el animatic desde el servidor local indicado en el README.`;
+  ui["load-status"].textContent = `${error.message} Abre el animatic desde el servidor local indicado en el README.`;
 });

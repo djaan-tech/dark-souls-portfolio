@@ -1,1 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Arial,sans-serif"><rect x="0" y="0" width="960" height="540" fill="#191919" stroke="none"/><rect x="54" y="48" width="852" height="444" fill="#242424" stroke="#777"/><text x="76" y="80" font-size="19" text-anchor="start" fill="#ddd">INVENTARIO / STATUS</text><rect x="76" y="96" width="170" height="39" fill="#555" stroke="#777"/><text x="161" y="121" font-size="16" text-anchor="middle" fill="#ddd">Estadísticas</text><rect x="256" y="96" width="170" height="39" fill="#303030" stroke="#777"/><text x="341" y="121" font-size="16" text-anchor="middle" fill="#ddd">Proyectos</text><rect x="436" y="96" width="170" height="39" fill="#303030" stroke="#777"/><text x="521" y="121" font-size="16" text-anchor="middle" fill="#ddd">Logros</text><path d="M76 151L884 151" stroke="#888" stroke-width="1" fill="none"/><rect x="76" y="168" width="250" height="260" fill="#303030" stroke="#777"/><rect x="342" y="168" width="330" height="260" fill="#303030" stroke="#777"/><rect x="688" y="168" width="196" height="260" fill="#303030" stroke="#777"/><text x="92" y="202" font-size="14" text-anchor="start" fill="#ddd">Nivel: edad</text><text x="92" y="246" font-size="14" text-anchor="start" fill="#ddd">Género: masculino</text><text x="92" y="290" font-size="14" text-anchor="start" fill="#ddd">Origen: Sant Cugat</text><text x="92" y="334" font-size="14" text-anchor="start" fill="#ddd">Clase: hechicero creativo</text><text x="358" y="200" font-size="14" text-anchor="start" fill="#ddd">Adobe</text><rect x="358" y="210" width="295" height="8" fill="#202020" stroke="#777"/><text x="358" y="250" font-size="14" text-anchor="start" fill="#ddd">Programación</text><rect x="358" y="260" width="295" height="8" fill="#202020" stroke="#777"/><text x="358" y="300" font-size="14" text-anchor="start" fill="#ddd">Sistemas operativos</text><rect x="358" y="310" width="295" height="8" fill="#202020" stroke="#777"/><text x="358" y="350" font-size="14" text-anchor="start" fill="#ddd">Otras herramientas</text><rect x="358" y="360" width="295" height="8" fill="#202020" stroke="#777"/><text x="786" y="290" font-size="16" text-anchor="middle" fill="#ddd">Silueta</text><text x="76" y="463" font-size="14" text-anchor="start" fill="#ddd">I: cerrar inventario     ESC: cerrar capa superior     Enter: inspeccionar</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Arial,sans-serif"><rect x="0" y="0" width="960" height="540" fill="#191919" stroke="none"/><rect x="54" y="48" width="852" height="444" fill="#242424" stroke="#777"/><text x="76" y="80" font-size="19" text-anchor="start" fill="#ddd">INVENTARIO / STATUS</text><rect x="76" y="96" width="102" height="39" fill="#555" stroke="#777"/>
+<text x="127.0" y="120" font-size="12" text-anchor="middle" fill="#ddd">Estadísticas</text>
+<rect x="180" y="96" width="145" height="39" fill="#303030" stroke="#777"/>
+<text x="252.5" y="120" font-size="12" text-anchor="middle" fill="#ddd">Objetos / Proyectos</text>
+<rect x="327" y="96" width="218" height="39" fill="#303030" stroke="#777"/>
+<text x="436.0" y="120" font-size="12" text-anchor="middle" fill="#ddd">Objetos clave / Experiencia laboral</text>
+<rect x="547" y="96" width="162" height="39" fill="#303030" stroke="#777"/>
+<text x="628.0" y="120" font-size="12" text-anchor="middle" fill="#ddd">Logros / Certificados</text>
+<rect x="711" y="96" width="165" height="39" fill="#303030" stroke="#777"/>
+<text x="793.5" y="120" font-size="12" text-anchor="middle" fill="#ddd">Hechizos / Formación</text>
+<path d="M378 153L378 432" stroke="#62605b"/>
+<path d="M637 153L637 432" stroke="#62605b"/>
+<rect x="78" y="154" width="38" height="38" fill="#303030" stroke="#777"/>
+<circle cx="97" cy="167" r="6" fill="#aaa"/><path d="M84 187 Q97 164 110 187Z" fill="#aaa"/>
+<text x="127" y="179" font-size="21" text-anchor="start" fill="#ddd">Daniel Jan Lanero Nazar</text>
+<text x="78" y="216" font-size="14" text-anchor="start" fill="#ddd">Clase</text>
+<text x="363" y="216" font-size="14" text-anchor="end" fill="#ddd">Hechicero creativo</text>
+<text x="78" y="242" font-size="14" text-anchor="start" fill="#ddd">Nivel</text>
+<text x="363" y="242" font-size="14" text-anchor="end" fill="#ddd">24</text>
+<text x="78" y="268" font-size="14" text-anchor="start" fill="#ddd">Género</text>
+<text x="363" y="268" font-size="14" text-anchor="end" fill="#ddd">Masculino</text>
+<text x="78" y="294" font-size="14" text-anchor="start" fill="#ddd">Origen</text>
+<text x="363" y="294" font-size="14" text-anchor="end" fill="#ddd">Sant Cugat</text>
+<text x="78" y="329" font-size="17" text-anchor="start" fill="#ddd">Habilidades</text>
+<text x="78" y="355" font-size="14" text-anchor="start" fill="#ddd">Capacidad para trabajar en equipo</text>
+<text x="78" y="380" font-size="14" text-anchor="start" fill="#ddd">Creativo</text>
+<text x="78" y="405" font-size="14" text-anchor="start" fill="#ddd">Detallista</text>
+<path d="M78 222L363 222" stroke="#62605b"/>
+<path d="M78 248L363 248" stroke="#62605b"/>
+<path d="M78 274L363 274" stroke="#62605b"/>
+<path d="M78 300L363 300" stroke="#62605b"/>
+<path d="M78 335L363 335" stroke="#62605b"/>
+<path d="M78 361L363 361" stroke="#62605b"/>
+<path d="M78 386L363 386" stroke="#62605b"/>
+<text x="395" y="177" font-size="17" text-anchor="start" fill="#ddd">Herramientas</text>
+<path d="M395 186L620 186" stroke="#62605b"/>
+<text x="395" y="214" font-size="14" text-anchor="start" fill="#ddd">Adobe · Blender · Figma</text>
+<text x="395" y="240" font-size="14" text-anchor="start" fill="#ddd">Desarrollo y diseño web</text>
+<text x="653" y="177" font-size="17" text-anchor="start" fill="#ddd">Idiomas</text>
+<path d="M653 186L876 186" stroke="#62605b"/>
+<text x="653" y="214" font-size="14" text-anchor="start" fill="#ddd">Castellano · Catalán C1 · Inglés B1</text>
+<text x="395" y="329" font-size="17" text-anchor="start" fill="#ddd">Hobbies</text>
+<path d="M395 336L620 336" stroke="#62605b"/>
+<text x="395" y="363" font-size="14" text-anchor="start" fill="#ddd">Por documentar</text>
+<text x="653" y="329" font-size="17" text-anchor="start" fill="#ddd">Sistemas operativos</text>
+<path d="M653 336L876 336" stroke="#62605b"/>
+<text x="653" y="363" font-size="14" text-anchor="start" fill="#ddd">Windows · Linux · Mac</text>
+<text x="76" y="463" font-size="14" text-anchor="start" fill="#ddd">I · cerrar inventario      Esc · cerrar capa superior</text></svg>

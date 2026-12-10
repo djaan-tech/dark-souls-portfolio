@@ -1,0 +1,79 @@
+{
+  "fuente": "CV_Lanero_DanielJan(1).pdf",
+  "nota": "Datos del CV con el estado de los estudios actualizado por Daniel el 11 de diciembre de 2026. Los periodos pueden solaparse.",
+  "hitos": [
+    {
+      "id": "01",
+      "periodo": "2018–2020",
+      "categoria": "formación",
+      "titulo": "Asistencia al producto gráfico impreso",
+      "organizacion": "EAD de Sant Cugat del Vallès",
+      "estado": "Titulado",
+      "descripcion": "CFGM Asistencia al producto gráfico impreso.",
+      "tecnologias": []
+    },
+    {
+      "id": "02",
+      "periodo": "2020–2021",
+      "categoria": "experiencia",
+      "titulo": "Identidad corporativa",
+      "organizacion": "Estudio Joan Bramona (Barcelona)",
+      "estado": "Prácticas curriculares",
+      "descripcion": "Prácticas curriculares en un estudio de diseño de identidad corporativa.",
+      "tecnologias": []
+    },
+    {
+      "id": "03",
+      "periodo": "2021–2022",
+      "categoria": "formación",
+      "titulo": "Gráfica Impresa",
+      "organizacion": "EAD de Sant Cugat del Vallès",
+      "estado": "Titulado",
+      "descripcion": "CFGS de Gráfica Impresa finalizado.",
+      "tecnologias": []
+    },
+    {
+      "id": "04",
+      "periodo": "2022–2023",
+      "categoria": "formación",
+      "titulo": "Gráfica Interactiva",
+      "organizacion": "EAD de Sant Cugat del Vallès",
+      "estado": "Titulado",
+      "descripcion": "CFGS de Gráfica Interactiva finalizado.",
+      "tecnologias": []
+    },
+    {
+      "id": "05",
+      "periodo": "2022–2023",
+      "categoria": "experiencia",
+      "titulo": "Diseño web y marketing digital",
+      "organizacion": "Estudio Núria Posa (Barcelona)",
+      "estado": "Prácticas curriculares",
+      "descripcion": "Creación en WordPress de apartados de contacto para más de 64 empresas del sector y diseño de webs para clientes con Elementor.",
+      "tecnologias": [
+        "WordPress",
+        "Elementor"
+      ]
+    },
+    {
+      "id": "06",
+      "periodo": "2023–2024",
+      "categoria": "experiencia",
+      "titulo": "Animación corporativa",
+      "organizacion": "Cargil España",
+      "estado": null,
+      "descripcion": "Creación y desarrollo de una animación corporativa para la empresa multinacional Cargil España.",
+      "tecnologias": []
+    },
+    {
+      "id": "07",
+      "periodo": "2023–actualidad",
+      "categoria": "formación",
+      "titulo": "Ingeniería Informática",
+      "organizacion": "Escuela Universitaria Gimbernat (Sant Cugat del Vallès)",
+      "estado": "En curso · 4.º curso",
+      "descripcion": "Actualmente curso cuarto de Ingeniería Informática.",
+      "tecnologias": []
+    }
+  ]
+}

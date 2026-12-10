@@ -6,10 +6,19 @@
   },
   "scroll": {
     "thresholdPx": 60,
-    "rearmMs": 180
+    "rearmMs": 180,
+    "forgeFadePx": 360
   },
   "review": {
     "duration": 6
+  },
+  "shrine": {
+    "hover": 0.26,
+    "zoom": 1.85,
+    "blackoutProgress": [0.12, 0.44, 0.60, 0.95],
+    "return": 1.65,
+    "sparks": 1.1,
+    "selection": 0.24
   },
   "easing": {
     "camera": "easeInOutSine",
@@ -18,60 +27,44 @@
   },
   "transitions": {
     "T01": {
-      "duration": 4.9,
-      "burst": [
-        0,
-        0.5
-      ],
-      "rise": [
-        0.5,
-        1.8
-      ],
-      "black": [
-        1.8,
-        2.4
-      ],
-      "descend": [
-        2.4,
-        3.9
-      ],
-      "knightSlide": [
-        3.4,
-        4.9
-      ],
-      "aboutFade": [
-        4.3,
-        4.9
-      ],
+      "duration": 5.5,
+      "ignition": [0, 0.2],
+      "burst": [0.2, 0.52],
+      "rise": [0.52, 1.7],
+      "fadeOut": [1.7, 2.18],
+      "black": [2.18, 2.58],
+      "descend": [2.58, 4.35],
+      "arrivalFade": [2.58, 4.35],
+      "knightSlide": [4.35, 5.5],
+      "messageReveal": [5.05, 5.5],
       "revealDirection": "top-to-bottom",
-      "knightDirection": "right-to-left"
+      "knightDirection": "left-to-right"
     },
     "T02": {
-      "duration": 3.3,
-      "fade": [
-        0,
-        0.6
-      ],
-      "impactTimes": [
-        0.9,
-        1.65,
-        2.4
-      ],
-      "reveal": [
-        2.55,
-        3.3
-      ],
-      "loopPeriod": 1.4
+      "duration": 3.55,
+      "fade": [0, 0.65],
+      "black": [0.65, 1.12],
+      "impactTimes": [1.12, 1.86, 2.6],
+      "impactDecay": 0.48,
+      "reveal": [2.6, 3.55],
+      "loopPeriod": 1.4,
+      "loopImpact": 0.56
     },
     "T03": {
-      "duration": 1.1
+      "duration": 1.65,
+      "fadeOut": [0, 0.54],
+      "black": [0.54, 0.7],
+      "signal": [0.7, 1.65]
     },
     "T04": {
-      "duration": 1.8
+      "duration": 1.8,
+      "fadeOut": [0, 0.65],
+      "black": [0.65, 0.95],
+      "fadeIn": [0.95, 1.8]
     },
     "T05": {
       "duration": 1.6,
-      "target": "BLOG",
+      "target": "HOGUERA_ARCHIVOS",
       "fadeOut": [
         0,
         0.6
@@ -87,7 +80,10 @@
       "zoneTitle": "GRANDES ARCHIVOS"
     },
     "reverse": {
-      "duration": 0.7
+      "duration": 0.7,
+      "fadeOut": [0, 0.28],
+      "black": [0.28, 0.38],
+      "fadeIn": [0.38, 0.7]
     },
     "inventory": {
       "duration": 0.18,
@@ -98,7 +94,7 @@
     },
     "T06": {
       "duration": 1.6,
-      "target": "SANTUARIO",
+      "target": "HERO",
       "fadeOut": [
         0,
         0.6
@@ -112,6 +108,17 @@
         1.6
       ],
       "zoneTitle": "SANTUARIO DE ENLACE DEL FUEGO"
+    },
+    "T07": {
+      "duration": 3.05,
+      "target": "BLOG",
+      "ignition": [0, 0.16],
+      "burst": [0.16, 0.41],
+      "rise": [0.41, 1.31],
+      "fadeOut": [1.31, 1.77],
+      "black": [1.77, 2.15],
+      "reveal": [2.15, 3.05],
+      "revealDirection": "top-to-bottom"
     },
     "zoneTitle": {
       "duration": 2.4,

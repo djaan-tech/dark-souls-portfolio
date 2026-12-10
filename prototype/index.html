@@ -7,64 +7,99 @@
   <title>Animatic del portfolio</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./shrine.css">
+  <link rel="stylesheet" href="./shrine-hotspots.css">
   <script type="module" src="./app.mjs"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="page-width topbar-inner">
-      <a class="wordmark" href="./" aria-label="Inicio del animatic">Portfolio<span></span>Previsualización</a>
-      <button id="open-inventory" type="button" class="inventory-button" aria-haspopup="dialog" aria-keyshortcuts="I" disabled>
-        Inventario <kbd aria-hidden="true">I</kbd>
+      <button id="dark-sign" class="dark-sign" type="button" disabled>
+        <span class="sign-icon" aria-hidden="true"></span><span>Marca Oscura</span>
       </button>
+      <div class="header-tools">
+        <div class="mode-switch" role="group" aria-label="Modo de reproducción">
+          <button id="mode-route" type="button" aria-pressed="true" disabled>Recorrido</button>
+          <button id="mode-review" type="button" aria-pressed="false" disabled>Revisión</button>
+        </div>
+        <button id="open-inventory" type="button" class="inventory-button" aria-haspopup="dialog" aria-keyshortcuts="I" data-open-inventory disabled>
+          Inventario <kbd aria-hidden="true">I</kbd>
+        </button>
+      </div>
     </div>
   </header>
 
   <main class="page-width">
-    <div class="page-heading">
-      <h1>Animatic del portfolio</h1>
-      <div class="mode-switch" role="group" aria-label="Modo de reproducción">
-        <button id="mode-review" type="button" aria-pressed="true" disabled>Revisión</button>
-        <button id="mode-route" type="button" aria-pressed="false" disabled>Recorrido</button>
-      </div>
-    </div>
-
     <p id="load-status" role="status">Cargando la configuración local…</p>
     <noscript><p>Activa JavaScript para usar el reloj y los controles.</p></noscript>
     <div class="workspace" id="workspace" hidden>
       <section class="viewer" aria-labelledby="scene-title">
-        <header class="viewer-header">
-          <div>
-            <p class="label">Visor 2D</p>
-            <h2 id="scene-title"></h2>
-          </div>
-          <p class="viewer-status"><span aria-hidden="true"></span><span id="status" role="status"></span></p>
-        </header>
         <div id="stage" class="stage" role="group" aria-label="Lienzo de previsualización" tabindex="0">
-          <div id="frames"></div>
-          <div class="stage-progress" aria-hidden="true"></div>
-        </div>
-        <p id="scene-description" class="scene-description"></p>
-
-        <div id="review-controls" class="transport">
-          <div class="playback" role="group" aria-label="Controles de revisión">
-            <button type="button" id="play" class="primary-button"><span id="play-icon" aria-hidden="true">▶</span><span id="play-label">Reproducir</span></button>
-            <button type="button" id="restart">Reiniciar</button>
-          </div>
-          <div class="timeline">
-            <div class="timeline-heading">
-              <label for="scrubber">Posición en la escena</label>
-              <span class="time"><span id="current-time"></span> / <span id="total-time"></span></span>
+          <div class="scene-visual">
+            <canvas id="scene-canvas" role="img"></canvas>
+            <button type="button" class="hotspot" id="fire-hotspot" aria-haspopup="dialog" hidden><span>Viajar</span></button>
+            <a class="hotspot shrine-target" id="shrine-cv" href="./cv.pdf" download="CV_Daniel_Jan_Lanero_Nazar.pdf" hidden><span>Descargar CV</span></a>
+            <button type="button" class="hotspot shrine-target" id="shrine-candles" aria-controls="shrine-map" hidden><span>Trayectoria académica y profesional</span></button>
+            <button type="button" class="hotspot" id="about-hotspot" aria-controls="about-panel" aria-expanded="false" hidden><span>Leer marca</span></button>
+            <div id="shrine-map" hidden></div>
+            <button type="button" class="hotspot" id="contact-hotspot" aria-haspopup="dialog" hidden><span>Invocar contacto</span></button>
+            <div class="forge-labels" id="forge-labels" aria-label="Carteles de la herrería" hidden>
+              <span class="forge-label" tabindex="0">Diseño</span>
+              <span class="forge-label" tabindex="0">Ingeniería</span>
+              <span class="forge-label" tabindex="0">Prototipado</span>
+              <span class="forge-label" tabindex="0">Accesibilidad</span>
+              <span class="forge-label" tabindex="0">Tecnologías</span>
+              <span class="forge-label" tabindex="0">Herramientas</span>
             </div>
-            <input id="scrubber" type="range" min="0" max="0" step="1" value="0">
+            <section class="about-panel" id="about-panel" aria-labelledby="about-title" hidden>
+              <h2 id="about-title">About me</h2>
+              <p>Daniel Jan Lanero Nazar. Diseñador gráfico y estudiante de Ingeniería Informática.</p>
+            </section>
           </div>
+          <div class="reader" id="reader" hidden>
+            <div class="reader-shell">
+              <aside class="reader-sidebar" aria-labelledby="reader-heading">
+                <div class="reader-heading">
+                  <h2 id="reader-heading">Grandes Archivos</h2>
+                  <button type="button" id="notes-toggle" aria-controls="reader-tree" aria-expanded="false">Notas</button>
+                </div>
+                <nav id="reader-tree" aria-label="Árbol de notas">
+                  <details open>
+                    <summary>Artículos</summary>
+                    <button type="button" data-note="intro" aria-current="true">Introducción</button>
+                    <button type="button" data-note="composition">Cuaderno de composición</button>
+                  </details>
+                  <details>
+                    <summary>Notas técnicas</summary>
+                    <button type="button" data-note="timing">Reloj y fotogramas</button>
+                  </details>
+                </nav>
+              </aside>
+              <article id="reader-content" class="reader-content" tabindex="0" aria-label="Lector de notas">
+                <p class="note-path" id="note-path"></p>
+                <h2 id="note-title"></h2>
+                <div id="note-body"></div>
+              </article>
+            </div>
+          </div>
+          <div id="zone-title" class="zone-title" role="status" hidden><span></span></div>
         </div>
 
-        <div id="route-controls" class="transport" hidden>
+        <section id="shrine-info" aria-label="Consulta de trayectoria" hidden></section>
+        <div class="scene-caption">
+          <div class="scene-meta">
+            <h1 id="scene-title"></h1>
+            <p id="scene-description" class="scene-description"></p>
+          </div>
+          <p class="viewer-status" id="status" role="status"></p>
+        </div>
+
+        <div id="route-controls" class="transport">
           <div class="playback" role="group" aria-label="Controles de recorrido">
             <button type="button" id="back" aria-keyshortcuts="ArrowUp ArrowLeft PageUp"><span aria-hidden="true">↑</span> Anterior</button>
             <button type="button" id="next" class="primary-button" aria-keyshortcuts="ArrowDown ArrowRight PageDown"><span aria-hidden="true">↓</span> Siguiente</button>
           </div>
-          <div class="timeline">
+          <div id="route-timeline" class="timeline" hidden>
             <div class="timeline-heading">
               <label for="route-progress">Avance de transición</label>
               <span class="time" id="route-time"></span>
@@ -72,26 +107,154 @@
             <progress id="route-progress" max="1" value="0"></progress>
           </div>
         </div>
+
+        <div id="review-controls" class="transport" hidden>
+          <div class="playback" role="group" aria-label="Controles de revisión">
+            <button type="button" id="play" class="primary-button"><span id="play-icon" aria-hidden="true">▶</span><span id="play-label">Reproducir</span></button>
+            <button type="button" id="restart">Reiniciar</button>
+          </div>
+          <div class="timeline">
+            <div class="timeline-heading">
+              <label for="scrubber">Posición en el clip</label>
+              <span class="time"><span id="current-time"></span> / <span id="total-time"></span></span>
+            </div>
+            <input id="scrubber" type="range" min="0" max="0" step="1" value="0">
+          </div>
+        </div>
       </section>
 
-      <aside class="scenes" aria-labelledby="scene-list-heading">
+      <aside class="scenes" id="review-library" aria-labelledby="scene-list-heading" hidden>
         <h2 id="scene-list-heading">Escenas</h2>
-        <ol id="scene-list"></ol>
-        <p id="mode-help" class="mode-help"></p>
+        <ul id="scene-list"></ul>
+        <label class="clip-label" for="clip-select">Clips de transición</label>
+        <select id="clip-select">
+          <option value="">Selecciona un clip</option>
+          <option value="T01">T01 · Hoguera a Santuario</option>
+          <option value="T02">T02 · Santuario a Herrería</option>
+          <option value="T03">T03 · Herrería a Contacto</option>
+          <option value="T04">T04 · Regreso por Marca Oscura</option>
+          <option value="T05">T05 · Viaje a Grandes Archivos</option>
+          <option value="T06">T06 · Viaje a la Hoguera inicial</option>
+          <option value="T07">T07 · Hero de Archivos a lector</option>
+          <option value="reverse">Retroceso · Fundido</option>
+        </select>
       </aside>
     </div>
   </main>
 
-  <dialog id="inventory" aria-labelledby="inventory-title" aria-describedby="inventory-note">
+  <dialog id="travel" class="scene-dialog" aria-labelledby="travel-title">
     <div class="dialog-header">
-      <h2 id="inventory-title">Inventario provisional</h2>
-      <button type="button" id="close-inventory" aria-keyshortcuts="I Escape" autofocus>Cerrar <kbd aria-hidden="true">Esc</kbd></button>
+      <h2 id="travel-title">Viajar</h2>
+      <button type="button" data-close-dialog="travel" autofocus>Cerrar</button>
     </div>
-    <p id="inventory-note">El reloj está detenido. Al cerrar, volverás al mismo instante.</p>
-    <dl class="inventory-state">
-      <div><dt>Escena</dt><dd id="inventory-scene"></dd></div>
-      <div><dt>Instante</dt><dd id="inventory-time"></dd></div>
-    </dl>
+    <div class="travel-zones" role="group" aria-label="Zonas de viaje">
+      <button type="button" id="travel-origin" aria-current="location" disabled></button>
+      <button type="button" class="primary-button" id="travel-target"></button>
+    </div>
+  </dialog>
+
+  <dialog id="contact" class="scene-dialog" aria-labelledby="contact-title">
+    <div class="dialog-header">
+      <h2 id="contact-title">Contacto</h2>
+      <button type="button" data-close-dialog="contact" autofocus>Cerrar</button>
+    </div>
+    <p class="dialog-copy" id="contact-note">Formulario de prueba. Los datos se quedan en esta página.</p>
+    <form class="contact-form" id="contact-form" aria-describedby="contact-note">
+      <label>Nombre <input name="name" autocomplete="name" required></label>
+      <label>Correo <input name="email" type="email" autocomplete="email" required></label>
+      <label>Mensaje <textarea name="message" rows="3" required></textarea></label>
+      <div class="dialog-footer"><button type="submit" class="primary-button">Simular envío</button><button type="button" data-open-inventory>Inventario <kbd aria-hidden="true">I</kbd></button></div>
+      <p class="form-status" id="contact-feedback" role="status"></p>
+    </form>
+    <ul class="social-profiles" aria-label="Perfiles pendientes">
+      <li>GitHub</li><li>LinkedIn</li><li>Otras redes</li>
+    </ul>
+  </dialog>
+
+  <dialog id="inventory" class="inventory-dialog" aria-labelledby="inventory-title">
+    <header class="dialog-header inv-header">
+      <div class="inv-heading">
+        <svg class="inv-emblem" aria-hidden="true"><use href="./inventory-symbols.svg#dossier"/></svg>
+        <div><h2 id="inventory-title">Inventario</h2><p id="inventory-scene"></p></div>
+      </div>
+      <button type="button" id="close-inventory" aria-keyshortcuts="I Escape" autofocus>Cerrar <kbd aria-hidden="true">Esc</kbd></button>
+    </header>
+    <div class="inventory-tabs" role="tablist" aria-label="Categorías de inventario">
+      <button type="button" id="stats-tab" role="tab" aria-controls="inventory-stats" aria-selected="true">Estadísticas<span>Perfil</span></button>
+      <button type="button" id="objects-tab" role="tab" aria-controls="inventory-objects" aria-selected="false" tabindex="-1">Objetos<span>Proyectos</span></button>
+      <button type="button" id="experience-tab" role="tab" aria-controls="inventory-experience" aria-selected="false" tabindex="-1">Objetos clave<span>Experiencia laboral</span></button>
+      <button type="button" id="achievements-tab" role="tab" aria-controls="inventory-achievements" aria-selected="false" tabindex="-1">Logros<span>Certificados</span></button>
+      <button type="button" id="education-tab" role="tab" aria-controls="inventory-education" aria-selected="false" tabindex="-1">Hechizos<span>Formación</span></button>
+    </div>
+    <div class="inv-body">
+      <section id="inventory-stats" class="inventory-panel inv-stats" role="tabpanel" aria-labelledby="stats-tab" tabindex="0">
+        <div class="inv-status" aria-label="Estado del personaje" role="group">
+          <div class="inv-identity">
+            <h3 class="inv-name"><svg aria-hidden="true"><use href="./inventory-symbols.svg#profile"/></svg>Daniel Jan Lanero Nazar</h3>
+            <p class="inv-profession">Diseñador gráfico y estudiante de Ingeniería Informática</p>
+            <dl class="inv-rows">
+              <div><dt>Clase</dt><dd>Hechicero creativo</dd></div>
+              <div><dt>Nivel</dt><dd>24</dd></div>
+              <div><dt>Género</dt><dd>Masculino</dd></div>
+              <div><dt>Origen</dt><dd>Sant Cugat</dd></div>
+            </dl>
+          </div>
+          <section class="inv-skills">
+            <h3>Habilidades</h3>
+            <ul class="inv-list">
+              <li>Capacidad para trabajar en equipo</li>
+              <li>Creativo</li>
+              <li>Detallista</li>
+            </ul>
+          </section>
+        </div>
+        <div class="inv-stat-column">
+          <section><h3>Herramientas</h3>
+            <dl class="inv-rows">
+              <div><dt>Diseño</dt><dd>Adobe, Blender, Figma</dd></div>
+              <div><dt>Desarrollo</dt><dd>Java, JavaScript, HTML, CSS, SQL, React</dd></div>
+              <div><dt>Versionado</dt><dd>Git</dd></div>
+              <div><dt>Creación web</dt><dd>WordPress, Elementor</dd></div>
+            </dl>
+          </section>
+          <section><h3>Hobbies</h3><p class="inv-pending">Por documentar</p></section>
+        </div>
+        <div class="inv-stat-column">
+          <section><h3>Idiomas</h3><dl class="inv-rows">
+            <div><dt>Castellano</dt><dd>Lengua materna</dd></div>
+            <div><dt>Catalán</dt><dd>C1</dd></div>
+            <div><dt>Inglés</dt><dd>B1</dd></div>
+          </dl></section>
+          <section><h3>Sistemas operativos</h3><ul class="inv-list"><li>Windows</li><li>Linux</li><li>Mac</li></ul></section>
+        </div>
+      </section>
+      <section id="inventory-objects" class="inventory-panel" role="tabpanel" aria-labelledby="objects-tab" hidden></section>
+      <section id="inventory-experience" class="inventory-panel" role="tabpanel" aria-labelledby="experience-tab" hidden></section>
+      <section id="inventory-achievements" class="inventory-panel" role="tabpanel" aria-labelledby="achievements-tab" hidden></section>
+      <section id="inventory-education" class="inventory-panel" role="tabpanel" aria-labelledby="education-tab" hidden></section>
+    </div>
+    <footer class="inventory-clock"><span>Reloj en pausa</span><span id="inventory-time"></span></footer>
+  </dialog>
+
+  <template id="inventory-collection">
+    <div class="inv-split">
+      <section class="inv-collection"><header><h3></h3><span class="inv-count"></span></header><div class="item-grid"></div></section>
+      <section class="item-preview">
+        <div class="inv-plate"><svg aria-hidden="true"><use/></svg></div>
+        <h3></h3><p></p><button type="button" class="inv-inspect">Inspeccionar</button>
+      </section>
+    </div>
+  </template>
+
+  <dialog id="item-detail" class="scene-dialog item-detail" aria-labelledby="item-title">
+    <div class="dialog-header">
+      <div><p class="inv-type" id="item-category"></p><h2 id="item-title"></h2></div>
+      <button type="button" data-close-dialog="item-detail" autofocus>Volver <kbd aria-hidden="true">Esc</kbd></button>
+    </div>
+    <div class="inv-detail-body">
+      <div class="inv-plate"><svg aria-hidden="true"><use id="detail-glyph"/></svg></div>
+      <div><p id="item-description"></p><dl id="item-metadata" class="inv-rows"></dl></div>
+    </div>
   </dialog>
 </body>
 </html>

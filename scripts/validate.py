@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the repository package, not the unimplemented visual prototype."""
+"""Validate project structure and required cinematic cues."""
 from pathlib import Path
 import json
 import tomllib
@@ -29,8 +29,10 @@ def validate():
     for i in configs['backlog']:
         check(i['milestone'] in milestones and set(i['labels']) <= labels and valid_branch(i['branch']), f'Issue inválida: {i["key"]}')
     t = configs['timeline']['transitions']
-    check(t['T01']['revealDirection'] == 'top-to-bottom' and t['T01']['knightDirection'] == 'right-to-left', 'Dirección T01 requiere revisión de especificación')
-    check(len(t['T02']['impactTimes']) == 3, 'T02 debe tener tres golpes')
+    check(t['T01']['revealDirection'] == 'top-to-bottom' and t['T01']['knightDirection'] == 'left-to-right', 'T01: revelar desde arriba y entrar desde la izquierda')
+    impacts = t['T02']['impactTimes']
+    check(len(impacts) == 3 and 0 < impacts[0] < impacts[1] < impacts[2] <= t['T02']['reveal'][0] < t['T02']['reveal'][1] <= t['T02']['duration'], 'T02: tres golpes antes de la revelación')
+    check(t['T05']['target'] == 'HOGUERA_ARCHIVOS' and t['T06']['target'] == 'HERO' and t['T07']['target'] == 'BLOG', 'Destinos de viaje o lectura incorrectos')
     check(t['inventory']['pauseMainClock'] and t['zoneTitle']['pauseWithInventory'], 'Pausa global requerida')
     svg = list((ROOT / 'secciones').rglob('*.svg'))
     check(len(svg) >= 17, 'Faltan SVG originales')

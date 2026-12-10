@@ -1,34 +1,41 @@
-# Animatic local · PREVIS-01
+# Animatic local · Previsualización cinematográfica
 
-Este reproductor 2D usa los wireframes del repositorio para revisar composiciones, comprobar el reloj y probar la navegación semilineal. Está pensado para ejecutarse en local con Python 3 y un navegador moderno.
+El visor reúne las escenas y los clips del portfolio en Canvas 2D con controles de revisión y un recorrido interactivo.
 
 ## Abrir el visor
 
-Ejecuta este comando desde la raíz del repositorio y abre [el reproductor local](http://127.0.0.1:8000/prototype/).
+Desde la raíz del repositorio, inicia un servidor local y abre [el reproductor](http://127.0.0.1:8000/prototype/).
 
 ```sh
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-En Windows también puedes usar `py -3` si `python` no está disponible. Sirve la raíz para que el visor pueda leer `config/timeline.json` y los SVG de `secciones/`. El reproductor funciona sin descargar recursos ni paquetes.
+En Windows puedes sustituir `python` por `py -3`. Sirve la raíz para que el visor cargue `config/timeline.json`. Usa un navegador moderno. El visor funciona sin instalar paquetes y usa recursos locales.
 
-## Controles
+Para habilitar la descarga en tu copia local, coloca el PDF original del paquete de referencias en `prototype/cv.pdf`. Git excluye este archivo. El enlace del trono es relativo al prototipo.
 
-- **Revisión** abre en Hoguera y permite seleccionar cualquiera de los cinco esquemas. Reproducir avanza hasta el final del intervalo. Pausar conserva el instante. El deslizador detiene la reproducción en el instante elegido y Reiniciar vuelve al inicio en pausa. Reproducir desde el último fotograma inicia otra vez.
-- **Recorrido** enlaza Hoguera, Santuario, Herrería y Contacto. Usa la rueda sobre el visor, las flechas, Re Pág y Av Pág o los botones Anterior y Siguiente. Cada gesto activa un fundido automático. El teclado exige pulsaciones independientes. Grandes Archivos se puede seleccionar en revisión. Si entras al recorrido desde esa escena, se recupera el último nodo del recorrido.
-- **Inventario** abre la capa provisional con el botón o la tecla I. Puedes cerrarla con I, Esc o Cerrar. El reloj conserva el fotograma y el estado de reproducción durante toda la pausa. El foco vuelve al control desde el que abriste la capa. I respeta los campos de escritura.
+## Recorrido
 
-## Ajustes provisionales
+- **Hoguera → Santuario.** La página abre en la hoguera. Usa la rueda sobre el visor, las flechas, Re Pág y Av Pág o Anterior y Siguiente. Una transición automática consume un gesto y espera otro al terminar. Pulsa la marca del suelo del Santuario para abrir About me.
+- **Santuario → Herrería.** La rueda arrastra la máscara de abajo hacia arriba y desvanece el texto si está abierto. Invierte el giro antes de llegar al negro para volver al Santuario. Una pulsación de Siguiente o de una tecla de avance deja que el reloj complete ese primer tramo. Desde el negro, los tres golpes y la revelación circular son automáticos.
+- **Herrería → Contacto.** Los carteles responden al cursor y al foco. Avanza hasta la señal de saponita y púlsala para abrir el formulario de prueba. Los perfiles sociales son rótulos pendientes de enlazar y la simulación mantiene los datos en esta página.
+- **Grandes Archivos.** Pulsa la hoguera inicial y elige Grandes Archivos. El viaje llega a una segunda hoguera con su título de zona. Usa un gesto nuevo para abrir el lector. La rueda y las teclas de desplazamiento recorren el texto. En móvil, el botón Notas despliega el árbol.
+- **Volver.** La Marca Oscura vuelve a la hoguera de la zona. Desde el lector, vuelve primero a la hoguera de Grandes Archivos, púlsala y elige Santuario de Enlace del Fuego. El viaje deja el hero original en reposo con el título de zona. Un gesto nuevo reproduce toda la introducción.
+- **Inventario.** Pulsa I o el botón de Inventario en cualquier punto. El reloj conserva el fotograma y el estado de reproducción durante el overlay. Dentro del inventario, las flechas izquierda y derecha cambian de pestaña. Abre una celda para ver el detalle. Esc cierra primero la capa superior. I cierra el inventario completo y el foco vuelve al control anterior. I respeta los campos de escritura.
 
-Edita `config/timeline.json` y recarga el visor. `review.duration` fija el intervalo común de revisión en segundos. `transitions.T01.duration`, `T02.duration`, `T03.duration` y `reverse.duration` fijan los fundidos. `easing.camera` interpola el encuadre de revisión y `easing.fade` interpola los fundidos. Se admiten `linear`, `easeInOutSine` y `easeOutCubic`. `scroll.thresholdPx` y `scroll.rearmMs` fijan el desplazamiento mínimo y la pausa entre eventos de rueda para reconocer otro gesto.
+### Consultar el Santuario
 
-Para comprobar la inercia, gira la rueda repetidamente durante un fundido y sigue girándola hasta que termine. La escena destino queda estable. Tras dejar quieta la rueda el tiempo de rearme, un gesto nuevo puede iniciar la siguiente transición. Prueba también el inventario a mitad del fundido y con la revisión ya pausada. El reloj debe conservar el instante de apertura en ambos casos y respetar el estado anterior al cerrar.
+En el plano frontal, pasa el cursor o el foco por el **trono superior** para ver «Descargar CV». Púlsalo para descargar el PDF. Las **velas del interior del arco inferior**, justo encima de la marca, abren una vista oblicua. Cada luz muestra el título y el periodo de un hito y permite desplegar su descripción. Esc y «Volver al Santuario» restauran el plano frontal. En pantalla táctil se activan al tocar directamente cada elemento. El inventario comparte los cuatro estudios y las tres experiencias de `config/trayectoria.json`.
 
-El zoom de revisión y los fundidos de recorrido son señales de diagnóstico. Los storyboards de las cinemáticas, el inventario funcional, el viaje al blog y el formulario pertenecen a sus Issues posteriores. El visor respeta la preferencia de movimiento reducido desactivando el zoom de revisión.
+## Revisión
 
-## Pruebas
+Selecciona Revisión y elige una escena o un clip T01–T07 o de retroceso. Reproducir avanza hasta el final del intervalo. El deslizador pausa en el instante elegido y Reiniciar vuelve al inicio en pausa. Desde el fotograma final, Reproducir vuelve a empezar. Para comprobar un título de llegada, realiza el viaje completo en Recorrido.
 
-Ejecuta las pruebas desde la raíz con Node.js 22+ y Python 3.
+Edita `config/timeline.json` y recarga el visor para cambiar duraciones, intervalos y curvas de interpolación. `review.duration` fija el intervalo para inspeccionar una escena estable. `scroll.thresholdPx` y `scroll.rearmMs` calibran los gestos automáticos. `scroll.forgeFadePx` fija el desplazamiento de rueda para llegar al negro desde Santuario. Los valores visuales son propuestas para revisión.
+
+## Comprobar cambios
+
+Ejecuta estos comandos desde la raíz con Node.js 22+ y Python 3.
 
 ```sh
 npm --prefix prototype test
@@ -36,6 +43,6 @@ python scripts/validate.py
 python -m unittest discover -s tests -v
 ```
 
-La suite de Node comprueba selección y reproducción independiente, avance y reinicio, independencia de la cadencia de fotogramas, pausa y reanudación, límites del recorrido, rearme de rueda y ajustes de tiempo e interpolación. Las comprobaciones de interacción, foco y legibilidad se realizan en el navegador.
+Con el servidor en el puerto 8000, el PDF disponible y Playwright para Python con Chromium instalado, `python scripts/check_shrine_preview.py` compara los archivos servidos con los de esta rama. Después recorre la entrada desde la Hoguera, pulsa los elementos del dibujo y comprueba la descarga, las siete luces y sus fichas en el inventario. Acepta `--browser` para usar un Chromium existente y `--captures .codex-local/entrega` para guardar capturas.
 
-También puedes ejecutar la suite con `node --test prototype/clock.test.mjs`.
+En el navegador, prueba la pausa del inventario durante un viaje y durante la máscara de la herrería. Comprueba también que el About me solo aparece al pulsar la marca, que el lector conserva el desplazamiento al abrir el inventario y que un cambio de nota conserva el estado de llegada. Los dibujos geométricos, las notas y el inventario son material de previsualización.

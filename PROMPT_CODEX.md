@@ -13,3 +13,7 @@ No avances a la fase de arte ni construyas el portfolio final. El resultado debe
 
 ## Cambios V1.1
 Además, usa todos los `storyboard.svg` para implementar los fotogramas clave. Lee las fichas actualizadas de inventario, viaje y blog: estructura Inventory/Status de DSIII; blog de dos columnas tipo Obsidian; viaje en ambos sentidos con título cinematográfico centrado. Implementa T06, zoneTitle y detail con la configuración central. Comprueba P15–P18. No construyas UI artística final.
+
+## Revisión cinematográfica #8 (vigente)
+
+Seguir las rutas de docs/NAVEGACION.md y los fotogramas de docs/ANIMACIONES.md. El caballero entra desde el borde izquierdo. About me requiere activar la marca del suelo. La cortina de T02 responde a la rueda y el tercer impacto abre la escena radialmente. T05 y T06 conectan las dos hogueras; T07 abre el lector. T06 permite repetir la introducción completa con el siguiente gesto.

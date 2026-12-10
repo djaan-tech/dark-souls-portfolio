@@ -1,0 +1,60 @@
+/* Coordenadas relativas al lienzo frontal del animatic. */
+.shrine-target {
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--text);
+  --hit-width: 10%;
+  --hit-height: 15%;
+}
+#shrine-candles { --hit-height: 8%; }
+.shrine-target span {
+  top: 50%;
+  left: calc(100% + .35rem);
+  transform: translateY(-50%);
+  max-width: min(12rem, 35vw);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--shrine-hover) ease-out;
+}
+.shrine-target::before {
+  content: "";
+  width: 75%;
+  height: 75%;
+  background: radial-gradient(ellipse, #ffe2a28a, #e79c3b39 38%, transparent 72%);
+  opacity: 0;
+  transition: opacity var(--shrine-hover) ease-out;
+  pointer-events: none;
+}
+.shrine-target:is(:hover, :focus-visible) {
+  background: transparent;
+  border-color: transparent;
+}
+.shrine-target:is(:hover, :focus-visible) span,
+.shrine-target:is(:hover, :focus-visible)::before { opacity: 1; }
+#shrine-candles:is(:hover, :focus-visible)::after {
+  content: "";
+  position: absolute;
+  left: 40%;
+  width: 2px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffe4a3;
+  box-shadow: .45rem -.2rem #efb969, 1rem .1rem #ffe6b4;
+  animation: shrine-rising-spark var(--shrine-sparks) ease-out infinite;
+}
+@keyframes shrine-rising-spark {
+  from { opacity: 0; transform: translateY(3px); }
+  25% { opacity: 1; }
+  to { opacity: 0; transform: translate(2px, -15px); }
+}
+/* El blanco táctil de las velas crece hacia arriba y el de la marca hacia
+   abajo. Así sus centros siguen siendo pulsables incluso en un lienzo corto. */
+@media (max-width: 700px) {
+  #shrine-candles { top: 80%; transform: translate(-50%, -100%); }
+  #about-hotspot { top: 80%; transform: translate(-50%, 0); }
+  #about-hotspot span { top: 30%; }
+  #shrine-candles::before { align-self: end; height: 48%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #shrine-candles:is(:hover, :focus-visible)::after { animation: none; }
+}

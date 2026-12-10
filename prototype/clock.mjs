@@ -1,151 +1,162 @@
 export const scenes = [
-  { id: "hoguera", name: "Hoguera", folder: "01-hoguera", description: "Caballero sentado, plano fijo y fuego central.", exit: "T01" },
-  { id: "santuario", name: "Santuario", folder: "02-santuario", description: "Arcos sobre el caballero, la Guardiana y el espacio de biografía.", exit: "T02" },
-  { id: "herreria", name: "Herrería", folder: "03-herreria", description: "Herrero y yunque en el centro, con carteles a ambos lados.", exit: "T03" },
-  { id: "contacto", name: "Contacto", folder: "07-contacto", description: "Señal luminosa en el centro inferior del plano." },
-  { id: "archivos", name: "Grandes Archivos", folder: "06-blog", description: "Árbol de notas a la izquierda y lector a la derecha." },
+  { id: "hoguera", name: "Hoguera", description: "El fuego entre las ruinas.", exit: "T01" },
+  { id: "santuario", name: "Santuario", description: "La Guardiana custodia el mensaje del suelo.", exit: "T02" },
+  { id: "herreria", name: "Herrería", description: "Habilidades, herramientas y tecnologías.", exit: "T03" },
+  { id: "contacto", name: "Contacto", description: "La señal de saponita abre el contacto." },
+  { id: "hoguera-archivos", name: "Hoguera de Grandes Archivos", description: "Entrada a las estanterías y punto de viaje.", exit: "T07" },
+  { id: "archivos", name: "Grandes Archivos", description: "Árbol de notas y lector." },
 ];
-
-const route = scenes.slice(0, 4);
-const sceneById = new Map(scenes.map((scene) => [scene.id, scene]));
-const easing = {
-  linear: (progress) => progress,
-  easeInOutSine: (progress) => (1 - Math.cos(Math.PI * progress)) / 2,
-  easeOutCubic: (progress) => 1 - (1 - progress) ** 3,
+const byId = new Map(scenes.map(scene => [scene.id, scene]));
+export const clips = {
+  T01: ["hoguera", "santuario"], T02: ["santuario", "herreria"], T03: ["herreria", "contacto"],
+  T04: ["santuario", "hoguera"], T05: ["hoguera", "hoguera-archivos"],
+  T06: ["hoguera-archivos", "hoguera"], T07: ["hoguera-archivos", "archivos"],
+  reverse: ["herreria", "santuario"],
 };
-
+const previous = { santuario: "hoguera", herreria: "santuario", contacto: "herreria", archivos: "hoguera-archivos" };
+const archiveArea = id => id === "archivos" || id === "hoguera-archivos";
+const clamp = (value, max) => Math.max(0, Math.min(value, max));
+const easing = {
+  linear: x => x, easeInOutSine: x => (1 - Math.cos(Math.PI * x)) / 2, easeOutCubic: x => 1 - (1 - x) ** 3,
+};
 function positive(value, name) {
-  if (!Number.isFinite(value) || value <= 0) {
-    throw new Error(`${name} debe ser un número mayor que cero.`);
-  }
+  if (!Number.isFinite(value) || value <= 0) throw new Error(name + " debe ser positivo.");
   return value;
 }
-
-function curve(name, key) {
-  if (!Object.hasOwn(easing, name)) {
-    throw new Error(`Curva de interpolación desconocida en easing.${key}.`);
-  }
+function curve(key, config) {
+  const name = config.easing?.[key];
+  if (!Object.hasOwn(easing, name)) throw new Error("Curva desconocida en easing." + key);
   return easing[name];
 }
 
 export function createClock(config) {
-  const reviewDuration = positive(config.review?.duration, "review.duration") * 1000;
-  const durations = {};
-  for (const id of ["T01", "T02", "T03", "reverse"]) {
-    durations[id] = positive(config.transitions?.[id]?.duration, `transitions.${id}.duration`) * 1000;
+  const reviewLength = positive(config.review?.duration, "review.duration") * 1000;
+  const cameraCurve = curve("camera", config);
+  const fadeCurve = curve("fade", config);
+  const durations = Object.fromEntries(Object.keys(clips).map(id => [id, positive(config.transitions[id]?.duration, id + ".duration") * 1000]));
+  const wipeEnd = config.transitions.T02.fade[1] * 1000;
+  const wipeDistance = positive(config.scroll.forgeFadePx, "scroll.forgeFadePx");
+  const approachMs = positive(config.shrine.zoom, "shrine.zoom") * 1000;
+  const returnMs = positive(config.shrine.return, "shrine.return") * 1000;
+  let consultation = null;
+  let scene = scenes[0], mode = "review", transition = null, zone = null;
+  let elapsed = 0, anchorTime = 0, anchorElapsed = 0, lastTime = 0;
+  let inventory = false, playing = false, manual = false;
+  function length() { return transition ? durations[transition.id] : reviewLength; }
+  function runs() { return !inventory && (mode === "review" ? playing : !manual); }
+  function anchor() { anchorTime = lastTime; anchorElapsed = elapsed; }
+  function reset(nextScene) {
+    scene = nextScene; transition = null; zone = null; elapsed = 0; playing = false; manual = false;
   }
-  const reviewCurve = curve(config.easing?.camera, "camera");
-  const fadeCurve = curve(config.easing?.fade, "fade");
-
-  let mode = "review";
-  let scene = scenes[0];
-  let routeScene = route[0];
-  let elapsed = 0;
-  let baseElapsed = 0;
-  let startedAt;
-  let lastTime = 0;
-  let playing = false;
-  let inventory = false;
-  let transition = null;
-
-  function duration() {
-    if (transition) return durations[transition.id];
-    return mode === "review" ? reviewDuration : 0;
+  function begin(id, target) {
+    zone = null; transition = { id, to: byId.get(target), sourceElapsed: elapsed }; elapsed = 0; manual = false;
   }
-
   function tick(now) {
     if (!Number.isFinite(now) || now < lastTime) return;
+    const delta = now - lastTime;
     lastTime = now;
-    if (startedAt === undefined) return;
-
-    elapsed = Math.min(baseElapsed + (now - startedAt), duration());
-    if (elapsed < duration()) return;
-    startedAt = undefined;
-    playing = false;
-    if (transition) {
-      scene = transition.to;
-      routeScene = scene;
-      transition = null;
-      elapsed = 0;
+    if (consultation) {
+      if (inventory) return;
+      consultation.time += delta;
+      if (consultation.returning) {
+        consultation.progress = Math.max(0, consultation.progress - delta / returnMs);
+        if (consultation.progress === 0) { consultation = null; anchor(); }
+      } else {
+        consultation.progress = Math.min(1, consultation.progress + delta / approachMs);
+      }
+      return;
+    }
+    if (!runs()) return;
+    elapsed = anchorElapsed + (now - anchorTime);
+    if (mode === "review") {
+      if (elapsed >= length()) { elapsed = length(); playing = false; }
+    } else if (transition && elapsed >= length()) {
+      const arrival = transition;
+      const remainder = elapsed - length();
+      reset(arrival.to);
+      if (arrival.id === "T05" || arrival.id === "T06") zone = config.transitions[arrival.id].zoneTitle;
+      elapsed = remainder;
+      anchor();
     }
   }
-
-  function setMode(nextMode) {
-    if (mode === nextMode || !["review", "route"].includes(nextMode)) return;
-    mode = nextMode;
-    scene = mode === "route" ? routeScene : scene;
-    transition = null;
-    elapsed = 0;
-    playing = false;
+  function navigate(dir) {
+    if (mode !== "route" || (dir !== -1 && dir !== 1)) return;
+    if (transition) {
+      if (manual && dir === 1) manual = false;
+      return;
+    }
+    if (dir === 1 && scene.exit) begin(scene.exit, clips[scene.exit][1]);
+    else if (dir === -1 && previous[scene.id]) begin("reverse", previous[scene.id]);
   }
-
-  function selectScene(id) {
-    if (mode !== "review" || !sceneById.has(id)) return;
-    scene = sceneById.get(id);
-    if (route.includes(scene)) routeScene = scene;
-    elapsed = 0;
-    playing = false;
+  function wheelFade(px) {
+    if (mode !== "route" || scene.id !== "santuario" || (transition && !manual) || !Number.isFinite(px)) return;
+    if (!transition) {
+      if (px <= 0) return;
+      begin("T02", "herreria"); manual = true;
+    }
+    elapsed = clamp(elapsed + px / wipeDistance * wipeEnd, wipeEnd);
+    if (elapsed >= wipeEnd) manual = false;
+    else if (elapsed === 0) reset(scene);
   }
-
-  function seek(time) {
-    if (mode !== "review" || !Number.isFinite(time)) return;
-    elapsed = Math.max(0, Math.min(time, reviewDuration));
-    playing = false;
-  }
-
-  function togglePlay() {
-    if (mode !== "review") return;
-    if (elapsed === reviewDuration) elapsed = 0;
-    playing = !playing;
-  }
-
-  function navigate(direction) {
-    if (mode !== "route" || transition || (direction !== -1 && direction !== 1)) return;
-    const to = route[route.indexOf(scene) + direction];
-    if (!to) return;
-    const id = direction === 1 ? scene.exit : "reverse";
-    transition = { id, to };
-    elapsed = 0;
-  }
-
-  const commands = { setMode, selectScene, seek, togglePlay, navigate, restart: () => seek(0) };
-
   function dispatch(type, now, value) {
     tick(now);
-    if (type === "inventory") {
-      inventory = Boolean(value);
-    } else if (!inventory && Object.hasOwn(commands, type)) {
-      commands[type](value);
+    if (type === "inventory") inventory = Boolean(value);
+    else if (consultation) {
+      if (!inventory && type === "closeShrine") consultation.returning = true;
+    } else if (!inventory) {
+      switch (type) {
+        case "openShrine":
+          if (scene.id === "santuario" && !transition) consultation = { progress: 0, time: 0, returning: false };
+          break;
+        case "setMode":
+          if ((value === "route" || value === "review") && mode !== value) { mode = value; reset(scene); }
+          break;
+        case "selectScene":
+          if (mode === "review" && byId.has(value)) reset(byId.get(value));
+          break;
+        case "previewClip":
+          if (mode === "review" && Object.hasOwn(clips, value)) { reset(byId.get(clips[value][0])); begin(value, clips[value][1]); }
+          break;
+        case "seek": case "restart":
+          if (mode === "review" && (type === "restart" || Number.isFinite(value))) {
+            playing = false; elapsed = type === "restart" ? 0 : clamp(value, length());
+          }
+          break;
+        case "togglePlay":
+          if (mode === "review") { if (elapsed >= length()) elapsed = 0; playing = !playing; }
+          break;
+        case "navigate": navigate(value); break;
+        case "wheelFade": wheelFade(value); break;
+        case "travel":
+          if (!transition && (scene.id === "hoguera" || scene.id === "hoguera-archivos")) {
+            mode = "route";
+            const id = scene.id === "hoguera" ? "T05" : "T06";
+            begin(id, clips[id][1]);
+          }
+          break;
+        case "home": {
+          if (transition?.id === "T04") break;
+          const destination = archiveArea(scene.id) ? "hoguera-archivos" : "hoguera";
+          if (scene.id === destination && !transition) break;
+          mode = "route"; begin("T04", destination);
+          break;
+        }
+      }
     }
-    if (inventory || (!playing && !transition)) {
-      startedAt = undefined;
-    } else if (startedAt === undefined) {
-      startedAt = lastTime;
-      baseElapsed = elapsed;
-    }
+    anchor();
     return snapshot();
   }
-
   function snapshot() {
-    const total = duration();
-    const progress = total ? elapsed / total : 0;
-    const routeIndex = route.indexOf(scene);
+    const duration = length(), progress = Math.min(1, elapsed / duration);
+    const zoneTitle = zone && elapsed < config.transitions.zoneTitle.duration * 1000 ? zone : null;
     return {
-      mode,
-      scene,
-      transition,
-      elapsed,
-      duration: total,
-      progress,
-      frameProgress: transition ? fadeCurve(progress) : reviewCurve(progress),
-      playing,
-      inventory,
-      running: !inventory && Boolean(playing || transition),
-      canGoBack: !inventory && !transition && routeIndex > 0,
-      canGoForward: !inventory && !transition && routeIndex >= 0 && routeIndex < route.length - 1,
+      scene, mode, transition, elapsed, duration, progress, zoneTitle, manual, playing, inventory,
+      consultation: consultation && { ...consultation },
+      frameProgress: (transition ? fadeCurve : cameraCurve)(progress), running: consultation ? !inventory : runs(),
+      canGoBack: !inventory && !consultation && !transition && Boolean(previous[scene.id]),
+      canGoForward: !inventory && !consultation && (manual || (!transition && Boolean(scene.exit))),
     };
   }
-
   return { dispatch, snapshot, tick };
 }
 

@@ -5,8 +5,8 @@ Lee README.md, docs/ALCANCE.md, docs/NAVEGACION.md, docs/ANIMACIONES.md, docs/DE
 - Construye exclusivamente la Fase 1: animatic y wireframes funcionales. Usa HTML/CSS/JS y SVG o Canvas 2D con figuras simples, etiquetas neutras y puntos de partículas. Sin dependencias externas obligatorias ni red. No usar React, Three.js, Blender ni shaders en esta fase; se evaluarán en producción.
 - El resultado debe ejecutarse localmente. Controles de revisión separados del área del portfolio: selector de escenas, play/pausa, reinicio, avance temporal y modo recorrido. No convertir estos controles en UI final.
 - Usa un reloj de animación y una máquina de estados central. No disperses timings; carga los de config/timeline.json (si usas fetch, proporciona servidor local e instrucciones). Permite edición de tiempos y easing sin reescribir escenas.
-- Navegación semilineal: scroll activa secuencia automática; no scrub de cámara mediante scroll en modo recorrido. Ignorar nuevas solicitudes de avance durante la transición; rearme tras finalizar. Retroceso simplificado, nunca invertir la cinemática.
-- La transición de hoguera asciende con las chispas, llega a negro y revela el santuario DE ARRIBA HACIA ABAJO. Caballero de pie cruza de derecha a izquierda con pose fija; Guardiana fija a la derecha. No animar caminar ni levantarse.
+- Navegación semilineal: scroll activa secuencia automática; solo la cortina de entrada de T02 sigue la distancia de rueda. Ignorar nuevas solicitudes de avance durante la transición; rearme tras finalizar. Retroceso simplificado, nunca invertir la cinemática.
+- La transición de hoguera asciende con las chispas, llega a negro y revela el santuario DE ARRIBA HACIA ABAJO. Caballero de pie entra desde fuera del borde izquierdo hacia la derecha con pose fija; Guardiana fija a la derecha. No animar caminar ni levantarse.
 - Herrería: exactamente tres impactos antes de mostrar la escena completa, luego bucle; contacto al final.
 - I abre/cierra inventario global desde cualquier escena, blog y transición. Pausa el reloj y conserva estado; scroll del inventario no controla escenas. Al cerrar, continuar exactamente en el mismo instante. ESC cierra la capa superior. Ignorar I al escribir. Botón equivalente para móvil.
 - Marca oscura global vuelve a la hoguera mediante disolución en cenizas; clic en hoguera abre destinos; blog accesible desde ese menú. Contacto: señal luminosa abre formulario esquemático. No enviar mensajes reales.
@@ -17,7 +17,7 @@ Lee README.md, docs/ALCANCE.md, docs/NAVEGACION.md, docs/ANIMACIONES.md, docs/DE
 
 ## Actualización V1.1 (prevalece sobre descripciones anteriores)
 - Leer storyboards SVG por sección y timeline.json. Inventario: adaptar estructura Inventory/Status del manual DSIII (no UI de tarjetas), usar wireframes separados para perfil, objetos, logros y detalle.
-- Blog minimalista tipo Obsidian: árbol izquierdo, lector derecho, navegación convencional; no construir biblioteca 3D en previs. Menú de viaje de regreso al santuario estable desde blog; marca oscura conserva regreso al hero.
+- Blog minimalista tipo Obsidian: árbol izquierdo, lector derecho, navegación convencional; no construir biblioteca 3D en previs. Marca del lector vuelve a la hoguera de Grandes Archivos. El viaje de regreso conduce al hero original con título de Santuario y espera un gesto nuevo para T01.
 - Banner de zona centrado al llegar por viaje a ambos destinos. Animarlo con reloj pausado por inventario. No repetir al cambiar nota, cerrar menú ni hacer scroll. Tiempos en T05, T06, zoneTitle y detail.
 - P15–P18 son obligatorios; los SVG no son animaciones ejecutables.
 
@@ -28,5 +28,5 @@ Lee README.md, docs/ALCANCE.md, docs/NAVEGACION.md, docs/ANIMACIONES.md, docs/DE
 - Planner redacta criterios, project_manager registra Issue/milestone y cambios, developer o motion_engineer implementa, reviewer revisa con independencia, project_manager actualiza historial y git_manager prepara commits/PR. Solicitar autorización humana antes de acciones remotas no aprobadas; nunca integrar PR ni hacer push directo a main.
 - Los permisos reales son los del proceso padre y de GitHub; los perfiles son instrucciones, no identidades aisladas ni servicios persistentes. No desactivar hooks o controles para superar bloqueos.
 - No subir capturas/recursos con derechos sin permiso, secretos, datos personales ni archivos no relacionados. No hacer force push, no reescribir historia compartida. Cerrar Issues mediante merge humano de PR con Closes #N; no cerrar hitos por adelantado.
-- Mantener CHANGELOG.md (Unreleased), docs/REVISIONES.md y ADR si procede. La especificación sigue siendo V1.1; el primer hito de software aún no está entregado.
+- Mantener CHANGELOG.md (Unreleased), docs/REVISIONES.md y ADR si procede. La revisión #8 actualiza los puntos incompatibles de V1.1; el primer hito de software aún no está entregado.
 - Ejecutar `python scripts/validate.py` y `python -m unittest discover -s tests -v`. Son pruebas de infraestructura, no sustituyen P01–P18 ni la comprobación visual. Informar de pruebas no realizadas.

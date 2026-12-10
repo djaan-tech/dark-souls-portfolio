@@ -9,7 +9,7 @@ const transitionDuration = (id) => config.transitions[id].duration * 1000;
 
 test("cada escena se revisa de forma independiente, con avance manual y reinicio", () => {
   const clock = createClock(config);
-  assert.equal(scenes.length, 5);
+  assert.equal(scenes.length, 6);
   let now = 0;
   for (const scene of scenes) {
     let state = clock.dispatch("selectScene", now, scene.id);
@@ -121,15 +121,75 @@ test("el inventario suspende una transición y restaura destino, fotograma y tie
   assert.equal(clock.snapshot().transition, null);
 });
 
-test("Grandes Archivos solo se selecciona en revisión, conservando el nodo principal anterior", () => {
+test("al pasar a recorrido desde el lector se conserva la zona hasta usar la Marca", () => {
   const clock = createClock(config);
   clock.dispatch("selectScene", 0, "santuario");
   assert.equal(clock.dispatch("selectScene", 0, "archivos").scene.id, "archivos");
-  assert.equal(clock.dispatch("setMode", 0, "route").scene.id, "santuario");
-  clock.dispatch("navigate", 100, 1);
-  assert.equal(clock.dispatch("setMode", 200, "review").scene.id, "santuario");
+  assert.equal(clock.dispatch("setMode", 0, "route").scene.id, "archivos");
+  assert.equal(clock.dispatch("home", 100).transition.to.id, "hoguera-archivos");
+  assert.equal(clock.dispatch("setMode", 200, "review").scene.id, "archivos");
   assert.equal(clock.snapshot().transition, null);
   assert.equal(clock.snapshot().elapsed, 0);
+});
+
+test("la cortina de T02 sigue la rueda, se pausa, retrocede y entrega el control a los tres impactos", () => {
+  const c = createClock(config), px = config.scroll.forgeFadePx;
+  const end = config.transitions.T02.fade[1] * 1000;
+  c.dispatch("selectScene", 0, "santuario");
+  c.dispatch("setMode", 0, "route");
+  assert.equal(c.dispatch("wheelFade", 50, px / 2).elapsed, end / 2);
+  c.tick(5000);
+  assert.equal(c.snapshot().elapsed, end / 2);
+  c.dispatch("inventory", 5001, true);
+  assert.equal(c.dispatch("wheelFade", 6000, px).elapsed, end / 2);
+  c.dispatch("inventory", 7000, false);
+  assert.equal(c.dispatch("wheelFade", 7100, -px).transition, null);
+  const auto = c.dispatch("wheelFade", 8000, px);
+  assert.equal(auto.manual, false);
+  assert.equal(auto.elapsed, end);
+  c.tick(8000 + transitionDuration("T02") - end);
+  assert.equal(c.snapshot().scene.id, "herreria");
+});
+
+test("cada viaje presenta su título una vez; el retorno llega al hero y espera un gesto nuevo", () => {
+  const c = createClock(config);
+  let now = 0;
+  for (const [command, value, id, destination] of [
+    ["travel", null, "T05", "hoguera-archivos"], ["navigate", 1, "T07", "archivos"],
+    ["home", null, "T04", "hoguera-archivos"], ["travel", null, "T06", "hoguera"],
+    ["navigate", 1, "T01", "santuario"],
+  ]) {
+    assert.equal(c.dispatch(command, now, value).transition.id, id);
+    now += transitionDuration(id);
+    c.tick(now);
+    assert.equal(c.snapshot().scene.id, destination);
+    if (id === "T05" || id === "T06") {
+      assert.equal(c.snapshot().zoneTitle, config.transitions[id].zoneTitle);
+      const frozen = c.dispatch("inventory", now + 83, true);
+      now += 9000;
+      assert.deepEqual(c.dispatch("inventory", now, false).elapsed, frozen.elapsed);
+      now += config.transitions.zoneTitle.duration * 1000;
+      c.tick(now);
+    }
+    assert.equal(c.snapshot().zoneTitle, null);
+    assert.equal(c.snapshot().transition, null);
+  }
+});
+
+test("cada clip admite búsqueda, pausa global y repetición sin efectos de llegada", () => {
+  const c = createClock(config);
+  for (const id of ["T01","T02","T03","T04","T05","T06","T07","reverse"]) {
+    const clip = c.dispatch("previewClip", 10, id);
+    assert.equal(clip.transition.id, id);
+    assert.equal(clip.duration, transitionDuration(id));
+    const pos = clip.duration * .7;
+    c.dispatch("seek", 10, pos);
+    c.dispatch("inventory", 10, true);
+    c.tick(9000);
+    assert.equal(c.dispatch("inventory", 9000, false).elapsed, pos);
+    assert.equal(c.dispatch("restart", 9000).elapsed, 0);
+    assert.equal(c.snapshot().zoneTitle, null);
+  }
 });
 
 test("la rueda acumula desplazamiento y descarta la inercia hasta un gesto nuevo", () => {
@@ -179,4 +239,26 @@ test("la configuración inválida falla al iniciar con el nombre del ajuste", ()
   assert.throws(() => createClock(invalid), /easing\.camera/);
   invalid.scroll.rearmMs = -1;
   assert.throws(() => createWheelGesture(invalid), /scroll\.rearmMs/);
+});
+
+test("la consulta de las velas conserva el fotograma y permite invertir un zoom interrumpido", () => {
+  const c = createClock(config);
+  assert.equal(c.dispatch("openShrine", 0).consultation, null);
+  c.dispatch("selectScene", 0, "santuario");
+  c.dispatch("setMode", 0, "route");
+  const opening = c.dispatch("openShrine", 1200);
+  const halfway = 1200 + config.shrine.zoom * 500;
+  const frozen = c.dispatch("inventory", halfway, true);
+  assert.equal(frozen.consultation.progress, .5);
+  assert.equal(frozen.elapsed, opening.elapsed);
+  assert.equal(frozen.running, false);
+  assert.deepEqual(c.dispatch("navigate", halfway + 100, 1), frozen);
+  c.dispatch("inventory", halfway + 200, false);
+  c.dispatch("wheelFade", halfway + 200, 200);
+  c.dispatch("closeShrine", halfway + 200);
+  c.tick(halfway + 200 + config.shrine.return * 500);
+  assert.equal(c.snapshot().consultation, null);
+  assert.equal(c.snapshot().elapsed, opening.elapsed);
+  assert.equal(c.snapshot().transition, null);
+  assert.equal(c.dispatch("navigate", halfway + 2000, 1).transition.id, "T02");
 });

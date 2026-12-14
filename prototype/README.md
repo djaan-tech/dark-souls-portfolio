@@ -18,16 +18,30 @@ Para habilitar la descarga en tu copia local, coloca el PDF original del paquete
 
 - **Hoguera → Santuario.** La página abre en la hoguera. Usa la rueda sobre el visor, las flechas, Re Pág y Av Pág o Anterior y Siguiente. Una transición automática consume un gesto y espera otro al terminar. Pulsa la marca del suelo del Santuario para abrir About me.
 - **Santuario → Herrería.** La rueda arrastra la máscara de abajo hacia arriba y desvanece el texto si está abierto. Invierte el giro antes de llegar al negro para volver al Santuario. Una pulsación de Siguiente o de una tecla de avance deja que el reloj complete ese primer tramo. Desde el negro, los tres golpes y la revelación circular son automáticos.
-- **Herrería → Contacto.** Los carteles responden al cursor y al foco. Avanza hasta la señal de saponita y púlsala para abrir el formulario de prueba. Los perfiles sociales son rótulos pendientes de enlazar y la simulación mantiene los datos en esta página.
+- **Herrería → Contacto.** Los carteles responden al cursor y al foco. Pulsa la señal de saponita para ver el correo y el perfil de GitHub. Al pasar el puntero o avanzar con Tab, la opción seleccionada se ilumina con el dorado de Viajar. Esc cierra el panel y devuelve el foco a la señal.
 - **Grandes Archivos.** Pulsa la hoguera inicial y elige Grandes Archivos. El viaje llega a una segunda hoguera con su título de zona. Usa un gesto nuevo para abrir el lector. La rueda y las teclas de desplazamiento recorren el texto. En móvil, el botón Notas despliega el árbol.
-- **Volver.** La Marca Oscura vuelve a la hoguera de la zona. Desde el lector, vuelve primero a la hoguera de Grandes Archivos, púlsala y elige Santuario de Enlace del Fuego. El viaje deja el hero original en reposo con el título de zona. Un gesto nuevo reproduce toda la introducción.
-- **Inventario.** Pulsa I o el botón de Inventario en cualquier punto. El reloj conserva el fotograma y el estado de reproducción durante el overlay. Dentro del inventario, las flechas izquierda y derecha cambian de pestaña. Abre una celda para ver el detalle. Esc cierra primero la capa superior. I cierra el inventario completo y el foco vuelve al control anterior. I respeta los campos de escritura.
+- **Volver.** Pulsa «Volver a Grandes Archivos» al pie de la barra lateral del lector o junto a Notas en móvil. También puedes usar la Marca Oscura junto al título del inventario para regresar a la hoguera de la zona. Desde la hoguera de los Archivos, pulsa el fuego y elige Santuario de Enlace del Fuego. El viaje deja el hero original en reposo con el título de zona. Un gesto nuevo reproduce toda la introducción.
+- **Inventario.** Pulsa I o el botón Inventario en la esquina superior derecha del escenario. El reloj conserva el fotograma y el estado de reproducción durante el overlay. Dentro del inventario, las flechas izquierda y derecha cambian de pestaña. Abre una celda para ver el detalle. Esc cierra primero la capa superior. I cierra el inventario completo y el foco vuelve al control anterior. I respeta los campos de escritura.
+
+Al viajar entre hogueras, aparece primero el título de zona durante 2,4 s, centrado al 43 % de la altura de la escena. Cuando se desvanece, la cabecera y el subtítulo aparecen en su posición superior en 0,45 s. Se puede continuar en cualquier momento. El inventario pausa ambas fases. Para comprobar la llegada sin hacer el viaje, selecciona **Hoguera de Grandes Archivos** en Revisión y pasa a **Recorrido**.
+
+El caballero sentado, el caballero de pie y la Guardiana respiran a ritmos distintos. Los periodos en segundos se ajustan en `breathing` dentro de `config/timeline.json`. La preferencia de movimiento reducido desactiva la respiración.
 
 ### Consultar el Santuario
 
-En el plano frontal, pasa el cursor o el foco por el **trono superior** para ver «Descargar CV». Púlsalo para descargar el PDF. Las **velas del interior del arco inferior**, justo encima de la marca, abren una vista oblicua. Cada luz muestra el título y el periodo de un hito y permite desplegar su descripción. Esc y «Volver al Santuario» restauran el plano frontal. En pantalla táctil se activan al tocar directamente cada elemento. El inventario comparte los cuatro estudios y las tres experiencias de `config/trayectoria.json`.
+En el plano frontal, pasa el cursor o el foco por el **trono superior** para ver «Descargar CV». Púlsalo para descargar el PDF. Las **velas del interior del arco inferior**, justo encima de la marca, abren un mapa de puntos. Cada luz muestra el título y el periodo de un hito al recibir el foco o el puntero. Pulsa una luz para desplegar su descripción bajo el subtítulo y pulsa de nuevo para recogerla. La cortina se pausa con el inventario y se omite con movimiento reducido. El inventario comparte los cuatro estudios y las tres experiencias de `config/trayectoria.json`.
+
+Usa la rueda en cualquier sentido, desliza el dedo en vertical sobre el mapa, pulsa Esc o elige «Volver al Santuario» para recuperar el plano frontal. Desde la consulta, la Marca Oscura del inventario completa ese retorno y encadena la transición de cenizas a la hoguera.
 
 ## Revisión
+
+El primer tramo de producción muestra la Hoguera y la llegada al Santuario con puntos ASCII. Para revisarlo, selecciona **T01 · Hoguera a Santuario** y recorre la llamarada a 0,36 s, el ascenso a 1,28 s, el negro a 2,36 s y el descenso entre 2,58 y 4,35 s. Al terminar el clip, compara el plano con la escena **Santuario**.
+
+Para revisar los siguientes escenarios con la misma trama, usa estos puntos del deslizador.
+
+- **T02 y Herrería.** Compara el negro a 0,86 s, el yunque a 1,12 s, el herrero a 1,86 s y la tercera chispa a 2,60 s. A 2,69 s se ve el inicio de la apertura circular. Compara 3,55 s con Herrería en reposo. Comprueba el espadón vertical y el escudo junto a Inventario. Pasa el puntero o el foco por los carteles para revisar el difuminado sobre el hacha y el broquel. Reproduce la escena para comprobar el bucle.
+- **T03 y Contacto.** A 0,62 s queda el negro. La inscripción ámbar, las losas y las partículas emergen hasta 1,65 s. En la escena estable, pulsa la señal para comprobar los enlaces y el regreso desde el inventario.
+- **Grandes Archivos.** Compara la llegada de T05 con la hoguera entre estanterías. En T07 revisa el ascenso de las brasas a 0,85 s, el negro a 1,95 s y la apertura del lector. La Marca vuelve a la hoguera local y T06 regresa al inicio.
 
 Selecciona Revisión y elige una escena o un clip T01–T07 o de retroceso. Reproducir avanza hasta el final del intervalo. El deslizador pausa en el instante elegido y Reiniciar vuelve al inicio en pausa. Desde el fotograma final, Reproducir vuelve a empezar. Para comprobar un título de llegada, realiza el viaje completo en Recorrido.
 
@@ -43,6 +57,8 @@ python scripts/validate.py
 python -m unittest discover -s tests -v
 ```
 
-Con el servidor en el puerto 8000, el PDF disponible y Playwright para Python con Chromium instalado, `python scripts/check_shrine_preview.py` compara los archivos servidos con los de esta rama. Después recorre la entrada desde la Hoguera, pulsa los elementos del dibujo y comprueba la descarga, las siete luces y sus fichas en el inventario. Acepta `--browser` para usar un Chromium existente y `--captures .codex-local/entrega` para guardar capturas.
+Con el servidor en el puerto 8000, el PDF disponible y Playwright para Python con Chromium instalado, `python scripts/check_shrine_preview.py` compara los archivos servidos con los de esta rama. Después recorre la entrada desde la Hoguera, pulsa los elementos del dibujo y comprueba la descarga, las siete luces, sus fichas en el inventario y los dos regresos de la Marca Oscura con el teclado. Acepta `--browser` para usar un Chromium existente y `--captures .codex-local/entrega` para guardar capturas.
+
+Con el mismo servidor y Chromium de Playwright, `python scripts/check_ascii_preview.py` comprueba el negro de los ocho clips, los impactos, la continuidad del lienzo, la respiración de las figuras, la preferencia de movimiento reducido y los enlaces y el foco de Contacto a 1366, 390 y 320 px. Usa rasterización por software para comparar los píxeles. La lectura del blog se comprueba aparte en Recorrido.
 
 En el navegador, prueba la pausa del inventario durante un viaje y durante la máscara de la herrería. Comprueba también que el About me solo aparece al pulsar la marca, que el lector conserva el desplazamiento al abrir el inventario y que un cambio de nota conserva el estado de llegada. Los dibujos geométricos, las notas y el inventario son material de previsualización.

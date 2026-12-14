@@ -12,13 +12,19 @@
   "review": {
     "duration": 6
   },
+  "breathing": {
+    "seated": 4.6,
+    "standing": 4.1,
+    "guardian": 5.3
+  },
   "shrine": {
     "hover": 0.26,
     "zoom": 1.85,
     "blackoutProgress": [0.12, 0.44, 0.60, 0.95],
     "return": 1.65,
     "sparks": 1.1,
-    "selection": 0.24
+    "selection": 0.24,
+    "curtain": 0.46
   },
   "easing": {
     "camera": "easeInOutSine",

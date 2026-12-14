@@ -2,7 +2,9 @@
 
 ## Composición e interacción · revisión #8
 
-T05 presenta el título de zona en el hero de libros y estanterías. T07 sale con chispas ascendentes, negro y máscara de arriba abajo. En el lector, árbol a la izquierda y texto a la derecha; en móvil, el botón Notas despliega el árbol. Elegir otra nota conserva la escena y no repite el título. La Marca conduce a la hoguera local, donde se elige el viaje de vuelta.
+T05 presenta el título de zona en el hero de libros y estanterías. T07 sale con chispas ascendentes, negro y máscara de arriba abajo. En el lector, el árbol queda a la izquierda y el texto a la derecha. En móvil, el botón Notas despliega el árbol. Elegir otra nota conserva la escena y no repite el título.
+
+«Volver a Grandes Archivos» queda al pie de la barra lateral, fuera del desplazamiento de las notas. En móvil aparece junto a Notas, incluso con el árbol cerrado. Tanto este botón como la Marca Oscura conducen por T04 a la hoguera local, donde se elige el viaje de vuelta.
 
 ## Revisión
 

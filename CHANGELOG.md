@@ -1,6 +1,19 @@
 # Changelog — software
 
 ## [Unreleased]
+### Changed
+- 2026-12-15. La Marca Oscura pasa junto al título de Inventario en las cinco pestañas. El nuevo anillo de brasas en ASCII dots conserva el acceso por teclado y el regreso a la hoguera de cada zona.
+- 2026-12-15. El espadón de la Herrería queda vertical y el escudo con espadas ocupa la pared de Inventario. Los carteles difuminan el decorado a su paso, también con el puntero o el foco de teclado.
+- 2026-12-15. La Herrería estrena un fondo asimétrico de puntos, con el espadón de Guts en la pared izquierda, escudos, herramientas y objetos distintos a cada lado del yunque.
+- 2026-12-15. Inventario pasa a la esquina superior derecha del escenario. El lector incorpora «Volver a Grandes Archivos» para regresar directamente a su hoguera.
+- 2026-12-15. Vuelve el botón de texto de Inventario en la cabecera, Viajar y Contacto. Las fichas de las siete luces se despliegan como una cortina bajo el título y el periodo.
+- 2026-12-14. La trayectoria usa el acabado ASCII dots e integra las fichas en el escenario. La rueda y el gesto vertical vuelven al Santuario. La Marca Oscura pasa al inventario y se accede desde el rótulo de puntos de la esquina.
+- 2026-12-14. Contacto ilumina cada enlace como el menú Viajar. Los rótulos de llegada suben ligeramente y la entrada desde la vista previa de Archivos también muestra el título de zona antes de la cabecera.
+- 2026-12-14. Los títulos de zona preceden a la cabecera de cada hoguera. Los dos caballeros y la Guardiana respiran en reposo. El cinturón refleja el fuego desde la izquierda. Contacto muestra correo y GitHub en lugar del formulario de prueba.
+- 2026-12-14. Herrero reconstruido a partir del segundo recorte de Daniel con una trama articulada de puntos. La señal de Contacto se ilumina con los colores de la hoguera.
+- 2026-12-14. Herrería, Contacto y la hoguera de Grandes Archivos comparten la trama ASCII dots. Se conservan los tiempos del animatic en T02–T07 y el retroceso. El lector adopta los tonos de los Archivos.
+- 2026-12-14. Primer tramo de producción con trama ASCII dots para la Hoguera inicial y T01, incluida la llegada al Santuario.
+- 2026-12-14. La Guardiana y el caballero de pie del Santuario conservan los detalles de la ropa y la armadura con tramas de puntos independientes del fondo.
 ### Fixed
 - 2026-12-11 · #8. Restablecidas la descarga local del trono y la consulta de las siete luces en el recorrido. Reorganizados el estado y las cinco categorías del inventario con los datos del CV. Añadida una comprobación del navegador que detecta si el servidor sirve otra copia del proyecto.
 ### Added

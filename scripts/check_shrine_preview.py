@@ -55,7 +55,8 @@ def verify(page, capture_dir):
     assets = [
         "prototype/index.html", "prototype/app.mjs", "prototype/clock.mjs",
         "prototype/styles.css", "prototype/shrine.css", "prototype/shrine-hotspots.css",
-        "prototype/shrine-view.mjs", "prototype/panels.mjs", "config/timeline.json",
+        "prototype/shrine-view.mjs", "prototype/shrine-dots.mjs",
+        "prototype/panels.mjs", "prototype/dark-sign.mjs", "config/timeline.json",
         "config/trayectoria.json", "prototype/cv.pdf",
     ]
     for path in assets:
@@ -65,6 +66,15 @@ def verify(page, capture_dir):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(f"{URL}/prototype/")
+    expect(page.locator("#inventory #dark-sign")).to_have_count(1)
+    sign = page.locator("#inventory .inv-header #dark-sign")
+    expect(sign).to_have_count(1)
+    expect(page.locator("#open-inventory")).to_have_attribute("aria-keyshortcuts", "I")
+    for selector in ("#open-inventory", "#travel [data-open-inventory]", "#contact [data-open-inventory]"):
+        button = page.locator(selector)
+        expect(button).to_have_text("Inventario I")
+        expect(button.locator("kbd")).to_have_text("I")
+        expect(button.locator("img")).to_have_count(0)
     page.get_by_role("button", name="Siguiente").click()
     expect(page.locator("#scene-title")).to_have_text("Santuario", timeout=12000)
     front = page.locator(".scene-visual")
@@ -91,15 +101,51 @@ def verify(page, capture_dir):
     expect(page.locator("#shrine-embers")).to_be_hidden()
     records = json.loads((ROOT / "config/trayectoria.json").read_text(encoding="utf-8"))["hitos"]
     expect(lights).to_have_count(len(records))
+    expect(page.locator("#stage #shrine-info")).to_be_visible()
+    detail = page.locator("#milestone-detail")
+    subtitle = page.locator("#milestone-info .shrine-meta")
+    lights.first.hover()
+    expect(detail).to_be_hidden()
     for light, record in zip(lights.all(), records):
+        light.hover()
+        heading = subtitle.bounding_box()
         light.click()
-        expect(page.locator("#milestone-info")).to_contain_text(record["descripcion"])
+        expect(light).to_have_attribute("aria-expanded", "true")
+        expect(detail).to_have_text(record["descripcion"])
+        page.wait_for_function("document.querySelector('#milestone-detail').style.getPropertyValue('--cut') === '0%'")
+        assert heading == subtitle.bounding_box(), "La cortina mueve el subtítulo"
+        assert 0 <= detail.bounding_box()["y"] - heading["y"] - heading["height"] < 10
     if capture_dir:
         page.screenshot(path=capture_dir / "velas.png")
+    lights.last.click()
+    expect(detail).to_be_hidden()
+    lights.first.focus()
+    lights.last.hover()
+    page.keyboard.press("Enter")
+    expect(lights.first).to_have_attribute("aria-expanded", "true")
+    expect(detail).to_have_text(records[0]["descripcion"])
     observe_shrine_transition(page)
     page.get_by_role("button", name="Volver al Santuario").click()
     expect(page.locator("#shrine-map")).to_be_hidden()
     verify_transition(page, ["velas", "negro", "frontal"])
+
+    # La rueda del inventario conserva la consulta. La del mapa invierte el zoom
+    # y el resto del mismo gesto no debe arrastrar la cortina de T02.
+    page.click("#shrine-candles")
+    expect(lights.first).to_be_visible()
+    lights.first.click()
+    page.click("#open-inventory")
+    expect(page.locator("#inventory")).to_be_visible()
+    page.mouse.wheel(0, 330)
+    page.keyboard.press("Escape")
+    expect(lights.first).to_have_attribute("aria-expanded", "true")
+    page.mouse.move(*point(.50, .5))
+    page.mouse.wheel(0, 360)
+    expect(lights.first).to_be_hidden()
+    page.mouse.wheel(0, 90)
+    expect(page.locator("#shrine-map")).to_be_hidden()
+    expect(page.locator("#scene-title")).to_have_text("Santuario")
+    expect(page.locator("#shrine-candles")).to_be_focused()
 
     page.keyboard.press("i")
     tabs = page.locator("#inventory").get_by_role("tab")
@@ -107,8 +153,22 @@ def verify(page, capture_dir):
         "stats-tab", "objects-tab", "experience-tab", "achievements-tab", "education-tab"
     ]
     expect(page.locator("#inventory-stats")).to_contain_text("Daniel Jan Lanero Nazar")
+    expect(sign).to_be_enabled()
+    expect(sign).to_have_accessible_name("Marca Oscura, volver a la hoguera")
+    icon = sign.locator("canvas")
+    expect(icon).to_be_visible()
+    assert icon.evaluate("""c => {
+        const ctx = c.getContext('2d');
+        const center = ctx.getImageData(c.width / 2, c.height / 2, 1, 1).data;
+        const pixels = ctx.getImageData(0, 0, c.width, c.height).data;
+        return center[0] < 30 && center[3] > 200 &&
+            pixels.some((r, i) => i % 4 === 0 && r > 220 && pixels[i + 2] < 100);
+    }"""), "La Marca debe tener un núcleo oscuro y brasas visibles"
     if capture_dir:
         page.locator("#inventory").screenshot(path=capture_dir / "inventario.png", animations="disabled")
+    for tab in tabs.all():
+        tab.click()
+        expect(sign).to_be_visible()
     for category, tab in [("experiencia", "experience"), ("formación", "education")]:
         page.locator(f"#{tab}-tab").click()
         items = page.locator(f"#inventory-{tab} .item-grid button")
@@ -125,6 +185,20 @@ def verify(page, capture_dir):
             page.keyboard.press("Escape")
     page.keyboard.press("Escape")
     expect(page.locator("#inventory")).to_be_hidden()
+
+    for source, destination in [("santuario", "Hoguera"), ("archivos", "Hoguera de Grandes Archivos")]:
+        page.click("#mode-review")
+        page.click(f'[data-scene="{source}"]')
+        page.click("#mode-route")
+        page.click("#open-inventory")
+        page.keyboard.press("Shift+Tab")
+        expect(sign).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#inventory")).to_be_hidden()
+        expect(page.locator("#scene-title")).to_have_text(destination)
+        page.keyboard.press("i")
+        expect(page.locator("#dark-sign")).to_be_disabled()
+        page.keyboard.press("Escape")
     assert not errors, errors
 
 

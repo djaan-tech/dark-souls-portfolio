@@ -1,14 +1,27 @@
-#shrine-embers {
+.stage:has(#shrine-map:not([hidden])) { touch-action: pan-x pinch-zoom; }
+.stage[data-shrine] {
+  container-type: inline-size;
+  width: 100%;
+  min-height: 27rem;
+  max-height: calc(100svh - 6.5rem);
+  scroll-margin-top: 4.3rem;
+  background: #000;
+}
+#shrine-embers, #shrine-map, #shrine-info {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 4;
   pointer-events: none;
 }
+#shrine-embers {
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+}
 #shrine-map {
-  position: absolute;
-  inset: 0;
+  inset-block: 7% 0;
+  margin: auto;
+  height: min(84%, 72cqw);
+  max-width: calc((100svh - 6.5rem) * 2);
   z-index: 3;
   transform-origin: 50% 65%;
 }
@@ -16,35 +29,138 @@
   display: block;
   width: 100%;
   height: 100%;
+  mask-image: linear-gradient(transparent, black 13% 87%, transparent);
 }
 #shrine-map .shrine-light {
   position: absolute;
+  pointer-events: auto;
   transform: translate(-50%, -50%);
-  width: max(44px, 5.3%);
-  height: max(44px, 8.5%);
+  width: max(44px, 7%);
+  height: max(44px, 12%);
   padding: 0;
-  border: 1px solid transparent;
+  border: none;
   border-radius: 50%;
   background: transparent;
-  touch-action: manipulation;
+  touch-action: pan-x pinch-zoom;
 }
-#shrine-map .shrine-light:is(:hover, :focus-visible, [aria-pressed="true"]) {
-  border-color: #e6cd9890;
-  background: radial-gradient(ellipse, transparent 38%, #ebd8a512);
-}
-#shrine-map .shrine-light:focus-visible { outline-offset: 2px; }
+#shrine-map .shrine-light:focus-visible { outline: 1px dotted #f6ddab; outline-offset: 3px; }
 #shrine-info {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .75rem 1.25rem;
-  padding: 1rem 0;
-  border-bottom: 1px solid var(--border);
+  z-index: 4;
+  color: #eaddc1;
+  text-shadow: 0 2px 6px #000;
+  text-align: center;
 }
-#milestone-info { flex: 1 1 18rem; min-width: 0; }
-#milestone-info h2 { font-size: clamp(1.2rem, 2.2vw, 1.65rem); }
-#milestone-info p { margin: .35rem 0 0; }
-#milestone-info .shrine-meta { color: var(--muted); font-size: .83rem; }
-#milestone-info .shrine-meta::first-letter { text-transform: uppercase; }
-#milestone-info .shrine-description { max-width: 70ch; }
+#milestone-info { padding: clamp(.85rem, min(2cqw, 2.45svh), 1.85rem) 4% 0; }
+#milestone-info h2 {
+  padding-inline: max(0px, 8.5rem - 4cqw);
+  font: normal clamp(1.3rem, min(3cqw, 4.7svh), 2.55rem)/1.16 Georgia, serif;
+  letter-spacing: .065em;
+  text-wrap: balance;
+}
+.shrine-meta {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.15em;
+  margin: .55em 0 0;
+  font: normal clamp(.72rem, 1.35cqw, 1.1rem)/1.25 Georgia, serif;
+  letter-spacing: .075em;
+}
+.shrine-meta::before, .shrine-meta::after {
+  content: "";
+  height: 1px;
+  width: min(11%, 7.5rem);
+  background: linear-gradient(90deg, transparent, #ab9365);
+}
+.shrine-meta::after { transform: scaleX(-1); }
+.shrine-meta .formación { color: #a7d8ff; }
+.shrine-meta .experiencia { color: #ffbf78; }
+.shrine-meta span[class] { text-transform: capitalize; }
+.shrine-meta span[class]::before { content: "◆"; margin-right: .55em; font-size: .64em; vertical-align: .17em; }
+.shrine-curtain {
+  --cut: 100%;
+  position: relative;
+  max-width: 46em;
+  margin: .15em auto 0;
+  font: normal clamp(.91rem, min(1.48cqw, 2.4svh), 1.2rem)/1.36 Georgia, serif;
+  clip-path: inset(0 0 var(--cut));
+  background: linear-gradient(90deg, transparent, #080705f2 16% 84%, transparent);
+}
+.shrine-description {
+  margin: 0;
+  padding: .53em 8% 1.1em;
+  mask-image: linear-gradient(to top, transparent calc(var(--cut) + .43em), black calc(var(--cut) + .98em));
+  text-wrap: balance;
+  color: #eee5d4;
+  text-shadow: 0 1px 3px #000, 0 0 6px #000;
+}
+/* Both ornaments travel with the cut. The text stays at its natural size. */
+.shrine-curtain::before, .shrine-curtain::after {
+  content: "";
+  position: absolute;
+  bottom: calc(var(--cut) + .38em);
+  left: 50%;
+}
+.shrine-curtain::before {
+  height: 1px;
+  width: 93%;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, #ac8551 39%, #edcd93 50%, #ac8551 61%, transparent);
+}
+.shrine-curtain::after {
+  width: .34em;
+  height: .34em;
+  transform: translate(-50%, 50%) rotate(45deg);
+  background: #e6c691;
+  box-shadow: 0 0 0 .23em #080705, 0 0 .68em #c09a5e;
+}
+#shrine-return {
+  position: absolute;
+  left: 2.6%;
+  bottom: 3%;
+  padding: 0 .4em;
+  pointer-events: auto;
+  color: #d3b88a;
+  border: none;
+  background: transparent;
+  font: normal clamp(.8rem, 1.34cqw, 1.1rem) Georgia, serif;
+}
+#shrine-return::before { content: "‹"; margin-right: .47em; font-size: 1.4em; vertical-align: -.05em; }
+#shrine-return:is(:hover, :focus-visible) { color: #ffdfa4; text-shadow: 0 0 .7em #d99557; }
+@container (max-width: 48rem) {
+  #shrine-map { inset-block: auto 9%; height: min(65%, 68cqw); }
+  .shrine-description { padding-inline: 3%; }
+  #shrine-return { inset: auto 0 .38rem; margin-inline: auto; width: max-content; }
+}
+@container (max-width: 32rem) {
+  #milestone-info h2 { padding-inline: calc(4.5rem - 4cqw); }
+}
+@container (max-width: 28rem) {
+  #shrine-map { width: 112%; left: -6%; height: min(55%, 72cqw); }
+  #milestone-info h2 { font-size: 1.21rem; }
+  .shrine-curtain { font-size: .88rem; }
+  .shrine-meta { gap: .75em; }
+}
+/* On short screens the map must fit before any vertical gesture returns. */
+@media (max-height: 36rem) and (orientation: landscape) {
+  .stage[data-shrine] {
+    min-height: 0;
+    height: calc(100svh - 5.75rem);
+    max-height: none;
+    scroll-margin-top: 4.3rem;
+  }
+  #shrine-map { inset: 0 0 0 auto; width: 59%; max-width: none; height: 100%; }
+  #milestone-info {
+    position: absolute;
+    inset: 0 59% 2.75rem 0;
+    display: flex;
+    flex-direction: column;
+    padding: 5svh .5rem 0;
+  }
+  #milestone-info h2 { font-size: clamp(1rem, 2.6cqw, 1.65rem); padding-inline: 0; }
+  .shrine-meta { font-size: .73rem; gap: .6em; }
+  .shrine-meta::after, .shrine-meta::before { display: none; }
+  .shrine-curtain { font-size: clamp(.76rem, 1.65cqw, 1rem); }
+  .shrine-description { padding-inline: 0; }
+  #shrine-return { inset: auto auto 0 0; width: 41%; font-size: .86rem; }
+}

@@ -1,3 +1,5 @@
+import { drawDarkSign } from "./dark-sign.mjs";
+
 const notes = {
   intro: {
     path: "Artículos / Introducción",
@@ -146,14 +148,23 @@ export function setupPanels(ui, { act, lockGesture, formatTime, hitos }) {
   for (const button of document.querySelectorAll("[data-open-inventory]")) button.addEventListener("click", toggleInventory);
   for (const button of document.querySelectorAll("[data-close-dialog]")) button.addEventListener("click", () => closeTop(ui[button.dataset.closeDialog]));
   ui["close-inventory"].addEventListener("click", toggleInventory);
+  function returnToBonfire() {
+    lockGesture();
+    act("home");
+    ui.stage.focus({ preventScroll: true });
+  }
+  ui["reader-return"].addEventListener("click", returnToBonfire);
+  drawDarkSign(ui["dark-sign"].querySelector("canvas"));
+  ui["dark-sign"].addEventListener("click", () => {
+    toggleInventory();
+    close(ui.contact);
+    close(ui.travel);
+    returnToBonfire();
+  });
   ui["travel-target"].addEventListener("click", () => {
     close(ui.travel);
     act("travel");
     ui.stage.focus({ preventScroll: true });
-  });
-  ui["contact-form"].addEventListener("submit", (event) => {
-    event.preventDefault();
-    ui["contact-feedback"].textContent = "Simulación completada. Los datos se quedaron en esta página.";
   });
 
   const tabs = [...inventory.querySelectorAll("[role='tab']")];

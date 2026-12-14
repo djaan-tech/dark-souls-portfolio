@@ -143,7 +143,9 @@ test("la cortina de T02 sigue la rueda, se pausa, retrocede y entrega el control
   c.dispatch("inventory", 5001, true);
   assert.equal(c.dispatch("wheelFade", 6000, px).elapsed, end / 2);
   c.dispatch("inventory", 7000, false);
-  assert.equal(c.dispatch("wheelFade", 7100, -px).transition, null);
+  const restored = c.dispatch("wheelFade", 7100, -px);
+  assert.equal(restored.transition, null);
+  assert.equal(restored.elapsed, 50, "Al invertir la cortina se recupera la postura de salida");
   const auto = c.dispatch("wheelFade", 8000, px);
   assert.equal(auto.manual, false);
   assert.equal(auto.elapsed, end);
@@ -174,6 +176,60 @@ test("cada viaje presenta su título una vez; el retorno llega al hero y espera 
     assert.equal(c.snapshot().zoneTitle, null);
     assert.equal(c.snapshot().transition, null);
   }
+});
+
+test("al viajar el cartel central precede a la cabecera y el inventario pausa ambos", () => {
+  const clock = createClock(config);
+  const banner = config.transitions.zoneTitle;
+  const fadeMs = (banner.fadeIn[1] - banner.fadeIn[0]) * 1000;
+  let now = 0;
+  for (const id of ["T05", "T06"]) {
+    const departure = clock.dispatch("travel", now);
+    assert.equal(departure.headingOpacity, 1);
+    now += transitionDuration(id);
+    clock.tick(now - 1);
+    assert.equal(clock.snapshot().headingOpacity, 0);
+    clock.tick(now);
+    assert.equal(clock.snapshot().zoneTitle, config.transitions[id].zoneTitle);
+    now += banner.duration * 1000;
+    clock.tick(now - 1);
+    assert.equal(clock.snapshot().headingOpacity, 0);
+    clock.tick(now);
+    assert.equal(clock.snapshot().zoneTitle, null);
+    assert.equal(clock.snapshot().headingOpacity, 0);
+    now += fadeMs / 2;
+    const halfway = clock.dispatch("inventory", now, true).headingOpacity;
+    assert.ok(halfway > 0 && halfway < 1);
+    now += 3000;
+    assert.equal(clock.dispatch("inventory", now, false).headingOpacity, halfway);
+    now += fadeMs / 2;
+    clock.tick(now);
+    assert.equal(clock.snapshot().headingOpacity, 1);
+  }
+});
+
+test("iniciar Recorrido desde la vista de Archivos también presenta el título antes de la cabecera", () => {
+  const clock = createClock(config);
+  const preview = clock.dispatch("selectScene", 0, "hoguera-archivos");
+  assert.equal(preview.zoneTitle, null);
+  assert.equal(preview.headingOpacity, 1);
+  const arrival = clock.dispatch("setMode", 0, "route");
+  assert.equal(arrival.zoneTitle, config.transitions.T05.zoneTitle);
+  assert.equal(arrival.headingOpacity, 0);
+  clock.tick(transitionDuration("zoneTitle"));
+  assert.equal(clock.snapshot().zoneTitle, null);
+  assert.equal(clock.snapshot().headingOpacity, 0);
+  clock.tick(transitionDuration("zoneTitle") + config.transitions.zoneTitle.fadeIn[1] * 1000);
+  assert.equal(clock.snapshot().headingOpacity, 1);
+});
+
+test("salir durante el cartel de zona cancela el aviso sin destellar la cabecera", () => {
+  const clock = createClock(config);
+  clock.dispatch("travel", 0);
+  const exit = clock.dispatch("navigate", transitionDuration("T05") + 500, 1);
+  assert.equal(exit.transition.id, "T07");
+  assert.equal(exit.zoneTitle, null);
+  assert.equal(exit.headingOpacity, 0);
 });
 
 test("cada clip admite búsqueda, pausa global y repetición sin efectos de llegada", () => {
@@ -239,6 +295,34 @@ test("la configuración inválida falla al iniciar con el nombre del ajuste", ()
   assert.throws(() => createClock(invalid), /easing\.camera/);
   invalid.scroll.rearmMs = -1;
   assert.throws(() => createWheelGesture(invalid), /scroll\.rearmMs/);
+});
+
+test("la Marca desde las luces termina el retorno antes de T04 y permite pausar ambos tramos", () => {
+  const c = createClock(config);
+  c.dispatch("selectScene", 0, "santuario");
+  c.dispatch("setMode", 0, "route");
+  c.dispatch("openShrine", 500);
+  let now = 500 + config.shrine.zoom * 1000;
+  assert.equal(c.dispatch("inventory", now, true).consultation.progress, 1);
+  c.dispatch("inventory", now + 800, false);
+  now += 800;
+  const leaving = c.dispatch("home", now);
+  assert.ok(leaving.consultation.returning);
+  assert.equal(leaving.transition, null);
+  now += config.shrine.return * 500;
+  const paused = c.dispatch("inventory", now, true);
+  now += 1200;
+  assert.deepEqual(c.dispatch("inventory", now, false).consultation, paused.consultation);
+  now += config.shrine.return * 500;
+  c.tick(now);
+  assert.equal(c.snapshot().consultation, null);
+  assert.equal(c.snapshot().transition.id, "T04");
+  assert.equal(c.snapshot().transition.sourceElapsed, 500);
+  c.dispatch("inventory", now + 250, true);
+  now += 780;
+  assert.equal(c.dispatch("inventory", now + 250, false).elapsed, 250);
+  c.tick(now + transitionDuration("T04"));
+  assert.equal(c.snapshot().scene.id, "hoguera");
 });
 
 test("la consulta de las velas conserva el fotograma y permite invertir un zoom interrumpido", () => {

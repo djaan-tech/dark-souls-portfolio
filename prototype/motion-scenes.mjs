@@ -1,5 +1,8 @@
 import { W, H, TAU, random, mix, clamp, poly, line, rect, backdrop, softLight, vignette, background, arch, column, steps, floor, stone } from "./motion-primitives.mjs";
-import { seatedKnight, standingKnight, guardian, smith } from "./motion-figures.mjs";
+import { seatedKnight, standingKnight, guardian, drawShrineFigure } from "./motion-figures.mjs";
+import { smith } from "./smith.mjs";
+import { forgeDecor, wallCrest } from "./forge-decor.mjs";
+import { shelves } from "./archive-hall.mjs";
 
 export const fires = {
   hoguera: { x: 538, y: 497, scale: 1.22 },
@@ -43,50 +46,6 @@ function ruins(ctx) {
   }
 }
 
-function shelves(ctx) {
-  backdrop(ctx, "#141318", "#252023");
-  arch(ctx, 640, 274, 335, 276, 464, "#161519", "#403638", "#615153");
-  arch(ctx, 640, 294, 224, 172, 504, "#0e1114", "#262529", "#41393b");
-  for (const side of [-1, 1]) {
-    ctx.save();
-    ctx.translate(W / 2, 0);
-    ctx.scale(side, 1);
-    for (let bay = 0; bay < 3; bay += 1) {
-      const x = 170 + bay * 163;
-      const y = 66 - bay * 34;
-      rect(ctx, "#231a19", x, y, 164, 408 + bay * 36);
-      for (let tier = 0; tier < 4; tier += 1) {
-        const yy = y + 70 + tier * (72 + bay * 7);
-        const spines = ["#524235", "#403637", "#61493c", "#343b41", "#73604e", "#35333c"];
-        for (let book = 0; book < 14; book += 1) {
-          const seed = bay * 53 + tier * 197 + book + side * 199;
-          const xBook = x + 12 + book * 10;
-          const height = 14 + 26 * random(seed + .4);
-          if (random(seed) > .12) {
-            const spine = spines[Math.floor(random(seed + .5) * spines.length)];
-            rect(ctx, spine, xBook, yy - height, 7 + random(seed + .2) * 2, height);
-            line(ctx, "#9a7951", 1, xBook + 1, yy - height + 5, xBook + 6, yy - height + 5);
-            if (height > 27) line(ctx, "#725b49", 1, xBook + 1, yy - 8, xBook + 6, yy - 8);
-          }
-        }
-        rect(ctx, "#4e382b", x, yy, 162, 8);
-        line(ctx, "#77553a", 1.5, x, yy, x + 162, yy);
-      }
-      column(ctx, x, y, 465, 18, "#5d4434", "#382823");
-      line(ctx, "#4c392e", 13, x, y + 2, x + 164, y + 2);
-    }
-    ctx.restore();
-  }
-  steps(ctx, 640, 394, 158, 8, 10, "#292526", "#444046");
-  floor(ctx, 470, "#40342d", "#221e24", "#1c181b", 78);
-  for (const [x, y, width, height, seed] of [[112, 476, 122, 18, 19], [125, 468, 88, 14, 17], [1012, 560, 159, 24, 21], [1004, 542, 114, 22, 39], [1026, 524, 98, 21, 22], [326, 489, 72, 18, 31]]) {
-    poly(ctx, "#34272b", x, y, x + width, y + 5, x + width - 18, y + height + 4, x - 5, y + height);
-    line(ctx, "#846d58", 2, x + 4, y + 4, x + width - 8, y + 9);
-    line(ctx, "#4d3e37", 4, x, y + height, x + width - 20, y + height + 5);
-    line(ctx, "#5f4430", 3, x, y, x + width, y + 5);
-  }
-}
-
 function title(ctx, main, subtitle, opacity) {
   if (opacity <= 0) return;
   ctx.save();
@@ -106,6 +65,16 @@ function title(ctx, main, subtitle, opacity) {
   ctx.letterSpacing = "1px";
   ctx.fillText(subtitle, W / 2, 182);
   ctx.restore();
+}
+
+export function hearthTitle(ctx, scene, opacity) {
+  const library = scene === "hoguera-archivos";
+  if (library && opacity > 0) {
+    // Let the title read over the two innermost rows of books.
+    softLight(ctx, 640, 111, 520, 135, "#000", opacity);
+  }
+  title(ctx, library ? "Grandes Archivos" : "Portfolio",
+    library ? "Artículos y notas técnicas" : "Diseño / Ingeniería informática", opacity);
 }
 
 function coals(ctx, x, y, scale) {
@@ -170,9 +139,14 @@ export function motes(ctx, time, count, seed, color, x, y, width, height, intens
   ctx.restore();
 }
 
-export function hearth(ctx, scene, time, heat = 1, titleOpacity = 1) {
+function breath(time, period) {
+  return period && time > 0 ? (1 - Math.cos(TAU * time / period)) * .5 : 0;
+}
+
+export function hearth(ctx, scene, time, heat = 1, titleOpacity = 1, layers) {
   const library = scene === "hoguera-archivos";
   const { x, y, scale } = fires[scene];
+  if (library) ctx.imageSmoothingQuality = "medium";
   background(ctx, library ? shelves : ruins);
   softLight(ctx, x, y, 355, 91, "#af682f", .46);
   softLight(ctx, x - 176, y - 214, 307, 271, "#997049", .14);
@@ -185,25 +159,26 @@ export function hearth(ctx, scene, time, heat = 1, titleOpacity = 1) {
   coals(ctx, x, y, scale);
   flame(ctx, x, y, time, scale, heat);
   motes(ctx, time, 76, 134, "#f5a85d", x, y + 17, 510, 458, .56 + (heat - 1) * .22);
-  if (!library) seatedKnight(ctx, 720, 587, 1.48);
-  else {
+  if (!library) {
+    const liftAt = seatedKnight(ctx, 720, 587, 1.48, breath(time, layers?.breathing?.seated));
+    if (layers) layers.liftAt = liftAt;
+  } else {
     softLight(ctx, 282, 421, 111, 121, "#964c26", .22);
     softLight(ctx, 1019, 427, 120, 115, "#964c26", .24);
   }
   motes(ctx, time, 25, 371, "#e29c5c", x + 71, y + 185, 1130, 355, .47);
   vignette(ctx, .91);
-  title(ctx, library ? "Grandes Archivos" : "Portfolio",
-    library ? "Artículos y notas técnicas" : "Diseño / Ingeniería informática", titleOpacity);
+  hearthTitle(ctx, scene, titleOpacity);
 }
 
 function shrineArchitecture(ctx) {
-  backdrop(ctx, "#252932", "#22262c");
-  softLight(ctx, 640, 81, 762, 397, "#464d55", .58);
+  backdrop(ctx, "#15171b", "#1a1b1e");
+  softLight(ctx, 640, 76, 630, 290, "#34383c", .26);
   poly(ctx, "#20252d", 0, 0, 341, 69, 410, 172, 287, 448, 0, 526);
   poly(ctx, "#20242b", 1280, 0, 939, 69, 870, 172, 993, 448, 1280, 526);
-  arch(ctx, 640, 208, 538, 231, 455, "#181d24", "#343943", "#565d62");
-  arch(ctx, 640, 274, 389, 227, 473, "#14181f", "#2c3139", "#3f454e");
-  arch(ctx, 640, 301, 320, 178, 473, "#171b22", "#242a34", "#333a43");
+  arch(ctx, 640, 208, 538, 231, 455, "#101216", "#3b3e43", "#666a70");
+  arch(ctx, 640, 274, 389, 227, 473, "#101216", "#2f3237", "#55595e");
+  arch(ctx, 640, 301, 320, 178, 473, "#121418", "#282b30", "#4b4d51");
   for (const side of [-1, 1]) {
     ctx.save();
     ctx.translate(640, 0);
@@ -244,8 +219,7 @@ function shrineArchitecture(ctx) {
   }
   floor(ctx, 576, "#343840", "#22252e", "#22252b", 182);
   steps(ctx, 640, 556, 122, 7, 11, "#272a31", "#4c4a4a");
-  softLight(ctx, 640, 534, 442, 159, "#9b775e", .095);
-  vignette(ctx, .68);
+  vignette(ctx, .58);
 }
 
 const shrineCandles = [
@@ -256,29 +230,31 @@ const shrineCandles = [
 
 function candles(ctx, time, rows) {
   for (const [x, y, count, span] of rows) {
-    softLight(ctx, x + span / 2, y - 4, 38 + span * .58, 61, "#b78652", .17);
+    softLight(ctx, x + span / 2, y + 3, 10 + span * .62, 18, "#cc9361", .26);
     for (let i = 0; i < count; i += 1) {
       const seed = x * 51 + i + y;
       const xx = x + span * ((i + random(seed)) / count);
       const yy = y + random(seed + .5) * 6;
       const height = 3 + random(seed + .2) * 7;
       const alpha = .77 + .22 * Math.sin(time * (3 + random(seed)) + seed);
-      rect(ctx, "#a98e6b", xx, yy - height, 2 + i % 3, height);
-      softLight(ctx, xx + 1, yy - height - 2, 9, 12, "#e2a264", alpha * .5);
-      poly(ctx, "#ffe6b4", xx, yy - height, xx + .8, yy - height - 5 - alpha * 2, xx + 2.5, yy - height - 1);
+      rect(ctx, "#817268", xx, yy - height, 2 + i % 3, height);
+      const tip = yy - height - 6 - alpha * 3;
+      softLight(ctx, xx + 1, yy - height, 12, 14, "#ff9c4e", alpha * .64);
+      poly(ctx, "#ffa54e", xx - 1.2, yy - height - 1, xx + 1, tip, xx + 4, yy - height - 1);
+      poly(ctx, "#ffe4ae", xx, yy - height - 1, xx + 1.4, tip + 2, xx + 3, yy - height - 1);
     }
   }
 }
 
-function groundMark(ctx, x, y, opacity, time, contact) {
+function groundMark(ctx, x, y, opacity, time) {
   if (opacity <= 0) return;
   ctx.save();
   ctx.translate(x, y);
   ctx.globalAlpha *= opacity;
   const pulse = .85 + Math.sin(time * 2.55) * .12 + Math.sin(time * 4.1) * .03;
-  const color = contact ? "#f8eab9" : "#ffc08a";
-  softLight(ctx, 0, 0, contact ? 207 : 122, contact ? 77 : 31, contact ? "#ccab68" : "#b76439", pulse * .32);
-  softLight(ctx, 0, 0, contact ? 124 : 87, contact ? 27 : 17, color, pulse * .24);
+  const color = "#ffc08a";
+  softLight(ctx, 0, 0, 122, 31, "#b76439", pulse * .32);
+  softLight(ctx, 0, 0, 87, 17, color, pulse * .24);
   const symbols = [
     [-84, 5, -66, -6, -59, -4, -68, 0, -63, 4, -86, 7],
     [-56, 5, -50, 0, -35, -1, -34, -5, -20, -8, -27, -1, -19, 1, -39, 6],
@@ -295,50 +271,69 @@ function groundMark(ctx, x, y, opacity, time, contact) {
   ctx.restore();
 }
 
-export function shrine(ctx, time, { knightX = 363, guardianOpacity = 1, message = 1 } = {}) {
+export function shrine(ctx, time, { knightX = 363, message = 1, layers, skyHeight = 0, visibility = () => 1 } = {}) {
   background(ctx, shrineArchitecture);
   candles(ctx, time, shrineCandles);
-  softLight(ctx, 902, 462, 106, 175, "#be7959", .19 * guardianOpacity);
-  ctx.save();
-  ctx.globalAlpha *= guardianOpacity;
-  guardian(ctx, 900, 575);
-  ctx.restore();
-  standingKnight(ctx, knightX, 572);
-  groundMark(ctx, 640, 605, message, time, false);
+  const x = 900, y = 575;
+  softLight(ctx, x, y, 74, 14, "#030407", .8);
+  drawShrineFigure(ctx, guardian.shadow, x, y);
+  softLight(ctx, knightX, 572, 77, 12, "#030406", .85);
+  drawShrineFigure(ctx, standingKnight.shadow, knightX, 572);
+  function figures(display) {
+    guardian.dots(display, x, y + skyHeight, visibility, breath(time, layers?.breathing?.guardian));
+    standingKnight.dots(display, knightX, 572 + skyHeight, visibility, breath(time, layers?.breathing?.standing));
+  }
+  if (layers) layers.figures = figures;
+  else figures(ctx);
+  groundMark(ctx, 640, 605, message, time);
   motes(ctx, time, 46, 167, "#d5b890", 640, 669, 1320, 660, .27);
 }
 
 function shopArchitecture(ctx) {
-  backdrop(ctx, "#21191a", "#3b2521");
-  arch(ctx, 643, 269, 548, 286, 479, "#241b1b", "#3a2a27", "#60443b");
-  arch(ctx, 480, 312, 257, 173, 510, "#181518", "#41302e", "#6f4a36");
-  arch(ctx, 808, 300, 228, 163, 499, "#1e1717", "#3b2b26", "#634335");
-  for (let row = 0; row < 8; row += 1) {
-    for (let brick = -1; brick < 5; brick += 1) {
-      for (const side of [0, 1]) {
-        const x = side * 942 + brick * 78 + (row % 2) * 39;
-        const y = row * 57 + 20;
-        const shade = random(row * 37 + brick + side * 431);
-        rect(ctx, shade > .53 ? "#302222" : "#2b2020", x, y, 75, 53);
-        line(ctx, "#44312d", 1, x + 2, y + 1, x + 73, y + 2);
+  rect(ctx, "#070708", 0, 0, W, H);
+  // Mortar catches the light near the arch and disappears behind the signs.
+  for (let row = 0; row < 11; row++) {
+    for (let brick = 0; brick < 14; brick++) {
+      const x = brick * 94 + row % 2 * 47;
+      const y = row * 46 + 18;
+      const shade = random(row * 61 + brick);
+      line(ctx, shade > .6 ? "#4c4c50" : "#39393d", 3, x, y, x + 89, y, x + 89, y + 42);
+    }
+  }
+  arch(ctx, 643, 269, 548, 286, 508, "#080809", "#353538", "#9d9da0");
+  arch(ctx, 643, 269, 520, 269, 508, "#09090b", "#18181b", "#78787b");
+  for (const x of [480, 808]) {
+    arch(ctx, x, 312, 247, 173, 508, "#0b0b0d", "#313135", "#78787a");
+  }
+  for (const x of [193, 366, 915, 1087]) {
+    const near = x === 366 || x === 915;
+    column(ctx, x, 157, 502, near ? 44 : 32, near ? "#828287" : "#37373b", "#222226");
+    if (near) {
+      for (const y of [159, 177, 456, 474]) {
+        rect(ctx, "#49494c", x - 24, y, 48, 7);
+        line(ctx, "#969699", 3, x - 25, y, x + 25, y);
       }
     }
   }
-  for (const x of [193, 366, 915, 1087]) column(ctx, x, 143, 502, 32, "#5d3d31", "#352720");
-  arch(ctx, 454, 385, 175, 129, 477, "#171416", "#4b322a", "#71503c");
-  poly(ctx, "#613d2b", 375, 468, 408, 431, 492, 436, 542, 467, 507, 489, 401, 490);
-  steps(ctx, 453, 471, 182, 3, 13, "#2c2324", "#5d453d");
-  floor(ctx, 508, "#44302a", "#21191b", "#241a1a", 29);
-  for (const [x, y] of [[62, 529], [103, 580], [1140, 522], [1098, 569]]) {
-    poly(ctx, "#2f2120", x - 33, y - 49, x - 16, y - 57, x + 17, y - 55, x + 32, y - 45, x + 34, y + 8, x + 19, y + 16, x - 24, y + 14, x - 37, y + 3);
-    line(ctx, "#593b2b", 2, x - 12, y - 51, x - 17, y - 23, x - 16, y + 12);
-    line(ctx, "#69462d", 4, x - 33, y - 36, x + 29, y - 35);
-    line(ctx, "#63432e", 4, x - 35, y - 6, x + 31, y - 8);
+  arch(ctx, 454, 385, 158, 129, 477, "#130f0e", "#353539", "#a9a9aa");
+  for (let i = 0; i < 17; i++) {
+    const x = 393 + i * 7;
+    const y = 450 + random(i + 8) * 13;
+    poly(ctx, i % 3 ? "#673c24" : "#bb6229", x, y, x + 7, y - 6, x + 14, y, x + 10, y + 8, x, y + 9);
   }
-  vignette(ctx, .72);
+  steps(ctx, 453, 471, 182, 3, 13, "#19191c", "#838385");
+  rect(ctx, "#0a0a0d", 0, 510, W, H - 510);
+  for (const y of [511, 528, 552, 589, 644, 713]) {
+    line(ctx, "#424245", 3, 0, y, W, y);
+  }
+  for (let i = -8; i <= 8; i++) {
+    line(ctx, "#48484b", 3, 640 + 86 * i, 510, 640 + 195 * i, H);
+  }
+  vignette(ctx, .9);
+  forgeDecor(ctx);
 }
 
-export function sparks(ctx, t, count, speed, spread, seed = 233) {
+export function sparks(ctx, t, count, speed, spread, seed = 233, opacity = 1) {
   if (t < 0 || t >= 1) return;
   ctx.save();
   for (let i = 0; i < count; i += 1) {
@@ -346,44 +341,152 @@ export function sparks(ctx, t, count, speed, spread, seed = 233) {
     const distance = speed * (.22 + random(seed + i * 3) * .78);
     const x = strike.x + Math.cos(angle) * distance * t * spread;
     const y = strike.y + Math.sin(angle) * distance * t + 168 * t ** 2;
-    const size = .8 + 1.6 * random(seed + i + .4);
-    ctx.globalAlpha = (1 - t) ** 2 * (.42 + .58 * random(seed + i + .7));
-    line(ctx, i % 4 === 1 ? "#ffe4ad" : "#ed9852", size, x, y,
-      x - Math.cos(angle) * size * 7, y - Math.sin(angle) * size * 7);
+    const size = 1.1 + 1.9 * random(seed + i + .4);
+    ctx.globalAlpha = opacity * (1 - t) * (.6 + .4 * random(seed + i + .7));
+    ctx.fillStyle = i % 4 === 1 ? "#ffe4ad" : "#ed9852";
+    ctx.beginPath();
+    ctx.arc(x, y, size, 0, TAU);
+    ctx.fill();
+    if (t > .05 && i % 3 !== 0) {
+      ctx.globalAlpha *= .54;
+      ctx.beginPath();
+      ctx.arc(x - Math.cos(angle) * size * 3, y - Math.sin(angle) * size * 3, size * .6, 0, TAU);
+      ctx.fill();
+    }
   }
   ctx.restore();
 }
 
-export function shop(ctx, time, lift, environment = true) {
-  if (environment) {
+export function shop(ctx, time, lift, layers, { introImpact, radius, opacity = 1 } = {}) {
+  if (introImpact === undefined) {
+    ctx.imageSmoothingQuality = "medium";
     background(ctx, shopArchitecture);
-    softLight(ctx, 452, 463, 213, 147, "#a6502a", .32);
-    flame(ctx, 453, 464, time + 1, .32, .87);
-    softLight(ctx, strike.x, strike.y, 324, 196, "#936b45", .30);
-    softLight(ctx, strike.x, strike.y + 105, 290, 65, "#ab6b39", .23);
+    wallCrest(ctx, layers.displayWidth);
+    softLight(ctx, 452, 463, 149, 133, "#a6502a", .42);
+    flame(ctx, 453, 464, time + 1, .57, .87);
+    softLight(ctx, strike.x, strike.y + 105, 238, 53, "#878787", .23);
     motes(ctx, time, 43, 62, "#dd7b3d", 499, 554, 509, 403, .42);
+    // Let the outline read against the stone joints behind the moving arm.
+    softLight(ctx, 631, 321, 202, 244, "#000", .94);
+    softLight(ctx, 644, 534, 206, 75, "#000", .9);
+    // Narrow contact shadows and the lit lip of the stone under each foot.
+    for (const x of [541, 759]) {
+      softLight(ctx, x, 560, 61, 13, "#030303", .94);
+      line(ctx, "#5e5e5e", 3, x - 33, 565, x + 24, 565);
+    }
+    line(ctx, "#545454", 3, 574, 573, 706, 573);
   }
-  smith(ctx, lift);
+  layers.figures = display => smith(display, lift, { opacity, introImpact, radius, displayWidth: layers.displayWidth }, strike);
 }
 
 function contactGround(ctx) {
-  backdrop(ctx, "#05070a", "#0c0d0e");
-  floor(ctx, 471, "#0d1013", "#101014", "#101114", 72);
-  vignette(ctx, .96);
+  rect(ctx, "#000", 0, 0, W, H);
+  // A low horizon and progressively wider flagstones. Break the lit edges
+  // so only fragments of the floor emerge from the dark.
+  const courses = [471, 481, 496, 520, 561, 621, 710, 820];
+  for (let row = 0; row < courses.length - 1; row++) {
+    const y = courses[row], end = courses[row + 1];
+    const near = (end - 395) * 1.65;
+    const far = (y - 395) * 1.65;
+    for (let col = -6; col < 6; col++) {
+      const offset = col + (row % 2 ? .5 : 0);
+      const left = 640 + offset * far;
+      const right = left + far;
+      const seed = row * 37 + col + 73;
+      const shade = random(seed);
+      const edge = shade > .62 ? "#454545" : "#303030";
+      const dx = (near - far) * offset;
+      poly(ctx, shade > .55 ? "#272727" : "#171717", left + 6, y + 3, right - 5, y + 3,
+        left + dx + near - 7, end - 4, left + dx + 5, end - 4);
+      line(ctx, edge, 3, left + 3, y + 2, right - far * random(seed + .7) * .5, y + 2);
+      line(ctx, "#414141", 3, left + 2, y + 4, left + dx + 2, end - 4);
+      for (let i = 0; i < 16; i++) {
+        const t = random(seed * 19 + i);
+        const x = left + dx * t + random(seed * 19 + i + .5) * mix(far, near, t);
+        rect(ctx, "#434343", x, mix(y, end, t), 4 + 8 * random(i + seed), 3);
+      }
+    }
+  }
+  softLight(ctx, 640, 547, 248, 71, "#000", 1);
+  vignette(ctx, .94);
 }
 
-export function contact(ctx, time, reveal = 1) {
-  if (reveal <= 0) return;
+// Compact, oblique strokes drawn in a finer grid than the surrounding stone.
+const inscription = [
+  [2, 14, 17, 7, 28, 4, 8],
+  [17, 9, 5, 31, 4, 10, 17],
+  [6, 25, 4, 14, 17, 7, 24],
+  [8, 15, 20, 6, 13, 20, 3],
+  [2, 21, 14, 4, 23, 8, 16],
+  [9, 13, 18, 30, 2, 5, 8],
+  [4, 14, 17, 6, 28, 5, 2],
+];
+
+function signalDots(ctx, time, opacity, pulse) {
   ctx.save();
-  ctx.globalAlpha *= clamp(reveal * 2.4);
-  background(ctx, contactGround);
-  groundMark(ctx, 640, 547, clamp((reveal - .17) / .83), time, true);
-  motes(ctx, time, 38, 131, "#dfbc74", 640, 570, 510, 209, .77 * reveal);
+  ctx.translate(640, 547);
+  const heat = ["#ff661b", "#ff9f35", "#ffd379", "#fff6cb"];
+  for (let i = 0; i < inscription.length; i++) {
+    for (const [row, bits] of inscription[i].entries()) {
+      for (let col = 0; col < 5; col++) {
+        if (!(bits & (1 << col))) continue;
+        const x = (i * 7 + col - 23) * (4.25 + .04 * row) - (row - 3) * 1.9;
+        const y = (row - 3) * 3.65;
+        const flicker = Math.sin(time * 6 + i * 1.8 + col * .8);
+        const glow = 1 - Math.abs(row - 3) / 4 + .18 * flicker;
+        ctx.fillStyle = heat[Math.floor(clamp(glow) * 3)];
+        ctx.globalAlpha = opacity * (.76 + .24 * pulse);
+        ctx.beginPath();
+        ctx.arc(x, y, 1.54 + .58 * pulse + .12 * flicker, 0, TAU);
+        ctx.fill();
+      }
+    }
+  }
+  for (let i = 0; i < 38; i++) {
+    const life = 3.5 + 6 * random(186 + i);
+    const age = (time / life + random(131 + i * 7) + 1) % 1;
+    const x = (random(i + 131.3) - .5) * (156 + age * 345) + Math.sin(age * 5 + i) * 16;
+    ctx.fillStyle = age > .62 ? "#ff6d22" : i % 4 ? "#ffae50" : "#ffe7ad";
+    ctx.globalAlpha = opacity * Math.sin(age * Math.PI) * (.55 + .45 * random(i + 131));
+    ctx.beginPath();
+    ctx.arc(x, 8 - age * 209, 1 + random(i + 131.7) * 1.6, 0, TAU);
+    ctx.fill();
+  }
+  // Short-lived sparks detach from the hot edges of individual strokes.
+  for (let i = 0; i < 28; i++) {
+    const age = (time * (.7 + random(i) * 1.5) + random(i + 80) + 3) % 1;
+    const x = (random(i + 70) - .5) * 193 + Math.sin(age * 5 + i) * 4;
+    const y = -8 - age * (9 + 32 * random(i + 190));
+    ctx.globalAlpha = opacity * (1 - age) ** 1.5;
+    ctx.fillStyle = age < .2 ? "#ffba4c" : "#ff641c";
+    ctx.beginPath();
+    ctx.arc(x, y, 1.8 - age * .75, 0, TAU);
+    ctx.fill();
+  }
   ctx.restore();
 }
 
+export function contact(ctx, time, reveal, layers, opacity = 1) {
+  if (reveal <= 0) return;
+  const pulse = .85 + Math.sin(time * 2.55) * .12 + Math.sin(time * 4.1) * .03;
+  const light = clamp((reveal - .17) / .83);
+  ctx.save();
+  ctx.globalAlpha *= clamp(reveal * 2.4);
+  ctx.imageSmoothingQuality = "medium";
+  background(ctx, contactGround);
+  softLight(ctx, 640, 555, 215, 54, "#c4400b", light * pulse * .6);
+  for (let i = 0; i < inscription.length; i++) {
+    const x = 640 + (i - 3) * 30;
+    const heat = .66 + .13 * Math.sin(time * 6 + i * 1.8);
+    softLight(ctx, x, 548, 42, 26, "#e4470e", light * heat * pulse * .83);
+    softLight(ctx, x, 567, 35, 13, "#ff8424", light * heat * .75);
+  }
+  ctx.restore();
+  layers.signal = display => signalDots(display, time, opacity * light, pulse);
+}
+
 export function readerBackdrop(ctx) {
-  rect(ctx, "#141418", 0, 0, W, H);
-  rect(ctx, "#1b1a20", 0, 0, 333, H);
-  rect(ctx, "#25232c", 332, 0, 1, H);
+  rect(ctx, "#101010", 0, 0, W, H);
+  rect(ctx, "#090909", 0, 0, 333, H);
+  rect(ctx, "#41382e", 332, 0, 1, H);
 }

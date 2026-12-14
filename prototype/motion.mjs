@@ -1,5 +1,6 @@
-import { W, H, clamp, mix, smooth, random, line, rect, backdrop, softLight } from "./motion-primitives.mjs";
-import { fires, strike, hearth, shrine, shop, sparks, contact, readerBackdrop } from "./motion-scenes.mjs";
+import { W, H, TAU, clamp, mix, smooth, random, line, rect, backdrop, softLight } from "./motion-primitives.mjs";
+import { fires, strike, hearth, hearthTitle, shrine, shop, sparks, contact, readerBackdrop } from "./motion-scenes.mjs";
+import { dotPainter } from "./ascii-dots.mjs";
 
 const easing = {
   linear: (t) => t,
@@ -25,10 +26,8 @@ function revealTop(ctx, amount) {
   rect(ctx, gradient, 0, Math.max(0, edge), W, H);
 }
 
-function coverBottom(ctx, amount) {
-  if (amount <= 0) return;
-  const feather = 90;
-  const edge = H - amount * (H + feather);
+function coverBottom(ctx, edge, feather) {
+  if (edge >= H) return;
   const gradient = ctx.createLinearGradient(0, edge, 0, edge + feather);
   gradient.addColorStop(0, "transparent");
   gradient.addColorStop(1, "#000");
@@ -43,30 +42,31 @@ function hammerLift(phase, impact, period) {
   return smooth(clamp((phase - impact) / ((period - impact) * .67)));
 }
 
-function forgeLoop(ctx, time, clip) {
+function forgeLoop(ctx, time, clip, layers, opacity = 1) {
   const phase = time % clip.loopPeriod;
-  shop(ctx, time, hammerLift(phase, clip.loopImpact, clip.loopPeriod));
+  shop(ctx, time, hammerLift(phase, clip.loopImpact, clip.loopPeriod), layers, { opacity });
   const burst = (phase - clip.loopImpact) / clip.impactDecay;
   if (burst >= 0 && burst < 1) {
     softLight(ctx, strike.x, strike.y, 98, 76, "#e29c5a", .66 * (1 - burst) ** 3);
-    sparks(ctx, burst, 32, 217, .88);
+    layers.sparks = display => sparks(display, burst, 32, 217, .88, 233, opacity);
   }
 }
 
-function sceneAt(ctx, scene, time, config) {
+function sceneAt(ctx, scene, time, config, layers, opacity = 1) {
   switch (scene) {
     case "hoguera":
     case "hoguera-archivos":
-      hearth(ctx, scene, time);
+      hearth(ctx, scene, time, 1, layers ? 0 : 1, layers);
+      layers?.title(scene, opacity);
       break;
     case "santuario":
-      shrine(ctx, time);
+      shrine(ctx, time, { layers, visibility: () => opacity });
       break;
     case "herreria":
-      forgeLoop(ctx, time, config.transitions.T02);
+      forgeLoop(ctx, time, config.transitions.T02, layers, opacity);
       break;
     case "contacto":
-      contact(ctx, time);
+      contact(ctx, time, 1, layers, opacity);
       break;
     case "archivos":
       readerBackdrop(ctx);
@@ -76,7 +76,7 @@ function sceneAt(ctx, scene, time, config) {
   }
 }
 
-function airborneEmbers(ctx, fire, time, clip, cameraY, alpha) {
+function airborneEmbers(ctx, fire, time, clip, cameraY, alpha, dots = false) {
   ctx.save();
   for (let i = 0; i < 110; i += 1) {
     const start = mix(clip.ignition[0], clip.burst[1], random(i + 8) ** .42);
@@ -88,12 +88,27 @@ function airborneEmbers(ctx, fire, time, clip, cameraY, alpha) {
     const y = fire.y - 36 - age * velocity + cameraY * .78 - (1 - Math.exp(-age * 6)) * 84;
     const length = (1 + random(i + 16) * 13) * (1 - .25 * age);
     ctx.globalAlpha = alpha * clamp(6 * age) * (.28 + random(i + .65) * .72) * clamp(length);
-    line(ctx, i % 4 === 1 ? "#ffe5b2" : "#e2944f", .6 + random(i + .4) * 2.3, x, y, x + drift * .01, y + length);
+    const color = i % 4 === 1 ? "#ffe5b2" : "#e2944f";
+    const width = .6 + random(i + .4) * 2.3;
+    if (dots) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, .9 + width * .62, 0, TAU);
+      ctx.fill();
+      if (length > 5) {
+        ctx.globalAlpha *= .56;
+        ctx.beginPath();
+        ctx.arc(x + drift * .009, y + length * .53, .6 + width * .31, 0, TAU);
+        ctx.fill();
+      }
+    } else {
+      line(ctx, color, width, x, y, x + drift * .01, y + length);
+    }
   }
   ctx.restore();
 }
 
-function followEmbers(ctx, scene, sourceTime, time, clip, curves) {
+function followEmbers(ctx, scene, sourceTime, time, clip, curves, layers) {
   if (time >= clip.black[0]) return;
   const { ignition, burst, rise, fadeOut } = clip;
   const ascent = progress(time, rise, curves.camera);
@@ -107,26 +122,32 @@ function followEmbers(ctx, scene, sourceTime, time, clip, curves) {
   if (cameraY < H) {
     const shake = (flicker + eruption * .8) * (1 - ascent) ** 3;
     ctx.save();
-    ctx.translate(shake * Math.sin(time * 48) * 2.3, cameraY + shake * Math.cos(time * 40) * 1.5);
-    hearth(ctx, scene, sourceTime + time, 1 + .26 * flicker + 1.7 * eruption,
-      1 - progress(time, [...ignition.slice(0, 1), burst[1]], curves.camera));
+    const x = shake * Math.sin(time * 48) * 2.3;
+    const y = cameraY + shake * Math.cos(time * 40) * 1.5;
+    const titleOpacity = 1 - progress(time, [ignition[0], burst[1]], curves.camera);
+    ctx.translate(x, y);
+    hearth(ctx, scene, sourceTime + time, 1 + .26 * flicker + 1.7 * eruption, layers ? 0 : titleOpacity, layers);
+    if (titleOpacity > 0) layers?.title(scene, titleOpacity * opacity, x, y);
     ctx.restore();
   }
-  airborneEmbers(ctx, fires[scene], time, clip, cameraY, opacity);
+  if (layers) layers.embers = { scene, clip, cameraY, opacity };
+  else airborneEmbers(ctx, fires[scene], time, clip, cameraY, opacity);
   black(ctx, 1 - opacity);
 }
 
-function bonfireToShrine(ctx, sourceTime, time, clip, curves) {
+function bonfireToShrine(ctx, sourceTime, time, clip, curves, layers) {
   if (time < clip.black[1]) {
-    followEmbers(ctx, "hoguera", sourceTime, time, clip, curves);
+    followEmbers(ctx, "hoguera", sourceTime, time, clip, curves, layers);
     return;
   }
   const down = progress(time, clip.descend, curves.camera);
   const skyHeight = H * (1 - down);
   const slide = progress(time, clip.knightSlide, curves.camera);
+  const opacity = progress(time, clip.arrivalFade, curves.fade);
   ctx.save();
   ctx.translate(0, skyHeight);
   shrine(ctx, time - clip.duration, {
+    layers, skyHeight, visibility: () => opacity,
     knightX: mix(-87, 363, slide),
     message: progress(time, clip.messageReveal, curves.fade),
   });
@@ -135,55 +156,58 @@ function bonfireToShrine(ctx, sourceTime, time, clip, curves) {
     backdrop(ctx, "#000", "rgba(0,0,0,0)", 0, Math.min(H * .14, skyHeight));
   }
   ctx.restore();
-  black(ctx, 1 - progress(time, clip.arrivalFade, curves.fade));
+  black(ctx, 1 - opacity);
 }
 
-function forgeImpact(ctx, time, event, index, clip, curve) {
+function forgeImpact(ctx, time, event, index, clip, curve, layers) {
   const age = (time - event) / clip.impactDecay;
   if (age < 0 || age >= 1) return;
   const flash = 1 - curve(age);
   softLight(ctx, strike.x, strike.y, 73 + index * 75, 58 + index * 55, "#e69c56", flash * (.53 + index * .21));
   softLight(ctx, strike.x, strike.y - 2, 23 + index * 8, 15 + index * 7, "#ffebaa", flash);
-  sparks(ctx, age, 17 + 27 * index, 165 + 125 * index, .8 + .17 * index, 323 + 300 * index);
+  layers.sparks = display => sparks(display, age, 17 + 27 * index, 165 + 125 * index, .8 + .17 * index, 323 + 300 * index);
 }
 
-function shrineToForge(ctx, sourceTime, time, clip, curves) {
+function shrineToForge(ctx, sourceTime, time, clip, curves, layers) {
   if (time < clip.fade[1]) {
-    shrine(ctx, sourceTime + time);
-    coverBottom(ctx, progress(time, clip.fade, curves.fade));
+    const feather = 90;
+    const edge = H - progress(time, clip.fade, curves.fade) * (H + feather);
+    shrine(ctx, sourceTime + time, {
+      layers, visibility: y => clamp((edge + feather - y) / feather),
+    });
+    coverBottom(ctx, edge, feather);
     return;
   }
   if (time < clip.black[1]) return;
   const thirdImpact = clip.impactTimes[2];
   if (time >= clip.reveal[0]) {
-    const reveal = progress(time, clip.reveal, curves.impact);
+    const radius = progress(time, clip.reveal, curves.impact) * 900;
     ctx.save();
     ctx.beginPath();
-    ctx.arc(strike.x, strike.y, reveal * 900, 0, Math.PI * 2);
+    ctx.arc(strike.x, strike.y, radius, 0, Math.PI * 2);
     ctx.clip();
-    shop(ctx, time - clip.duration, smooth(clamp((time - thirdImpact) / clip.impactDecay)));
+    shop(ctx, time - clip.duration, smooth(clamp((time - thirdImpact) / clip.impactDecay)), layers, { radius });
     ctx.restore();
   } else {
     for (let index = 0; index < clip.impactTimes.length; index += 1) {
       const age = (time - clip.impactTimes[index]) / clip.impactDecay;
       if (age < 0 || age >= 1) continue;
-      ctx.save();
-      ctx.globalAlpha = (1 - curves.impact(age)) * (.13 + index * .28);
-      shop(ctx, time, smooth(age), false);
-      ctx.restore();
+      const opacity = (1 - curves.impact(age)) * (.4 + index * .28);
+      shop(ctx, time, smooth(age), layers, { introImpact: index + 1, opacity });
     }
   }
   for (const [index, event] of clip.impactTimes.entries()) {
-    forgeImpact(ctx, time, event, index, clip, curves.impact);
+    forgeImpact(ctx, time, event, index, clip, curves.impact, layers);
   }
 }
 
-function forgeToContact(ctx, sourceTime, time, clip, curves, config) {
+function forgeToContact(ctx, sourceTime, time, clip, curves, config, layers) {
   if (time < clip.fadeOut[1]) {
-    forgeLoop(ctx, sourceTime + time, config.transitions.T02);
-    black(ctx, progress(time, clip.fadeOut, curves.fade));
+    const fade = progress(time, clip.fadeOut, curves.fade);
+    forgeLoop(ctx, sourceTime + time, config.transitions.T02, layers, 1 - fade);
+    black(ctx, fade);
   } else if (time >= clip.black[1]) {
-    contact(ctx, time - clip.duration, progress(time, clip.signal, curves.camera));
+    contact(ctx, time - clip.duration, progress(time, clip.signal, curves.camera), layers);
   }
 }
 
@@ -217,37 +241,55 @@ function ash(ctx, amount) {
   ctx.restore();
 }
 
-function throughBlack(ctx, id, from, to, sourceTime, time, clip, curves, config) {
+function throughBlack(ctx, id, from, to, sourceTime, time, clip, curves, config, layers) {
   if (time < clip.fadeOut[1]) {
-    sceneAt(ctx, from, sourceTime + time, config);
     const opacity = progress(time, clip.fadeOut, curves.fade);
+    sceneAt(ctx, from, sourceTime + time, config, layers, 1 - opacity);
     black(ctx, opacity);
     if (id === "T04") ash(ctx, opacity);
   } else if (time >= clip.black[1]) {
-    sceneAt(ctx, to, Math.max(0, time - clip.duration), config);
-    black(ctx, 1 - progress(time, clip.fadeIn, curves.fade));
+    const opacity = progress(time, clip.fadeIn, curves.fade);
+    sceneAt(ctx, to, Math.max(0, time - clip.duration), config, layers, opacity);
+    black(ctx, 1 - opacity);
   }
 }
 
-function bonfireToReader(ctx, sourceTime, time, clip, curves) {
+function bonfireToReader(ctx, sourceTime, time, clip, curves, layers) {
   if (time < clip.black[1]) {
-    followEmbers(ctx, "hoguera-archivos", sourceTime, time, clip, curves);
+    followEmbers(ctx, "hoguera-archivos", sourceTime, time, clip, curves, layers);
     return;
   }
   readerBackdrop(ctx);
   revealTop(ctx, progress(time, clip.reveal, curves.fade));
 }
 
-export function drawScene(canvas, state, config) {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+function dotScene(scene, transition, time, clips) {
+  // Change grids only under black. The reader keeps its native text resolution.
+  const arrived = transition && time >= clips[transition.id].black[1];
+  const id = arrived ? transition.to.id : scene.id;
+  return id === "archivos" ? null : id;
+}
+
+export function drawScene(canvas, state, config, displayWidth) {
+  const display = canvas.getContext("2d");
+  if (!display) return;
   const { scene, transition, elapsed } = state;
   const time = elapsed / 1000;
+  const artwork = dotScene(scene, transition, time, config.transitions);
+  const painter = artwork ? dotPainter(canvas) : null;
+  const ctx = painter ? painter.begin(displayWidth, artwork) : display;
+  const layers = painter ? { displayWidth, breathing: state.reducedMotion ? null : config.breathing } : null;
+  if (layers) {
+    layers.title = (id, opacity, x = 0, y = 0) => {
+      const alpha = opacity * (state.headingOpacity ?? 1);
+      if (alpha > 0) layers.titleFrame = { id, opacity: alpha, x, y };
+    };
+  }
   ctx.save();
-  ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  ctx.setTransform(ctx.canvas.width / W, 0, 0, ctx.canvas.height / H, 0, 0);
   black(ctx);
   if (!transition) {
-    sceneAt(ctx, scene.id, time, config);
+    sceneAt(ctx, scene.id, time, config, layers);
   } else {
     const { id, to, sourceElapsed = 0 } = transition;
     const clip = config.transitions[id];
@@ -259,26 +301,44 @@ export function drawScene(canvas, state, config) {
     };
     switch (id) {
       case "T01":
-        bonfireToShrine(ctx, sourceTime, time, clip, curves);
+        bonfireToShrine(ctx, sourceTime, time, clip, curves, layers);
         break;
       case "T02":
-        shrineToForge(ctx, sourceTime, time, clip, curves);
+        shrineToForge(ctx, sourceTime, time, clip, curves, layers);
         break;
       case "T03":
-        forgeToContact(ctx, sourceTime, time, clip, curves, config);
+        forgeToContact(ctx, sourceTime, time, clip, curves, config, layers);
         break;
       case "T07":
-        bonfireToReader(ctx, sourceTime, time, clip, curves);
+        bonfireToReader(ctx, sourceTime, time, clip, curves, layers);
         break;
       case "T04":
       case "T05":
       case "T06":
       case "reverse":
-        throughBlack(ctx, id, scene.id, to.id, sourceTime, time, clip, curves, config);
+        throughBlack(ctx, id, scene.id, to.id, sourceTime, time, clip, curves, config, layers);
         break;
       default:
-        sceneAt(ctx, scene.id, time, config);
+        sceneAt(ctx, scene.id, time, config, layers);
     }
   }
   ctx.restore();
+  if (painter) {
+    display.save();
+    display.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    painter.paint(display, artwork, layers.liftAt);
+    layers.figures?.(display);
+    layers.sparks?.(display);
+    layers.signal?.(display);
+    if (layers.embers) {
+      const { scene: source, clip, cameraY, opacity } = layers.embers;
+      airborneEmbers(display, fires[source], time, clip, cameraY, opacity, true);
+    }
+    const { titleFrame } = layers;
+    if (titleFrame) {
+      display.translate(titleFrame.x, titleFrame.y);
+      hearthTitle(display, titleFrame.id, titleFrame.opacity);
+    }
+    display.restore();
+  }
 }

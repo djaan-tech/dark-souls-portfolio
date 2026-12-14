@@ -2,7 +2,7 @@
 ## Referencia estructural obligatoria
 No es un menú de tarjetas moderno. Tomar como referencia las pantallas Inventory y Status del manual oficial de Dark Souls III: https://www.fromsoftware.jp/manual/darksouls3/ps4/menu1.html y https://www.fromsoftware.jp/manual/darksouls3/ps4/menu2.html. Adaptar su jerarquía, barra de categorías, cuadrícula de objetos, datos densos y panel de inspección. No copiar recursos gráficos propietarios. Los SVG son composiciones de baja fidelidad, no réplicas exactas del juego.
 ## Composición
-El inventario se superpone a la escena pausada. La barra ordena cinco pestañas.
+El inventario se superpone a la escena pausada. El botón de texto «Inventario» indica la tecla I y permanece dentro del escenario, en la esquina superior derecha, también en el lector y en la consulta de trayectoria. Contacto y Viajar ofrecen el mismo acceso dentro de sus diálogos. La Marca Oscura se sitúa junto al título del inventario en las cinco pestañas. Un anillo de brasas dibujado con puntos rodea el centro oscuro. En pantallas estrechas se oculta la etiqueta visual y se conserva el nombre accesible.
 
 1. Estadísticas.
 2. Objetos / Proyectos.
@@ -27,4 +27,4 @@ Las tres capturas de `01_prototipo_actual/` documentan el punto de partida. En `
 
 ## Revisión #8
 
-Comprobar I durante T01–T07, el retroceso, la cortina manual de T02 y ambos títulos de llegada. Desde el formulario o el menú de viaje, cerrar el inventario devuelve a la capa previa. Se preserva el desplazamiento del lector y la pausa manual de revisión.
+Comprobar I durante T01–T07, el retroceso, la cortina manual de T02 y ambos títulos de llegada. Desde Contacto o el menú de viaje, cerrar el inventario devuelve a la capa previa. Se preserva el desplazamiento del lector y la pausa manual de revisión.

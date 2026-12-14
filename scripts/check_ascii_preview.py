@@ -1,0 +1,272 @@
+"""Compara los fotogramas de la producción ASCII en el visor local."""
+import json
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[1]
+URL = "http://127.0.0.1:8000/prototype/"
+CONFIG = json.loads((ROOT / "config/timeline.json").read_text(encoding="utf-8"))
+TIMINGS = CONFIG["transitions"]
+
+
+def verify(page):
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(URL)
+    page.click("#mode-review")
+    canvas = page.locator("#scene-canvas")
+    # Al abrir Revisión cambia la anchura del lienzo. Espera al ResizeObserver
+    # que ajusta la trama antes de comparar el primer clip con su destino.
+    canvas.evaluate("""c => new Promise(resolve => {
+        const observer = new ResizeObserver(([entry]) => {
+            if (!entry.contentRect.width) return;
+            observer.disconnect();
+            requestAnimationFrame(() => resolve());
+        });
+        observer.observe(c);
+    })""")
+    scrubber = page.locator("#scrubber")
+
+    def seek(seconds):
+        scrubber.evaluate("""(e, ms) => {
+            e.value = ms;
+            e.dispatchEvent(new Event('input'));
+        }""", round(seconds * 1000))
+
+    def frame():
+        return canvas.evaluate("c => c.toDataURL()")
+
+    def dark(x=0, y=0, width=1280, height=720):
+        return canvas.evaluate("""(c, region) =>
+            c.getContext('2d').getImageData(...region).data.every(
+                (value, i) => value === (i % 4 === 3 ? 255 : 0)
+            )""", [x, y, width, height])
+
+    def scene(name):
+        page.click(f'[data-scene="{name}"]')
+
+    # Aísla los adornos del martillo y las chispas. El umbral descarta
+    # las juntas tenues del muro y admite las distintas tramas del visor.
+    decor = {
+        "espadón superior": [194, 49, 50, 145], "espadón inferior": [178, 196, 82, 215],
+        "escudo de pared": [862, 8, 247, 162], "hacha": [92, 482, 103, 103],
+        "lingotes": [208, 530, 192, 55], "broquel": [946, 476, 107, 118],
+        "barril": [1068, 518, 115, 132],
+    }
+
+    def check_decor():
+        for name, box in decor.items():
+            assert canvas.evaluate("""(c, box) => {
+                const pixels = c.getContext('2d').getImageData(...box).data;
+                let lit = 0;
+                for (let i = 0; i < pixels.length; i += 4) {
+                    if (pixels[i + 1] > 96) lit++;
+                }
+                return lit > box[2] * box[3] * .02;
+            }""", box), f"Falta luz en el decorado de Herrería: {name}"
+
+    def check_inventory_corner():
+        button = page.locator("#stage > #open-inventory")
+        expect(button).to_have_accessible_name("Inventario")
+        assert button.evaluate("""button => {
+            const rect = button.getBoundingClientRect();
+            const stage = button.parentElement.getBoundingClientRect();
+            const top = rect.top - stage.top;
+            const right = stage.right - rect.right;
+            const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+            return top > 0 && top < 20 && right > 0 && right < 20 && button.contains(hit);
+        }"""), "El inventario queda fuera de la esquina o tapado por otra capa"
+
+    # El lector es HTML. La última imagen del resto de clips debe coincidir
+    # con el primer fotograma de la escena, sin cambiar de trama ni de pose.
+    destinations = {
+        "T01": "santuario", "T02": "herreria", "T03": "contacto",
+        "T04": "hoguera", "T05": "hoguera-archivos", "T06": "hoguera",
+        "T07": "archivos", "reverse": "santuario",
+    }
+    for clip, destination in destinations.items():
+        timing = TIMINGS[clip]
+        page.select_option("#clip-select", clip)
+        seek(sum(timing["black"]) / 2)
+        assert dark(), f"{clip} deja luz durante la pausa negra"
+        if clip == "T02":
+            first, second, third = timing["impactTimes"]
+            seek(first)
+            assert dark(0, 0, 1280, 340) and not dark(), "Primer golpe"
+            seek(second)
+            assert not dark(550, 240, 180, 95), "Segundo golpe sin herrero"
+            assert all(dark(*box) for box in decor.values()), "El decorado aparece antes de la apertura"
+            seek(third)
+            assert not dark() and dark(0, 0, 200, 720), "Apertura prematura"
+        seek(timing["duration"])
+        if destination != "archivos":
+            end = frame()
+            scene(destination)
+            assert not dark() and end == frame(), f"Salto en la llegada de {clip}"
+
+    # Mismo instante y misma luz, con y sin respiración. Los apoyos no se mueven.
+    for location, figure, head, base in [
+        ("hoguera", "seated", [680, 285, 82, 70], [620, 524, 170, 95]),
+        ("santuario", "standing", [344, 404, 40, 45], [335, 536, 62, 40]),
+        ("santuario", "guardian", [878, 402, 44, 44], [860, 537, 82, 40]),
+    ]:
+        scene(location)
+        inhale = CONFIG["breathing"][figure] / 2
+
+        def pose(preference):
+            page.emulate_media(reduced_motion=preference)
+            seek(inhale)
+            return canvas.evaluate("""(c, boxes) => boxes.map(box =>
+                Array.from(c.getContext('2d').getImageData(...box).data)
+            )""", [head, base])
+
+        still, fixed = pose("reduce")
+        moving, support = pose("no-preference")
+        assert moving != still, f"Falta la respiración de {figure}"
+        assert support == fixed, f"Se mueve el apoyo de {figure}"
+
+    # La llama y el polvo tienen su propio ritmo. Compara solo el martillo.
+    scene("herreria")
+    forge = TIMINGS["T02"]
+
+    def hammer(seconds):
+        seek(seconds)
+        return canvas.evaluate("""c =>
+            Array.from(c.getContext('2d').getImageData(614, 156, 42, 54).data)""")
+
+    raised = hammer(0)
+    check_decor()
+    assert dark(768, 217, 104, 161), "El escudo sigue en el arco junto al herrero"
+    labels = page.locator(".forge-label")
+    expect(labels).to_have_count(6)
+    page.mouse.move(0, 0)
+    page.locator("#open-inventory").focus()
+    for label in labels.all():
+        page.keyboard.press("Tab")
+        expect(label).to_be_focused()
+        expect(label).to_have_css("color", "rgb(255, 248, 145)")
+        assert label.evaluate("el => getComputedStyle(el, '::before').backdropFilter.includes('blur(')")
+    assert not dark(614, 156, 42, 54), "No se ve el martillo en alto"
+    for cycle in range(3):
+        start = cycle * forge["loopPeriod"]
+        assert hammer(start + forge["loopImpact"]) != raised, "Falta el golpe"
+        assert dark(614, 156, 42, 54), "El martillo sigue en alto durante el golpe"
+        assert hammer(start + forge["loopPeriod"]) == raised, "El martillo no regresa"
+    page.select_option("#clip-select", "T03")
+    seek(0)
+    check_decor()
+
+    scene("contacto")
+    hot_pixels = canvas.evaluate("""c => {
+        const pixels = c.getContext('2d').getImageData(538, 534, 204, 26).data;
+        let count = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+            if (pixels[i] > 170 && pixels[i] - pixels[i+2] > 70) count++;
+        }
+        return count;
+    }""")
+    assert hot_pixels > 100, "La inscripción de Contacto ha perdido su luz cálida"
+    stage = page.locator("#stage").bounding_box()
+    label = page.locator("#contact-hotspot span").bounding_box()
+    assert label["y"] + label["height"] <= stage["y"] + stage["height"], "Rótulo recortado"
+    page.click("#contact-hotspot")
+    panel = page.locator("#contact")
+    expect(panel).to_be_visible()
+    expect(panel.locator('form, input, textarea, a[href^="tel:"]')).to_have_count(0)
+    email = panel.locator('a[href^="mailto:"]')
+    assert email.get_attribute("href")[7:] in email.inner_text()
+    expect(panel.locator('a[href="https://github.com/djaan-tech"]')).to_be_visible()
+    assert panel.evaluate("el => el.scrollWidth <= el.clientWidth"), "Desborda Contacto"
+    links = panel.get_by_role("link")
+    expect(links).to_have_count(2)
+    page.mouse.move(0, 0)
+    page.keyboard.press("Tab")
+    expect(email).to_be_focused()
+    highlight = email.evaluate("a => getComputedStyle(a).backgroundColor")
+    page.keyboard.press("Tab")
+    expect(links.last).to_be_focused()
+    expect(links.last).to_have_css("background-color", highlight)
+    page.keyboard.press("Tab")
+    for index in range(2):
+        links.nth(index).hover()
+        expect(links.nth(index)).to_have_css("background-color", highlight)
+        expect(links.nth(1 - index)).not_to_have_css("background-color", highlight)
+    inventory = panel.locator("[data-open-inventory]")
+    inventory.click()
+    expect(page.locator("#inventory")).to_be_visible()
+    title = page.locator("#inventory-title").bounding_box()
+    sign = page.locator("#inventory .inv-header #dark-sign").bounding_box()
+    close = page.locator("#close-inventory").bounding_box()
+    assert title["x"] + title["width"] < sign["x"] < sign["x"] + sign["width"] < close["x"]
+    assert sign["y"] < title["y"] + title["height"] / 2 < sign["y"] + sign["height"]
+    assert page.locator("#inventory").evaluate("e => e.scrollWidth <= e.clientWidth")
+    page.keyboard.press("Escape")
+    expect(inventory).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(page.locator("#contact-hotspot")).to_be_focused()
+
+    scene("archivos")
+    check_inventory_corner()
+    back = page.get_by_role("button", name="Volver a Grandes Archivos")
+    expect(back).to_be_visible()
+    if page.is_visible("#notes-toggle"):
+        page.click("#notes-toggle")
+    page.click('[data-note="composition"]')
+    article = page.locator("#reader-content")
+    scroll = article.evaluate("a => { a.scrollTop = 90; return a.scrollTop; }")
+    page.click("#open-inventory")
+    expect(page.locator("#inventory")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.locator("#open-inventory")).to_be_focused()
+    assert article.evaluate("a => a.scrollTop") == scroll
+    back.press("Enter")
+    expect(page.locator("#scene-title")).to_have_text("Hoguera de Grandes Archivos")
+    expect(page.locator("#stage")).to_be_focused()
+    expect(page.locator("#zone-title")).to_be_hidden()
+    check_inventory_corner()
+    page.click("#mode-review")
+
+    # En Recorrido, el aviso es HTML y la cabecera se dibuja en el lienzo.
+    # Distingue las letras marfil de los puntos grises de los arcos.
+    heading_visible = """() => {
+        const ctx = document.querySelector('#scene-canvas').getContext('2d');
+        const pixels = ctx.getImageData(320, 55, 640, 140).data;
+        let letters = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+            if (pixels[i] >= 200 && pixels[i+1] > 175 && pixels[i] - pixels[i+2] >= 25) letters++;
+        }
+        return letters > 500;
+    }"""
+    scene("hoguera")
+    page.click("#mode-route")
+    banner = page.locator("#zone-title")
+    for clip in ["T05", "T06"]:
+        page.click("#fire-hotspot")
+        page.hover("#travel-target")
+        expect(page.locator("#travel-target")).to_have_css("background-color", highlight)
+        page.click("#travel-target")
+        expect(banner).to_have_text(TIMINGS[clip]["zoneTitle"])
+        expect(banner).to_have_css("opacity", "1")
+        stage = page.locator("#stage").bounding_box()
+        box = banner.locator("span").bounding_box()
+        center = (box["y"] + box["height"] / 2 - stage["y"]) / stage["height"]
+        assert .40 < center < .46, f"Altura incorrecta del rótulo en {clip}"
+        assert not page.evaluate(heading_visible), f"Cabecera duplicada en {clip}"
+        expect(banner).to_be_hidden()
+        page.wait_for_function(heading_visible)
+    assert not errors, errors
+
+
+if __name__ == "__main__":
+    with sync_playwright() as playwright:
+        # Evita que las lecturas repetidas cambien el rasterizador a mitad de
+        # la comparación y varíen el antialias de un mismo punto.
+        browser = playwright.chromium.launch(headless=False, args=["--disable-accelerated-2d-canvas"])
+        for width, height in [(1366, 900), (390, 844), (320, 700)]:
+            page = browser.new_page(viewport={"width": width, "height": height})
+            verify(page)
+            page.close()
+            print(f"OK {width} x {height}")
+        browser.close()

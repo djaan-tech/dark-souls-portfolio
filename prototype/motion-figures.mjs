@@ -1,4 +1,4 @@
-import { line, poly, rect, softLight } from "./motion-primitives.mjs";
+import { W, H, clamp, smooth, line, poly, rect, softLight } from "./motion-primitives.mjs";
 
 function helmet(ctx) {
   poly(ctx, "#171616", -34, -128, -36, -164, -24, -182, -9, -190, 9, -189, 29, -179, 36, -160, 31, -126, 16, -114, -16, -115);
@@ -11,7 +11,7 @@ function helmet(ctx) {
   line(ctx, "#6a5947", 1.5, 15, -186, 14, -164, 16, -126, 29, -133);
 }
 
-export function seatedKnight(ctx, x, y, scale = 1) {
+export function seatedKnight(ctx, x, y, scale = 1, inhale = 0) {
   softLight(ctx, x, y + 6, 175 * scale, 35 * scale, "#030303", .85);
   ctx.save();
   ctx.translate(x, y);
@@ -39,10 +39,22 @@ export function seatedKnight(ctx, x, y, scale = 1) {
   poly(ctx, "#2a3835", -29, -134, -53, -114, -52, -78, -34, -41, 20, -44, 21, -103);
   poly(ctx, "#191f22", 23, -108, 48, -121, 71, -106, 62, -58, 45, -41, 22, -44);
   line(ctx, "#49514a", 2, -33, -130, -23, -138, 13, -138, 38, -124, 54, -120);
-  line(ctx, "#614737", 10, 54, -119, 31, -92, 0, -68, -36, -51);
-  line(ctx, "#8e674b", 1.5, 55, -123, 32, -96, 1, -72, -37, -55);
-  line(ctx, "#412a1f", 12, -55, -43, -14, -38, 42, -42, 60, -52);
-  line(ctx, "#6e4c34", 1.6, -55, -46, -14, -41, 42, -45, 60, -55);
+  // The hearth grazes the left edge of the leather. The far shoulder is in shade.
+  const leather = ctx.createLinearGradient(-55, -46, 52, -78);
+  leather.addColorStop(0, "#64442d");
+  leather.addColorStop(.42, "#46362e");
+  leather.addColorStop(1, "#302a26");
+  const rim = ctx.createLinearGradient(-53, -45, 46, -88);
+  rim.addColorStop(0, "#cb914e");
+  rim.addColorStop(.34, "#a77144");
+  rim.addColorStop(.73, "#80705b");
+  rim.addColorStop(1, "#544b42");
+  line(ctx, "#151617", 14, 54, -119, 31, -92, 0, -68, -36, -51);
+  line(ctx, leather, 10, 54, -119, 31, -92, 0, -68, -36, -51);
+  line(ctx, rim, 2.6, 55, -123, 32, -96, 1, -72, -37, -55);
+  line(ctx, leather, 12, -55, -43, -14, -38, 42, -42, 60, -52);
+  line(ctx, rim, 2, -55, -46, -14, -41, 42, -45, 60, -55);
+  line(ctx, "#a07449", 2.5, -31, -47, -33, -36, -24, -35);
 
   // A warm rim marks armor facing the hearth, with dark facets across the back.
   poly(ctx, "#211b18", -49, -127, -84, -118, -102, -100, -105, -76, -87, -55, -72, -45, -45, -68, -38, -105);
@@ -57,99 +69,181 @@ export function seatedKnight(ctx, x, y, scale = 1) {
   line(ctx, "#705b47", 2, 67, -108, 85, -94, 93, -72, 81, -63);
   poly(ctx, "#43352b", 88, -62, 99, -53, 117, -42, 118, -34, 107, -29, 81, -43);
   line(ctx, "#714f32", 2, 99, -51, 116, -42, 117, -38, 108, -36);
+  const origin = inhale && ctx.getTransform();
   ctx.restore();
+
+  // Lift the existing dots after sampling so small breaths don't switch grid cells.
+  // Track the camera during the ascent and taper to zero at the belt.
+  if (!inhale) return;
+  const center = origin.e * W / ctx.canvas.width;
+  const seat = origin.f * H / ctx.canvas.height;
+  return (px, py) => {
+    const height = (seat - py) / scale;
+    if (height <= 48 || height > 192) return 0;
+    const side = (px - center) / scale;
+    const halfHelmet = 36 - 25 * clamp((height - 167) / 23);
+    const left = halfHelmet + 65 * clamp((137 - height) / 34);
+    const right = halfHelmet + 59 * clamp((132 - height) / 40);
+    if (side < -left || side > right) return 0;
+    return inhale * 3.7 * smooth(clamp((height - 48) / 77));
+  };
 }
 
-export function standingKnight(ctx, x, y) {
-  softLight(ctx, x, y, 77, 12, "#030406", .85);
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(.59, .59);
-  poly(ctx, "#16191d", -34, -85, -7, -85, -15, -14, -13, -4, -48, 1, -56, -7, -46, -21);
-  poly(ctx, "#191b20", 3, -85, 35, -85, 39, -25, 52, -9, 49, -1, 21, 0, 15, -35);
-  line(ctx, "#554a3b", 2, -33, -60, -37, -28, -45, -12, -52, -7);
-  line(ctx, "#544f49", 2, 30, -62, 35, -30, 40, -17, 48, -8);
-  poly(ctx, "#18191f", -33, -211, -50, -198, -67, -110, -58, -76, -76, -14, -48, -20, -43, -45, -30, -65, 29, -61, 43, -74, 59, -117, 59, -177, 42, -204);
-  poly(ctx, "#39332c", -40, -204, -59, -172, -66, -112, -57, -84, -72, -22, -52, -27, -34, -73, -32, -115);
-  poly(ctx, "#303239", -30, -202, 25, -210, 53, -183, 41, -126, 34, -79, -32, -78, -44, -131);
-  poly(ctx, "#24252a", 19, -199, 48, -180, 39, -128, 28, -80, -6, -79, 10, -114);
-  line(ctx, "#554b41", 7, -34, -98, 32, -93, 42, -99);
-  line(ctx, "#7d6751", 1.8, -33, -100, 32, -95, 41, -101);
-  poly(ctx, "#46423e", 27, -206, 54, -198, 71, -178, 61, -160, 43, -158, 26, -177);
-  line(ctx, "#7a6654", 2, 26, -207, 52, -197, 66, -179);
-  poly(ctx, "#302b29", 55, -162, 68, -160, 69, -132, 82, -105, 70, -92, 61, -95, 54, -123);
-  line(ctx, "#554d46", 2, 62, -155, 64, -132, 73, -108);
-  poly(ctx, "#777168", 68, -98, 76, -98, 112, -33, 112, -18, 100, -27);
-  line(ctx, "#ada091", 1.8, 72, -96, 110, -26);
-  line(ctx, "#564637", 5, 66, -91, 81, -100);
-  ctx.translate(4, -109);
-  ctx.scale(.81, .81);
-  helmet(ctx);
-  poly(ctx, "#524536", 16, -168, 36, -157, 41, -145, 22, -142, 16, -147);
-  line(ctx, "#111317", 4, 20, -151, 37, -150);
-  ctx.restore();
+// Fixed pose throughout T01. The brighter edges face the candles on the right.
+// Spaces are dark fabric or armour. Periods leave the scenery visible.
+const knightRows = [
+  [0, "66"],
+  [-1, "66 65"],
+  [-2, "653 566"],
+  [-3, "6542 566"],
+  [-3, "6542 31"],
+  [-3, "5522 356"],
+  [-2.5, "53 2 455"],
+  [-2, "11  12"],
+  [-5, "65 32  344 65"],
+  [-6, "553 23334 55665"],
+  [-7, "654 1222  355665"],
+  [-7.5, "442     5  455666"],
+  [-7.5, "323 445456 234565"],
+  [-7.5, "32  445456   11"],
+  [-7.5, "32  344455 2 3144"],
+  [-7.5, "32  334445 2 3135"],
+  [-7.5, "32  233344 1 21 5"],
+  [-7.5, "32           35345"],
+  [-8, "32  555546 2222 235"],
+  [-8.5, "32        1  33  23"],
+  [-8.5, "32  55555   34  14"],
+  [-8.5, "32  44445 2234  34.6"],
+  [-8.5, "32  3444 33334  2.55"],
+  [-9, "32  3444 34444  2..45"],
+  [-9.3, "332    1    12......66"],
+  [-8.9, "332         33......65"],
+  [-9.2, "33   1  1  234.......66"],
+  [-9.5, "32   1  2  1 33.......66"],
+  [-9.8, "32   2 2    1 33.......65"],
+  [-10.1, "32   2      1 33........66"],
+  [-10.4, "333..34555...3344........65"],
+  [-10.7, "33....33 3....2133........66"],
+  [-5.2, "323.....2133..........6"],
+  [-5, "332......233"],
+  [-5, "331......123"],
+  [-6, "5333......23556"],
+];
+
+// The hood faces left. Each line starts at a horizontal offset from that
+// axis, in dot pitches. Spaces keep the fabric black between the lit folds.
+const guardianRows = [
+  [-0.5, "65"],
+  [-1.5, "66433"],
+  [-2.5, "665433"],
+  [-3, "6   333"],
+  [-3, "6 454 33"],
+  [-3, "6 5665 3"],
+  [-3.5, "6  66  34"],
+  [-3.6, "6      3 4"],
+  [-3.9, "65     4  4"],
+  [-4.6, "655 34 4  4"],
+  [-4.8, "66 4   3 2 4"],
+  [-5.5, "6 3334333  23"],
+  [-4.6, "6  3332  3 3"],
+  [-4.7, "6  432   2 3"],
+  [-4.7, "6  32   3  3"],
+  // Sleeves taper into two bright hands, with a dark gap below the cuffs.
+  [-4.8, "654    54  3"],
+  [-4.6, "556    6323"],
+  [-3.8, "5566 66 43"],
+  [-3.8, "5 66 66 33"],
+  [-3.3, "5  66   3"],
+  [-4, "4  3     3"],
+  // Light from the left catches the outer seam and the fan at the hem.
+  [-4.2, "5 3      3"],
+  [-4.3, "52 432   3"],
+  [-4.5, "53 433   3"],
+  [-4.7, "62 433 2  3"],
+  [-4.7, "62 533 2  3"],
+  [-4.7, "63 433 2  3"],
+  [-4.8, "6 3433  2 3"],
+  [-5.2, "5544333 2   3"],
+  [-5.5, "5344333  2  3"],
+  [-5.8, "5344433  2   3"],
+  [-6, "6 44433  2   3"],
+  [-6.4, "6  433321  2  3"],
+  [-6.9, "5 43333 2  1    3"],
+  [-7.8, "66664333 33   33333"],
+  [-6.8, "5 666655544444433"],
+];
+const figureLight = ["", "#585858", "#919191", "#aaa", "#ccc", "#eee", "#fff"];
+const figureRadii = [0, 1.15, 1.39, 1.53, 1.61, 1.73, 1.92];
+
+function dotFigure(rows, pitch) {
+  function shadow(ctx, x, y) {
+    for (const [row, [offset, cells]] of rows.entries()) {
+      for (const span of cells.matchAll(/[^.]+/g)) {
+        rect(ctx, "#000", x + (offset + span.index - 1) * pitch,
+          y + (row - rows.length) * pitch, span[0].length * pitch, pitch + 1);
+      }
+    }
+  }
+
+  // Sampling the dots through the room grid would merge details as the
+  // knight moves. Draw them at canvas resolution after the shadow pass.
+  function dots(ctx, x, y, visibility, inhale) {
+    ctx.save();
+    for (const [row, [offset, cells]] of rows.entries()) {
+      const lift = inhale * smooth(clamp((20 - row) / 11));
+      const expansion = lift * smooth(clamp((row - 5) / 5));
+      const cy = y + (row - rows.length + .5) * pitch - lift * 2.6;
+      ctx.globalAlpha = visibility(cy);
+      for (let i = 0; i < cells.length; i += 1) {
+        const light = Number(cells[i]);
+        if (!light) continue;
+        const cx = x + (offset + i - .5) * pitch * (1 + expansion * .025);
+        ctx.fillStyle = figureLight[light];
+        ctx.beginPath();
+        ctx.arc(cx, cy, figureRadii[light], 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  return { shadow, dots };
 }
 
-export function guardian(ctx, x, y) {
-  softLight(ctx, x, y, 74, 14, "#030407", .8);
-  ctx.save();
-  ctx.translate(x, y);
-  poly(ctx, "#1a191e", -44, 1, -37, -16, -27, -62, -25, -99, -30, -121, -17, -156, 4, -168, 22, -152, 32, -119, 19, -94, 29, -31, 43, -1);
-  poly(ctx, "#34272b", -19, -153, -9, -162, 5, -167, 14, -148, 18, -119, 9, -93, 11, -60, 26, -6, -11, 0, -29, -4, -17, -48, -10, -84, -19, -110);
-  poly(ctx, "#1d1b20", -6, -153, 5, -157, 15, -148, 17, -124, 9, -114, -4, -122, -11, -139);
-  poly(ctx, "#8d7267", -7, -146, 1, -152, 11, -146, 12, -137, 8, -126, 0, -123, -8, -132);
-  poly(ctx, "#28212a", -9, -144, 13, -145, 14, -139, -9, -138);
-  line(ctx, "#a18a74", 1.6, -9, -142, 13, -143);
-  line(ctx, "#6e5350", 1.8, -19, -151, -22, -129, -15, -111, -20, -91, -24, -48, -34, -11);
-  line(ctx, "#584144", 1.8, 13, -153, 24, -126, 20, -113, 9, -94, 17, -30, 30, -6);
-  line(ctx, "#574347", 1.5, -5, -98, -2, -72, -7, -31, -15, -8);
-  poly(ctx, "#765f58", -12, -93, -5, -95, 5, -85, 14, -91, 16, -86, 8, -78, -7, -80);
-  poly(ctx, "#564045", -37, -5, -18, -2, 7, -3, 41, -4, 43, 0, 12, 3, -15, 3, -44, 2);
-  ctx.restore();
-}
+export const standingKnight = dotFigure(knightRows, 4.5);
+export const guardian = dotFigure(guardianRows, 4.7);
 
-export function smith(ctx, lift) {
-  softLight(ctx, 631, 562, 138, 28, "#080607", .85);
-  poly(ctx, "#181517", 572, 543, 593, 472, 599, 419, 661, 420, 683, 497, 699, 548, 675, 557, 646, 537, 621, 489, 604, 541, 580, 553);
-  poly(ctx, "#514033", 588, 442, 576, 405, 558, 379, 554, 344, 572, 321, 602, 314, 612, 300, 641, 296, 655, 319, 681, 328, 695, 359, 678, 398, 670, 440);
-  poly(ctx, "#73533d", 573, 325, 595, 315, 603, 349, 594, 378, 572, 387, 558, 369, 555, 343);
-  poly(ctx, "#4e372b", 640, 315, 654, 317, 679, 330, 694, 357, 671, 380, 656, 370);
-  line(ctx, "#a57b55", 2, 556, 344, 572, 321, 591, 316);
-  poly(ctx, "#2e231d", 589, 337, 606, 325, 615, 373, 642, 373, 653, 327, 668, 332, 651, 386, 671, 421, 668, 459, 589, 454, 580, 418, 600, 375);
-  poly(ctx, "#403027", 604, 378, 639, 375, 645, 414, 642, 452, 608, 449, 597, 424);
-  line(ctx, "#86674e", 2, 589, 341, 601, 376, 584, 417, 592, 448, 666, 455);
-  poly(ctx, "#80604a", 610, 313, 597, 291, 600, 268, 613, 254, 638, 253, 654, 273, 650, 301, 639, 315);
-  poly(ctx, "#544036", 628, 256, 646, 262, 654, 273, 650, 294, 637, 298, 620, 280);
-  poly(ctx, "#2d2828", 598, 276, 605, 257, 617, 249, 639, 251, 653, 265, 646, 275, 627, 265, 617, 268, 607, 292);
-  poly(ctx, "#a49b88", 609, 288, 616, 299, 636, 291, 648, 284, 652, 294, 639, 322, 623, 328, 611, 310);
-  poly(ctx, "#696055", 635, 295, 649, 286, 652, 294, 641, 320, 624, 328);
-  line(ctx, "#271e1d", 2.5, 623, 283, 636, 283);
-  line(ctx, "#ac8d72", 2, 638, 282, 642, 292, 634, 294);
+const shrineSprites = new WeakMap();
+const figureOrigin = { x: 68, y: 180 };
 
-  // The smith keeps the sword steady while the hammer arm arcs toward it.
-  poly(ctx, "#8b684d", 570, 360, 582, 381, 598, 403, 624, 415, 624, 427, 604, 429, 579, 415, 559, 385, 554, 369);
-  line(ctx, "#ba936b", 2, 556, 368, 565, 389, 582, 412, 607, 424);
-  const handX = 662 + 45 * lift;
-  const handY = 417 - 109 * lift;
-  const elbowX = 698 + 8 * lift;
-  const elbowY = 393 - 12 * lift;
-  line(ctx, "#3d2c24", 24, 665, 354, elbowX, elbowY, handX, handY);
-  line(ctx, "#80583e", 18, 663, 350, elbowX - 1, elbowY - 5, handX, handY - 4);
-  line(ctx, "#a77850", 2, 671, 351, elbowX + 6, elbowY - 7, handX + 5, handY - 4);
-  ctx.save();
-  ctx.translate(handX, handY);
-  ctx.rotate(-.43 + lift * 1.55);
-  line(ctx, "#574032", 6, -5, 0, -25, -1);
-  poly(ctx, "#493d39", -41, -9, -21, -13, -17, -11, -15, 9, -41, 10);
-  line(ctx, "#a38060", 2, -40, -9, -21, -12, -16, -9);
-  ctx.restore();
-
-  poly(ctx, "#322825", 608, 476, 660, 476, 674, 550, 595, 550);
-  poly(ctx, "#514033", 608, 478, 628, 481, 620, 547, 596, 550);
-  poly(ctx, "#262627", 574, 431, 691, 430, 717, 425, 698, 446, 665, 453, 649, 477, 606, 477, 612, 451, 591, 446);
-  poly(ctx, "#574c43", 574, 431, 691, 429, 717, 425, 705, 436, 586, 437);
-  line(ctx, "#9a7959", 2, 575, 431, 690, 429, 711, 426);
-  poly(ctx, "#b5603f", 594, 427, 610, 422, 699, 426, 711, 430, 606, 430);
-  line(ctx, "#e4ab70", 1.7, 608, 422, 698, 426, 710, 430);
-  rect(ctx, "#513c29", 583, 424, 16, 4);
+export function drawShrineFigure(ctx, figure, x, y) {
+  const document = ctx.canvas.ownerDocument;
+  if (!shrineSprites.has(document)) shrineSprites.set(document, new Map());
+  const sprites = shrineSprites.get(document);
+  if (!sprites.has(figure)) {
+    const body = document.createElement("canvas");
+    body.width = 148;
+    body.height = 195;
+    figure(body.getContext("2d"), figureOrigin.x, figureOrigin.y);
+    const sprite = body.cloneNode();
+    const ink = sprite.getContext("2d");
+    // Dilate the painted silhouette a few pixels. The two bands leave the
+    // curtains, sword and legs readable without an oval cast across the room.
+    for (const [radius, opacity] of [[8, .45], [4, 1]]) {
+      const mask = body.cloneNode();
+      const shadow = mask.getContext("2d");
+      for (let i = 0; i < 8; i += 1) {
+        const angle = i * Math.PI / 4;
+        shadow.drawImage(body, Math.cos(angle) * radius, Math.sin(angle) * radius);
+      }
+      shadow.globalCompositeOperation = "source-in";
+      shadow.fillRect(0, 0, mask.width, mask.height);
+      ink.globalAlpha = opacity;
+      ink.drawImage(mask, 0, 0);
+    }
+    ink.globalAlpha = 1;
+    ink.drawImage(body, 0, 0);
+    sprites.set(figure, sprite);
+  }
+  ctx.drawImage(sprites.get(figure), x - figureOrigin.x, y - figureOrigin.y);
 }

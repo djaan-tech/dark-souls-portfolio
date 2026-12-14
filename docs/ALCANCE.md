@@ -3,10 +3,10 @@
 ## Acordado
 - Portfolio fan-made de Dark Souls III, sin monetización prevista; no videojuego. Alter ego ficticio con contenido profesional real; la versión de prueba usa placeholders.
 - Recorrido principal vertical semilineal, escenas a pantalla completa con composición fija y bucles ambientales. Scroll activa transiciones automáticas, sin controlar al personaje; movimiento de cámara intencionado, curvas suaves y golpes rápidos. Bloqueo de nuevas transiciones mientras una está activa; regreso simplificado.
-- Inventario global superpuesto, I desde cualquier momento, pausa y restitución del estado exacto. Marca oscura global disuelve en cenizas y regresa a hoguera; clic sobre fuego abre menú de viaje; blog por Grandes Archivos. Contacto al final del recorrido.
+- Inventario global con botón de texto, tecla I, pausa y restitución del estado exacto. La Marca Oscura del inventario disuelve la escena en cenizas y regresa a la hoguera de la zona. Un clic sobre el fuego abre el menú de viaje. Blog por Grandes Archivos. Contacto al final del recorrido.
 - Santuario se revela de arriba abajo tras negro. Guardiana a derecha fija; caballero de pie se desplaza desde fuera del borde izquierdo hacia la derecha sin caminar ni levantarse.
 - Tres golpes de herrero antes de revelar la escena completa. Herrero central en bucle y carteles alrededor.
-- Hero con logotipo y subtítulo de diseño e ingeniería informática. Contacto con señal luminosa sobre oscuridad; clic abre formulario y redes.
+- Hero con logotipo y subtítulo de diseño e ingeniería informática. La señal luminosa de Contacto abre una lista de correo y redes sin formulario ni teléfono.
 - Eddy Naboulet (https://eddy-naboulet.dev/) únicamente referencia del acabado pixelado futuro. Dark Souls III para ambientación y concepto. No incorporar assets del juego sin autorización; no presupone licencia por ser fan-made.
 
 ## Fase 1

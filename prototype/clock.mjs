@@ -38,6 +38,8 @@ export function createClock(config) {
   const wipeDistance = positive(config.scroll.forgeFadePx, "scroll.forgeFadePx");
   const approachMs = positive(config.shrine.zoom, "shrine.zoom") * 1000;
   const returnMs = positive(config.shrine.return, "shrine.return") * 1000;
+  const banner = config.transitions.zoneTitle;
+  const titleFadeMs = (banner.fadeIn[1] - banner.fadeIn[0]) * 1000;
   let consultation = null;
   let scene = scenes[0], mode = "review", transition = null, zone = null;
   let elapsed = 0, anchorTime = 0, anchorElapsed = 0, lastTime = 0;
@@ -48,8 +50,19 @@ export function createClock(config) {
   function reset(nextScene) {
     scene = nextScene; transition = null; zone = null; elapsed = 0; playing = false; manual = false;
   }
+  function headingOpacity() {
+    if (transition) {
+      const clip = config.transitions[transition.id];
+      if (elapsed < clip.black[1] * 1000) return transition.sourceHeading;
+      return mode === "route" && clip.zoneTitle ? 0 : 1;
+    }
+    if (!zone) return 1;
+    return fadeCurve(clamp((elapsed - banner.duration * 1000) / titleFadeMs, 1));
+  }
   function begin(id, target) {
-    zone = null; transition = { id, to: byId.get(target), sourceElapsed: elapsed }; elapsed = 0; manual = false;
+    // Leaving early must not flash the upper heading over the outgoing scene.
+    transition = { id, to: byId.get(target), sourceElapsed: elapsed, sourceHeading: headingOpacity() };
+    zone = null; elapsed = 0; manual = false;
   }
   function tick(now) {
     if (!Number.isFinite(now) || now < lastTime) return;
@@ -60,7 +73,15 @@ export function createClock(config) {
       consultation.time += delta;
       if (consultation.returning) {
         consultation.progress = Math.max(0, consultation.progress - delta / returnMs);
-        if (consultation.progress === 0) { consultation = null; anchor(); }
+        if (consultation.progress === 0) {
+          const home = consultation.home;
+          consultation = null;
+          if (home) {
+            mode = "route";
+            begin("T04", "hoguera");
+          }
+          anchor();
+        }
       } else {
         consultation.progress = Math.min(1, consultation.progress + delta / approachMs);
       }
@@ -96,20 +117,32 @@ export function createClock(config) {
     }
     elapsed = clamp(elapsed + px / wipeDistance * wipeEnd, wipeEnd);
     if (elapsed >= wipeEnd) manual = false;
-    else if (elapsed === 0) reset(scene);
+    else if (elapsed === 0) {
+      elapsed = transition.sourceElapsed;
+      transition = null;
+      manual = false;
+    }
   }
   function dispatch(type, now, value) {
     tick(now);
     if (type === "inventory") inventory = Boolean(value);
     else if (consultation) {
-      if (!inventory && type === "closeShrine") consultation.returning = true;
+      if (!inventory && (type === "closeShrine" || type === "home")) {
+        consultation.returning = true;
+        if (type === "home") consultation.home = true;
+      }
     } else if (!inventory) {
       switch (type) {
         case "openShrine":
           if (scene.id === "santuario" && !transition) consultation = { progress: 0, time: 0, returning: false };
           break;
         case "setMode":
-          if ((value === "route" || value === "review") && mode !== value) { mode = value; reset(scene); }
+          if ((value === "route" || value === "review") && mode !== value) {
+            mode = value;
+            reset(scene);
+            // Starting the route from the archive preview skips the travel clip.
+            if (mode === "route" && scene.id === "hoguera-archivos") zone = config.transitions.T05.zoneTitle;
+          }
           break;
         case "selectScene":
           if (mode === "review" && byId.has(value)) reset(byId.get(value));
@@ -148,9 +181,10 @@ export function createClock(config) {
   }
   function snapshot() {
     const duration = length(), progress = Math.min(1, elapsed / duration);
-    const zoneTitle = zone && elapsed < config.transitions.zoneTitle.duration * 1000 ? zone : null;
+    const zoneTitle = zone && elapsed < banner.duration * 1000 ? zone : null;
     return {
       scene, mode, transition, elapsed, duration, progress, zoneTitle, manual, playing, inventory,
+      headingOpacity: headingOpacity(),
       consultation: consultation && { ...consultation },
       frameProgress: (transition ? fadeCurve : cameraCurve)(progress), running: consultation ? !inventory : runs(),
       canGoBack: !inventory && !consultation && !transition && Boolean(previous[scene.id]),

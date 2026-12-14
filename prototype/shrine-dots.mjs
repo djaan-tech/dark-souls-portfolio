@@ -1,0 +1,211 @@
+import { W, H, TAU, mix, clamp, random, background } from "./motion-primitives.mjs";
+
+const ash = "#93989d";
+const silver = "#dfdcd2";
+const brass = "#d5ad76";
+const tones = {
+  "formación": ["#4883b2", "#85ccff", "#d4f3ff"],
+  "experiencia": ["#ac5424", "#ffa848", "#ffe4a8"],
+};
+
+function dot(ctx, x, y, radius) {
+  ctx.moveTo(x + radius, y);
+  ctx.arc(x, y, radius, 0, TAU);
+}
+
+function ink(ctx, color, opacity = 1) {
+  ctx.fillStyle = color;
+  ctx.globalAlpha = opacity;
+  ctx.fill();
+  ctx.beginPath();
+}
+
+function segment(ctx, x, y, u, v, radius, pitch = 5) {
+  const count = Math.max(1, Math.round(Math.hypot(u - x, v - y) / pitch));
+  for (let i = 0; i < count; i++) dot(ctx, mix(x, u, i / count), mix(y, v, i / count), radius);
+}
+
+function ring(ctx, x, y, rx, ry, radius, step = 5, start = 0, end = TAU) {
+  // Space the dots along the projected curve, including its foreshortened sides.
+  for (let a = start; a < end;) {
+    const s = Math.sin(a), c = Math.cos(a);
+    dot(ctx, x + rx * c, y + ry * s, radius);
+    a += step / Math.hypot(rx * s, ry * c);
+  }
+}
+
+function paving(ctx, extent, pitch, strength) {
+  for (let row = -7; row < 8; row++) {
+    const y = row * pitch;
+    for (let col = -5; col < 5; col++) {
+      const key = row * 73 + col;
+      const x = col * extent + (row % 2) * extent * .5 + y * .21;
+      const light = (.48 + random(key) * .68) * strength;
+      segment(ctx, x, y, x + extent - 5, y, light);
+      segment(ctx, x, y, x + pitch * .21, y + pitch, light * .86);
+      if (random(key + 11) > .6) {
+        segment(ctx, x + 17, y + 5, x + extent * .46, y + 5, light * .73);
+        segment(ctx, x + 54, y, x + 69, y - 15, light * .8);
+        segment(ctx, x + 69, y - 15, x + 81, y - 16, light * .67);
+        segment(ctx, x + 81, y - 16, x + 88, y - 28, light * .62);
+      }
+    }
+  }
+  ink(ctx, ash, .64);
+}
+
+function drawDais(ctx) {
+  ctx.save();
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, H);
+  ctx.translate(W / 2, H / 2);
+  ctx.rotate(-.105);
+  ctx.beginPath();
+  paving(ctx, 188, 64, .94);
+
+  // The raised lip occludes the paving. Only the front half shows its thickness.
+  ctx.ellipse(0, 18, 535, 278, 0, 0, TAU);
+  ink(ctx, "#000");
+  ctx.save();
+  ctx.ellipse(0, 0, 463, 226, 0, 0, TAU);
+  ctx.clip();
+  ctx.beginPath();
+  paving(ctx, 191, 77, .77);
+  ctx.restore();
+  ctx.beginPath();
+  for (const depth of [8, 15, 23, 30]) {
+    ring(ctx, 0, depth, 517 + depth * .21, 262, depth === 23 ? 1.42 : .95, 4.7, 0, Math.PI);
+  }
+  for (let i = 0; i < 44; i++) {
+    const a = i * Math.PI / 44;
+    const x = 518 * Math.cos(a), y = 262 * Math.sin(a);
+    segment(ctx, x, y, x * 1.009, y + 31, .88);
+  }
+  ink(ctx, ash, .74);
+  ring(ctx, 0, 0, 522, 264, 1.06);
+  ring(ctx, 0, 0, 460, 224, 1.11);
+  ink(ctx, ash, .86);
+  ring(ctx, 0, 0, 514, 258, 1.58, 4.8);
+  ring(ctx, 0, 0, 471, 231, 1.35, 4.8);
+  ink(ctx, silver, .87);
+
+  // A pierced lozenge and a row of smaller cuts on each voussoir.
+  for (let i = 0; i < 40; i++) {
+    const a = TAU * i / 40, c = Math.cos(a), s = Math.sin(a);
+    segment(ctx, 472 * c, 232 * s, 514 * c, 258 * s, 1.05);
+    const mid = a + Math.PI / 40;
+    const major = i % 5 === 2;
+    const depth = major ? 18 : 10;
+    for (const sign of [-1, 1]) {
+      const b = mid + sign * (major ? .051 : .032);
+      for (const side of [-1, 1]) {
+        segment(ctx, (493 + side * depth) * Math.cos(mid), (245 + side * depth * .6) * Math.sin(mid),
+          493 * Math.cos(b), 245 * Math.sin(b), major ? 1.35 : .97, 4.4);
+      }
+      dot(ctx, 493 * Math.cos(b), 245 * Math.sin(b), 1.25);
+    }
+    dot(ctx, 493 * Math.cos(mid), 245 * Math.sin(mid), major ? 2.5 : 1.65);
+  }
+  ink(ctx, silver, .65);
+  for (let i = 0; i < 2200; i++) {
+    const a = random(i + 100) * TAU, r = Math.sqrt(random(i - 700));
+    dot(ctx, Math.cos(a) * r * 459, Math.sin(a) * r * 223, .34 + .55 * random(i + .82));
+  }
+  ink(ctx, ash, .42);
+  ctx.restore();
+  const shade = ctx.createRadialGradient(W / 2, H / 2, 236, W / 2, H / 2, 705);
+  shade.addColorStop(0, "transparent");
+  shade.addColorStop(.64, "#0004");
+  shade.addColorStop(1, "#000");
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function drawThread(ctx, a, b, t) {
+  const emphasis = Math.max(a.intensity, b.intensity);
+  const phase = (t * .32 + a.seed * .17) % 1;
+  const count = Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 5.7);
+  for (let i = 1; i < count; i++) {
+    const p = i / count;
+    const weight = clamp(1 - Math.abs(p - phase) * 10);
+    dot(ctx, mix(a.x, b.x, p), mix(a.y, b.y, p), .99 + emphasis * .55 + weight * .85);
+  }
+  ink(ctx, brass, .54 + emphasis * .46);
+  dot(ctx, mix(a.x, b.x, phase), mix(a.y, b.y, phase), 2.25);
+  ink(ctx, "#fff0c1");
+}
+
+function drawLight(ctx, node, seconds, sparkTime) {
+  const { x, y, seed, intensity, record } = node;
+  const [low, color, hot] = tones[record.categoria];
+  const size = .82 + y / H * .38;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  ctx.ellipse(0, 6, 39, 15, 0, 0, TAU);
+  ink(ctx, "#000");
+  // A falloff of fine coloured dots around the flame, without a solid glow.
+  for (let i = 0; i < 265; i++) {
+    const key = seed * 301 + i;
+    const a = random(key) * TAU;
+    const r = Math.sqrt(random(key + .3));
+    dot(ctx, Math.cos(a) * r * 63, Math.sin(a) * r * 43 - 8, (1.55 - r) * (1 + intensity * .32));
+  }
+  ink(ctx, color, .53 + intensity * .27);
+  ring(ctx, 0, 9, 33, 12, 1.25, 4.5);
+  ring(ctx, 0, 12, 29, 10, 1.3, 4.5, 0, Math.PI);
+  ink(ctx, ash);
+  ring(ctx, 0, 5, 30, 10, 1.72, 4.6);
+  ink(ctx, silver, .85);
+  if (intensity > 0) {
+    ring(ctx, 0, 7, 43 + 4 * intensity, 18, 1.6, 5.4);
+    ring(ctx, 0, 7, 48 + 4 * intensity, 21, .99, 5.4);
+    ink(ctx, hot, intensity);
+  }
+
+  for (const wick of [-1, 1, 0]) {
+    const cx = wick * 14, phase = seed * 3 + wick * 5 + seconds * 4.2;
+    const base = wick ? -5 : -11;
+    const height = (wick ? 15 : 27) * (1 + intensity * .34 + Math.sin(phase) * .11 + Math.sin(phase * 2.2) * .06);
+    for (let py = base; py < 8; py += 4) {
+      dot(ctx, cx - 2, py, 1.72);
+      dot(ctx, cx + 2, py, 1.33);
+    }
+    ink(ctx, silver, .93);
+    for (let j = 0; j < 8; j++) {
+      const h = j / 8;
+      const dx = Math.sin(phase + h * 2) * h * h * 5;
+      const width = (1 - h) * (wick ? 4 : 7);
+      dot(ctx, cx + dx - width, base - height * h, 1.25);
+      dot(ctx, cx + dx + width, base - height * h, 1.25);
+    }
+    ink(ctx, low);
+    for (let j = 0; j < 7; j++) {
+      const h = j / 6;
+      dot(ctx, cx + Math.sin(phase + h * 2) * h * h * 5, base - height * h, 2.5 - h);
+    }
+    ink(ctx, color);
+    for (let j = 0; j < 3; j++) dot(ctx, cx, base - j * 3, 1.9);
+    ink(ctx, hot);
+  }
+  for (let i = 0; i < 14; i++) {
+    const age = (sparkTime * (.78 + .41 * random(i)) + i / 14 + seed * .17) % 1;
+    const dx = (random(i + seed * 23) - .5) * 38 + 6 * Math.sin(seed + i + age * 5);
+    dot(ctx, dx, -13 - age * (42 + intensity * 12), 1.8 * (1 - age * .8));
+  }
+  ink(ctx, color, .78);
+  ctx.restore();
+}
+
+export function drawLights(ctx, nodes, connections, seconds, sparkPeriod) {
+  background(ctx, drawDais);
+  ctx.save();
+  ctx.beginPath();
+  const sparkTime = seconds / sparkPeriod;
+  for (const [from, to] of connections) {
+    const a = nodes.get(from), b = nodes.get(to);
+    if (a && b) drawThread(ctx, a, b, sparkTime);
+  }
+  for (const node of nodes.values()) drawLight(ctx, node, seconds, sparkTime);
+  ctx.restore();
+}

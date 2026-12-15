@@ -168,6 +168,13 @@
           <span aria-hidden="true">↗</span>
         </a>
       </li>
+      <li>
+        <a href="https://www.linkedin.com/in/djaan-tech" target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="7.5" cy="8" r=".65"/><path d="M7.5 11v6m4-6v6m0-3.5a3 3 0 0 1 6 0V17"/></svg>
+          <span class="contact-data"><strong>LinkedIn</strong><span>in/djaan-tech</span></span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </li>
     </ul>
     <button type="button" class="inventory-button" aria-haspopup="dialog" aria-keyshortcuts="I" data-open-inventory>Inventario <kbd aria-hidden="true">I</kbd></button>
   </dialog>
@@ -227,7 +234,10 @@
               <div><dt>Creación web</dt><dd>WordPress, Elementor</dd></div>
             </dl>
           </section>
-          <section><h3>Hobbies</h3><p class="inv-pending">Por documentar</p></section>
+          <section>
+            <h3>Aficiones <small class="inv-sample">De muestra</small></h3>
+            <ul id="inventory-hobbies" class="inv-list"></ul>
+          </section>
         </div>
         <div class="inv-stat-column">
           <section><h3>Idiomas</h3><dl class="inv-rows">
@@ -250,15 +260,19 @@
 
   <template id="inventory-collection">
     <div class="inv-split">
-      <section class="inv-collection"><header><h3></h3><span class="inv-count"></span></header><div class="item-grid"></div></section>
+      <section class="inv-collection">
+        <header><h3></h3><small class="inv-sample" hidden>De muestra</small><span class="inv-count"></span></header>
+        <div class="item-grid"></div>
+      </section>
       <section class="item-preview">
         <div class="inv-plate"><svg aria-hidden="true"><use/></svg></div>
-        <h3></h3><p></p><button type="button" class="inv-inspect">Inspeccionar</button>
+        <h3></h3><p class="inv-context"></p><p class="inv-summary" hidden></p>
+        <button type="button" class="inv-inspect">Inspeccionar</button>
       </section>
     </div>
   </template>
 
-  <dialog id="item-detail" class="scene-dialog item-detail" aria-labelledby="item-title">
+  <dialog id="item-detail" class="scene-dialog item-detail" aria-labelledby="item-title" aria-describedby="item-category">
     <div class="dialog-header">
       <div><p class="inv-type" id="item-category"></p><h2 id="item-title"></h2></div>
       <button type="button" data-close-dialog="item-detail" autofocus>Volver <kbd aria-hidden="true">Esc</kbd></button>

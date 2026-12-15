@@ -299,9 +299,9 @@ dialog[open]::backdrop { animation: backdrop-in var(--dialog-duration, 0s) linea
 .inv-stat-column:nth-child(2) { padding-right: 1.1rem; }
 .inv-stat-column h3, .inv-skills h3 { padding-bottom: .45rem; border-bottom: 1px solid #72644d; }
 .inv-list { margin: 0; padding: 0; list-style: none; }
-.inv-list li, .inv-pending { padding-block: .4rem; border-bottom: 1px solid #393e3d; font-size: .81rem; }
+.inv-list li { padding-block: .4rem; border-bottom: 1px solid #393e3d; font-size: .81rem; }
 .inv-list li::before { content: "◆"; margin-right: .55rem; color: var(--inv-brass); font-size: .55rem; }
-.inv-pending { margin: 0; color: #bcbdb3; }
+.inv-sample { margin-inline-start: .35rem; color: var(--inv-brass); font: italic .82rem Georgia, serif; }
 .inv-rows { margin: 0; }
 .inv-rows > div {
   display: grid; grid-template-columns: minmax(min-content, .8fr) minmax(0, 1.25fr); align-items: baseline;
@@ -316,7 +316,7 @@ dialog[open]::backdrop { animation: backdrop-in var(--dialog-duration, 0s) linea
 }
 .inv-collection { padding-right: 1.1rem; }
 .inv-collection header { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
-.inv-count { color: #b7ab92; font: .78rem ui-monospace, monospace; }
+.inv-count { margin-inline-start: auto; color: #b7ab92; font: .78rem ui-monospace, monospace; }
 .item-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
 .item-grid button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; min-width: 0; min-height: 6rem; padding: .4rem; color: var(--inv-paper); border: 1px solid #434743; background: #252a2a; font-size: .78rem; line-height: 1.3; }
 .item-grid button svg { width: 2.1rem; height: 2.1rem; }
@@ -326,6 +326,7 @@ dialog[open]::backdrop { animation: backdrop-in var(--dialog-duration, 0s) linea
 .inv-plate svg { width: 75%; height: 85%; }
 .item-preview h3 { margin: .2rem 0 0; }
 .item-preview p, #item-description { font-size: .85rem; line-height: 1.5; color: #c3c4b8; margin: 0; }
+.item-preview .inv-summary { padding-top: .5rem; border-top: 1px solid var(--inv-line); color: var(--inv-paper); }
 .inv-inspect { margin-top: auto; color: var(--inv-paper); background: transparent; border-color: #66675b; }
 .inventory-clock { display: flex; gap: .75rem; justify-content: flex-end; align-items: center; padding: .65rem 1.4rem; border-top: 1px solid var(--inv-line); color: #bfc0b6; background: #191d1e; font-size: .78rem; }
 .inventory-clock .pause-label::before { content: "Ⅱ"; margin-right: .55rem; color: var(--inv-brass); }
@@ -351,13 +352,15 @@ dialog[open]::backdrop { animation: backdrop-in var(--dialog-duration, 0s) linea
   .inv-header button { padding-inline: .5rem; }
   .inventory-tabs { padding-inline: 0; }
   .inventory-tabs button { padding: .4rem .1rem; font-size: .74rem; }
-  .inventory-tabs button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .inv-stats, .inv-stats .inv-status, .inv-stat-column, .inv-split { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-row: auto; gap: 1rem; }
   .inv-collection, .inv-stats .inv-status, .inv-stat-column, .inv-stat-column:nth-child(2) { border: 0; padding: 0; }
   .item-preview { padding: .75rem 0 0; border: 0; border-top: 1px solid var(--inv-line); }
   .item-preview .inv-plate { display: none; }
   .inv-status .inv-rows { grid-template-columns: 1fr; }
-  .inv-detail-body { gap: .7rem; }
+  .item-detail .dialog-header kbd { display: none; }
+  .item-detail h2 { overflow-wrap: anywhere; }
+  .inv-detail-body { grid-template-columns: minmax(0, 1fr); gap: .7rem; padding: 1rem; }
+  .inv-detail-body .inv-plate { width: 100%; aspect-ratio: auto; height: 6rem; }
 }
 @media (min-width: 36.01rem) and (max-width: 45rem) {
   .inv-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -406,6 +409,24 @@ dialog[open]::backdrop { animation: backdrop-in var(--dialog-duration, 0s) linea
   .contact-links .contact-data { flex-direction: column; }
   .inventory-tabs { grid-template-columns: 1.32fr .95fr .95fr .82fr 1fr; }
   .inventory-tabs button { font-size: .65rem; }
+}
+
+@media (max-width: 36rem), (max-height: 24rem) and (orientation: landscape) {
+  .inventory-tabs button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+@media (max-height: 28rem) and (orientation: landscape) {
+  .inventory-dialog, .item-detail { max-height: calc(100dvh - 1rem); }
+  .inv-header, .inventory-clock, .item-detail .dialog-header { padding-block: .2rem; }
+  .inv-body { padding-block: .5rem; }
+  .inv-collection h3 { margin-bottom: .4rem; }
+  .item-grid button { min-height: 3rem; padding: .25rem; flex-direction: row; text-wrap: balance; }
+  .item-grid button svg { flex: none; width: 1.75rem; height: 1.75rem; }
+  .item-preview .inv-plate { height: 4rem; }
+}
+
+@media (min-width: 30rem) and (max-width: 36rem) and (max-height: 28rem) {
+  .item-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

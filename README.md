@@ -17,10 +17,11 @@ Pulsa **I** para pausar y abrir el inventario. **Esc** cierra la capa superior. 
 ## Últimos cambios
 
 - **Inventario.** La Marca Oscura aparece junto al título en las cinco pestañas. El anillo de brasas devuelve a la hoguera de la zona. Cerrar el inventario reanuda el fotograma exacto.
+- **Contenido de muestra.** Las aficiones, los seis proyectos y los cuatro certificados son ficticios. Se editan en [inventario-muestra.json](config/inventario-muestra.json). Experiencia y Formación comparten los datos del CV con las velas del Santuario.
 - **Hoguera y Santuario.** La luz del fuego alcanza la armadura y los personajes respiran en reposo. Las siete velas de trayectoria despliegan sus fichas bajo el título. La rueda o un gesto vertical recuperan el plano frontal.
 - **Herrería.** La cortina de T02 da paso a tres golpes y al bucle del herrero. El espadón vertical y el escudo con espadas ocupan paredes opuestas. El fondo se atenúa bajo los seis carteles interactivos.
 - **Grandes Archivos.** El título de llegada se desvanece antes de aparecer la cabecera. El lector permite volver a la hoguera y conserva la nota seleccionada.
-- **Contacto.** La señal encendida abre una lista de correo y GitHub. Cada enlace se ilumina con el puntero o el foco de teclado. Se retiró el formulario.
+- **Contacto.** La señal encendida abre una lista con el correo, GitHub y LinkedIn. Cada enlace se ilumina con el puntero o el foco de teclado.
 
 ## Ramas
 

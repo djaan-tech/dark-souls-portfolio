@@ -57,7 +57,9 @@ async function setup() {
     if (!response.ok) throw new Error(`No se pudo cargar ${name}.json (HTTP ${response.status}).`);
     return response.json();
   }
-  const [config, { hitos }] = await Promise.all([loadConfig("timeline"), loadConfig("trayectoria")]);
+  const [config, { hitos }, samples] = await Promise.all([
+    loadConfig("timeline"), loadConfig("trayectoria"), loadConfig("inventario-muestra"),
+  ]);
   const clock = createClock(config);
   const wheel = createWheelGesture(config);
   const { width, height } = config.viewport ?? {};
@@ -109,7 +111,7 @@ async function setup() {
   let wheelConsumed = false;
   let lastWheel = -Infinity;
   const fade = (time, range) => curves[config.easing.fade](interval(time, range));
-  const panels = setupPanels(ui, { act, lockGesture, formatTime, hitos });
+  const panels = setupPanels(ui, { act, lockGesture, formatTime, hitos, samples });
   const shrine = createShrineView({
     layer: ui["shrine-map"], info: ui["shrine-info"], canvas, hitos,
     onReturn: returnFromLights,

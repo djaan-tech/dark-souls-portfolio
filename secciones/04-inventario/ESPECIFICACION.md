@@ -10,7 +10,9 @@ El inventario se superpone a la escena pausada. El botón de texto «Inventario�
 4. Logros / Certificados.
 5. Hechizos / Formación, para estudios y formación.
 
-En Estadísticas, la columna izquierda comienza con un retrato pequeño junto a Daniel Jan Lanero Nazar y su perfil profesional según el CV. Debajo figuran clase (Hechicero creativo), nivel (24, correspondiente a la edad), género (masculino) y origen (Sant Cugat). El bloque de habilidades reúne capacidad para trabajar en equipo, creativo y detallista. La columna central presenta herramientas arriba y hobbies debajo. La derecha reúne idiomas y sistemas operativos. Las filas pendientes de documentación conservan su indicación provisional.
+En Estadísticas, la columna izquierda comienza con un retrato pequeño junto a Daniel Jan Lanero Nazar y su perfil profesional según el CV. Debajo figuran clase (Hechicero creativo), nivel (24, correspondiente a la edad), género (masculino) y origen (Sant Cugat). El bloque de habilidades reúne capacidad para trabajar en equipo, creativo y detallista. La columna central presenta herramientas arriba y aficiones debajo. La derecha reúne idiomas y sistemas operativos.
+
+Las tres aficiones, los seis proyectos y los cuatro certificados de `config/inventario-muestra.json` son ejemplos ficticios autorizados por Daniel. Se identifican con «De muestra» en el encabezado de cada sección y en la inspección de las fichas. Para la versión definitiva queda pendiente sustituir estos ejemplos por datos confirmados.
 
 Las cuatro colecciones comparten la cuadrícula, la vista previa y el detalle. El foco o el puntero actualizan el resumen. Una pulsación en la celda o en Inspeccionar abre el detalle. Un clic fuera del detalle permite volver a la selección. Experiencia muestra los tres empleos o prácticas recogidos en el CV. Formación muestra los cuatro estudios con el estado actualizado por Daniel. Ambas pestañas y las velas del Santuario consultan los mismos registros de `config/trayectoria.json`. El detalle reúne periodo, organización y, cuando constan, estado y tecnologías.
 

@@ -82,7 +82,7 @@ export function setupReader(ui) {
   selectNote("intro");
 }
 
-export function setupPanels(ui, { act, lockGesture, formatTime, hitos }) {
+export function setupPanels(ui, { act, lockGesture, formatTime, hitos, samples }) {
   const dialogs = [...document.querySelectorAll("dialog")];
   const focusReturns = new WeakMap();
   const detail = ui["item-detail"];
@@ -202,54 +202,67 @@ export function setupPanels(ui, { act, lockGesture, formatTime, hitos }) {
     });
   }
 
+  for (const hobby of samples.aficiones) {
+    const entry = document.createElement("li");
+    entry.textContent = hobby;
+    ui["inventory-hobbies"].append(entry);
+  }
+
   const inventoryCollections = {
-    "inventory-objects": { category: "Proyectos", items: [], empty: "Aún no hay proyectos publicados." },
+    "inventory-objects": { category: "Proyectos", items: samples.proyectos, sample: true },
     "inventory-experience": { category: "Experiencia laboral", items: hitos.filter(hito => hito.categoria === "experiencia"), symbol: "key" },
-    "inventory-achievements": { category: "Certificados", items: [], empty: "Aún no hay certificados publicados." },
+    "inventory-achievements": { category: "Certificados", items: samples.certificados, sample: true },
     "inventory-education": { category: "Estudios y formación", items: hitos.filter(hito => hito.categoria === "formación"), symbol: "study" },
   };
-  for (const [id, { category, items, symbol, empty }] of Object.entries(inventoryCollections)) {
+  for (const [id, { category, items, symbol, sample }] of Object.entries(inventoryCollections)) {
     const panel = ui[id];
     const layout = ui["inventory-collection"].content.cloneNode(true);
     const collection = layout.querySelector(".inv-collection");
     const grid = collection.querySelector(".item-grid");
     const preview = layout.querySelector(".item-preview");
     const title = preview.querySelector("h3");
-    const description = preview.querySelector("p");
+    const context = preview.querySelector(".inv-context");
+    const summary = preview.querySelector(".inv-summary");
     const glyph = preview.querySelector("use");
     const inspect = preview.querySelector("button");
     collection.querySelector("h3").textContent = category;
+    collection.querySelector(".inv-sample").hidden = !sample;
     collection.querySelector(".inv-count").textContent = String(items.length).padStart(2, "0");
     if (!items.length) {
       const message = document.createElement("p");
       message.className = "inv-empty-message";
-      message.textContent = empty;
+      message.textContent = "No hay elementos en esta categoría.";
       grid.replaceWith(message);
       preview.remove();
       panel.append(layout);
       continue;
     }
-    glyph.setAttribute("href", `./inventory-symbols.svg#${symbol}`);
+    const iconPath = item => `./inventory-symbols.svg#${item.icono ?? symbol}`;
     let selectedItem;
 
     function select(item, selected) {
       selectedItem = item;
+      glyph.setAttribute("href", iconPath(item));
       title.textContent = item.titulo;
-      description.textContent = `${item.organizacion} · ${item.periodo}`;
+      context.textContent = [item.disciplina ?? item.organizacion, item.periodo, item.duracion].filter(Boolean).join(" · ");
+      summary.hidden = !item.resumen;
+      summary.textContent = item.resumen ?? "";
       for (const button of grid.querySelectorAll("button")) {
         button.setAttribute("aria-current", String(button === selected));
       }
     }
 
     function inspectItem() {
-      ui["item-category"].textContent = category;
+      ui["item-category"].textContent = sample ? `${category} · De muestra` : category;
       ui["item-title"].textContent = selectedItem.titulo;
       ui["item-description"].textContent = selectedItem.descripcion;
-      ui["detail-glyph"].setAttribute("href", `./inventory-symbols.svg#${symbol}`);
+      ui["detail-glyph"].setAttribute("href", iconPath(selectedItem));
       const metadata = ui["item-metadata"];
       metadata.replaceChildren();
       for (const [label, value] of [
-        ["Periodo", selectedItem.periodo], ["Organización", selectedItem.organizacion],
+        ["Periodo", selectedItem.periodo], ["Disciplina", selectedItem.disciplina],
+        ["Rol", selectedItem.rol], ["Organización", selectedItem.organizacion],
+        ["Duración", selectedItem.duracion],
         ["Estado", selectedItem.estado], ["Herramientas", selectedItem.tecnologias.join(", ")],
       ]) {
         if (!value) continue;
@@ -267,6 +280,7 @@ export function setupPanels(ui, { act, lockGesture, formatTime, hitos }) {
     for (const [index, item] of items.entries()) {
       const button = document.createElement("button");
       const icon = preview.querySelector("svg").cloneNode(true);
+      icon.querySelector("use").setAttribute("href", iconPath(item));
       button.type = "button";
       const label = document.createElement("span");
       label.textContent = item.titulo;

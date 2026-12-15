@@ -9,7 +9,7 @@ El recorrido comienza en la hoguera original. El selector de escenas y el desliz
 | Santuario | Tecla o botón de avance | Reproduce automáticamente la cortina y la misma secuencia de golpes. |
 | Santuario | Activar trono superior | Descargar el CV y conservar el encuadre. |
 | Santuario | Activar velas en el hueco central inferior | Acercar la cámara y consultar siete hitos en el encuadre. La rueda, el gesto vertical, Esc y Volver al Santuario restauran el plano frontal. |
-| Herrería | Avanzar | T03 → Contacto. Tocar la señal abre la lista de correo y GitHub. |
+| Herrería | Avanzar | T03 → Contacto. Tocar la señal abre la lista de correo, GitHub y LinkedIn. |
 | Hoguera inicial | Pulsar fuego, elegir Grandes Archivos | T05 → hoguera de Grandes Archivos, título de llegada. |
 | Hoguera de Grandes Archivos | Avanzar | T07 → lector de notas. La rueda dentro del lector desplaza el contenido. |
 | Lector | Volver a Grandes Archivos o Inventario → Marca Oscura | T04 → hoguera de Grandes Archivos. Se conserva la nota seleccionada. |

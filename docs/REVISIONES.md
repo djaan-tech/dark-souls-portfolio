@@ -150,3 +150,9 @@ Los carteles difuminan el fondo y conservan el texto y sus bordes nítidos. Se c
 Daniel pidió situar la Marca a la derecha del título de Inventario. El anillo de puntos ámbar y rojos rodea un centro oscuro. Se dibuja una vez y permanece quieto durante la pausa. El pie conserva el tiempo de escena. En ventanas estrechas el botón muestra solo el anillo y mantiene su nombre accesible.
 
 Se comprobó la cabecera en Chromium a 1286, 577, 568, 390 y 320 px de ancho. Se verificaron las cinco pestañas, el regreso a ambas hogueras desde el inventario y la desactivación de la Marca al llegar. Quedan pendientes la valoración visual de Daniel y la prueba en móvil físico.
+
+### Inventario de muestra y LinkedIn · 15 de diciembre de 2026
+
+Daniel autorizó ejemplos ficticios para dar contenido a las secciones vacías. Estadísticas incluye tres aficiones, Objetos presenta seis proyectos de diseño e ingeniería y Logros reúne cuatro certificados. Los ejemplos se identifican en la interfaz y se guardan en `config/inventario-muestra.json`. Las fichas de Experiencia y Formación conservan los siete hitos del CV. En móvil horizontal se compactaron las celdas para mostrar los seis proyectos a la vez a 568 × 320.
+
+Contacto incorpora el perfil de LinkedIn indicado por Daniel. Se verificaron el resaltado de las tres filas, la navegación con teclado, la apertura de las diez fichas y la recuperación del foco. Chromium abrió el destino de LinkedIn en una pestaña independiente con respuesta simulada. La prueba comprueba la URL y deja fuera el contenido del perfil externo. Las ventanas móviles y el tacto se emularon.

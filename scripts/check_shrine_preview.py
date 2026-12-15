@@ -57,7 +57,8 @@ def verify(page, capture_dir):
         "prototype/styles.css", "prototype/shrine.css", "prototype/shrine-hotspots.css",
         "prototype/shrine-view.mjs", "prototype/shrine-dots.mjs",
         "prototype/panels.mjs", "prototype/dark-sign.mjs", "config/timeline.json",
-        "config/trayectoria.json", "prototype/cv.pdf",
+        "config/trayectoria.json", "config/inventario-muestra.json",
+        "prototype/inventory-symbols.svg", "prototype/cv.pdf",
     ]
     for path in assets:
         response = page.request.get(f"{URL}/{path}")
@@ -153,6 +154,9 @@ def verify(page, capture_dir):
         "stats-tab", "objects-tab", "experience-tab", "achievements-tab", "education-tab"
     ]
     expect(page.locator("#inventory-stats")).to_contain_text("Daniel Jan Lanero Nazar")
+    samples = json.loads((ROOT / "config/inventario-muestra.json").read_text(encoding="utf-8"))
+    expect(page.locator("#inventory-hobbies li")).to_have_text(samples["aficiones"])
+    expect(page.locator("#inventory-stats .inv-sample")).to_be_visible()
     expect(sign).to_be_enabled()
     expect(sign).to_have_accessible_name("Marca Oscura, volver a la hoguera")
     icon = sign.locator("canvas")
@@ -169,8 +173,35 @@ def verify(page, capture_dir):
     for tab in tabs.all():
         tab.click()
         expect(sign).to_be_visible()
+    for section, tab in [("proyectos", "objects"), ("certificados", "achievements")]:
+        page.click(f"#{tab}-tab")
+        panel = page.locator(f"#inventory-{tab}")
+        expect(panel.locator(".inv-sample")).to_be_visible()
+        items = panel.locator(".item-grid button")
+        expect(items).to_have_count(len(samples[section]))
+        for item, record in zip(items.all(), samples[section]):
+            item.focus()
+            expect(panel.locator(".item-preview h3")).to_have_text(record["titulo"])
+            expect(panel.locator(".inv-summary")).to_have_text(record["resumen"])
+            glyph = f'./inventory-symbols.svg#{record["icono"]}'
+            expect(panel.locator(".item-preview use")).to_have_attribute("href", glyph)
+            assert item.locator("use").evaluate("u => u.getBBox().width > 0")
+            item.press("Enter")
+            expect(page.locator("#item-category")).to_contain_text("De muestra")
+            expect(page.locator("#item-detail")).to_have_accessible_description(
+                page.locator("#item-category").inner_text()
+            )
+            expect(page.locator("#item-title")).to_have_text(record["titulo"])
+            expect(page.locator("#item-description")).to_have_text(record["descripcion"])
+            expect(page.locator("#detail-glyph")).to_have_attribute("href", glyph)
+            for key in ("periodo", "disciplina", "rol", "organizacion", "duracion"):
+                if key in record:
+                    expect(page.locator("#item-metadata")).to_contain_text(record[key])
+            page.keyboard.press("Escape")
+            expect(item).to_be_focused()
     for category, tab in [("experiencia", "experience"), ("formación", "education")]:
         page.locator(f"#{tab}-tab").click()
+        expect(page.locator(f"#inventory-{tab} .inv-sample")).to_be_hidden()
         items = page.locator(f"#inventory-{tab} .item-grid button")
         group = [record for record in records if record["categoria"] == category]
         expect(items).to_have_count(len(group))

@@ -1,0 +1,111 @@
+{
+  "aficiones": [
+    "Fotografiar rótulos antiguos",
+    "Modelar escenarios en Blender",
+    "Jugar a rol de mesa"
+  ],
+  "proyectos": [
+    {
+      "titulo": "Atlas de rótulos",
+      "icono": "map",
+      "periodo": "2026",
+      "disciplina": "Diseño y desarrollo web",
+      "rol": "Diseño de interfaz y programación",
+      "resumen": "Un mapa de la rotulación comercial de Sant Cugat.",
+      "descripcion": "Fotografié las letras de comercios del centro y las clasifiqué por material y estilo. Al seleccionar un punto del mapa se puede ampliar el rótulo, ver la fachada y comparar sus letras con las de otras tiendas.",
+      "tecnologias": ["Figma", "React", "SQL"]
+    },
+    {
+      "titulo": "Fanal",
+      "icono": "technical",
+      "periodo": "2026",
+      "disciplina": "Accesibilidad web",
+      "rol": "Diseño y desarrollo front-end",
+      "resumen": "Una herramienta para probar el contraste de una paleta en una interfaz real.",
+      "descripcion": "Diseñé un editor que aplica cada pareja de colores a botones, párrafos y campos de formulario. El resultado cambia al variar el tamaño del texto y permite guardar la paleta como variables CSS.",
+      "tecnologias": ["JavaScript", "HTML", "CSS"]
+    },
+    {
+      "titulo": "Luz de paso",
+      "icono": "cube",
+      "periodo": "2025",
+      "disciplina": "Animación 3D",
+      "rol": "Modelado, iluminación y montaje",
+      "resumen": "Un andén vacío cambia de aspecto al pasar un tren fuera de plano.",
+      "descripcion": "Modelé una estación modular y animé los reflejos de las ventanillas sobre los azulejos. Ajusté el ritmo de las luces al sonido del tren para cerrar la escena en un bucle de veinte segundos.",
+      "tecnologias": ["Blender", "After Effects"]
+    },
+    {
+      "titulo": "Compás",
+      "icono": "dossier",
+      "periodo": "2025",
+      "disciplina": "Aplicaciones de escritorio",
+      "rol": "Interfaz y modelo de datos",
+      "resumen": "Una agenda de ensayos para grupos que comparten salas y equipo.",
+      "descripcion": "Construí una vista semanal para reservar salas y consultar qué instrumentos hay disponibles. El programa comprueba los horarios antes de guardar cada reserva y propone el siguiente turno libre.",
+      "tecnologias": ["Java", "JavaFX", "SQL"]
+    },
+    {
+      "titulo": "Rebobina",
+      "icono": "film",
+      "periodo": "2024",
+      "disciplina": "Identidad visual",
+      "rol": "Dirección de arte y diseño web",
+      "resumen": "Identidad y cartelera digital de una muestra de cortometrajes.",
+      "descripcion": "Partí de las perforaciones de una tira de película para componer el logotipo y la retícula de los carteles. En la web, esa misma retícula ordena las sesiones por sala y horario.",
+      "tecnologias": ["Illustrator", "WordPress", "Elementor"]
+    },
+    {
+      "titulo": "Tinta y pliego",
+      "icono": "project",
+      "periodo": "2023",
+      "disciplina": "Diseño editorial",
+      "rol": "Maquetación y preimpresión",
+      "resumen": "Un fanzine a dos tintas sobre los talleres de impresión del Vallès.",
+      "descripcion": "Maqueté las entrevistas en pliegos que se abren como pequeños carteles. Preparé las fotografías en dos tintas y ajusté las tramas con pruebas de impresión sobre papel reciclado.",
+      "tecnologias": ["InDesign", "Photoshop"]
+    }
+  ],
+  "certificados": [
+    {
+      "titulo": "Accesibilidad web",
+      "icono": "distinction",
+      "periodo": "2026",
+      "organizacion": "Aula Umbral",
+      "duracion": "24 h",
+      "resumen": "Auditoría de navegación por teclado y lectura de formularios.",
+      "descripcion": "Revisé el orden de tabulación de una tienda, corregí las etiquetas de sus campos y comprobé con un lector de pantalla cómo se anunciaban los errores de compra.",
+      "tecnologias": ["HTML", "CSS", "NVDA"]
+    },
+    {
+      "titulo": "Sistemas de diseño",
+      "icono": "certificate",
+      "periodo": "2025",
+      "organizacion": "Taller Retícula",
+      "duracion": "32 h",
+      "resumen": "Biblioteca compartida de componentes para diseño y desarrollo.",
+      "descripcion": "Preparé una biblioteca de componentes con variantes, estados de foco y ejemplos de uso. Trasladé los estilos de color, espaciado y tipografía a una página de referencia en CSS.",
+      "tecnologias": ["Figma", "CSS"]
+    },
+    {
+      "titulo": "Iluminación 3D",
+      "icono": "distinction",
+      "periodo": "2024",
+      "organizacion": "Escuela Claroscuro",
+      "duracion": "40 h",
+      "resumen": "Estudio de luz natural y artificial en una misma escena.",
+      "descripcion": "Iluminé un interior al amanecer, al mediodía y de noche. Comparé las tres versiones desde la misma cámara para estudiar cómo las sombras modifican la lectura del espacio.",
+      "tecnologias": ["Blender", "Cycles"]
+    },
+    {
+      "titulo": "Arte final e impresión",
+      "icono": "certificate",
+      "periodo": "2023",
+      "organizacion": "Obrador de Tinta",
+      "duracion": "20 h",
+      "resumen": "Preparación de originales para impresión en dos tintas.",
+      "descripcion": "Preparé un catálogo para imprenta y revisé sangrados, sobreimpresiones y separaciones de color. Entregué una prueba plegada para comprobar la imposición antes de imprimir.",
+      "tecnologias": ["InDesign", "Acrobat"]
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Changed
+- 2026-12-15. El inventario incorpora aficiones, proyectos y certificados de muestra. Contacto enlaza también con el perfil de LinkedIn de Daniel.
 - 2026-12-15. La Marca Oscura pasa junto al título de Inventario en las cinco pestañas. El nuevo anillo de brasas en ASCII dots conserva el acceso por teclado y el regreso a la hoguera de cada zona.
 - 2026-12-15. El espadón de la Herrería queda vertical y el escudo con espadas ocupa la pared de Inventario. Los carteles difuminan el decorado a su paso, también con el puntero o el foco de teclado.
 - 2026-12-15. La Herrería estrena un fondo asimétrico de puntos, con el espadón de Guts en la pared izquierda, escudos, herramientas y objetos distintos a cada lado del yunque.

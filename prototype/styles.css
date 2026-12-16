@@ -265,9 +265,15 @@ dialog[open]::backdrop { animation: backdrop-in var(--dialog-duration, 0s) linea
   display: inline-flex; align-items: center; gap: .35rem; padding: 0 .65rem 0 0;
   color: var(--inv-brass); border-color: transparent;
 }
-.sign-icon { width: 3rem; height: 3rem; }
+.sign-icon { width: 3rem; height: 3rem; flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .sign-icon { transition: filter .16s ease-out; }
+}
 .inv-header .dark-sign:enabled:is(:hover, :focus-visible) {
   color: #ffe1af; border-color: #876341; background: #35271d;
+}
+.dark-sign:enabled:is(:hover, :focus-visible) .sign-icon {
+  filter: brightness(1.18);
 }
 .inv-header .dark-sign:disabled { color: #ada89c; background: transparent; border-color: transparent; }
 .dark-sign:disabled .sign-icon { opacity: .65; filter: saturate(.55); }

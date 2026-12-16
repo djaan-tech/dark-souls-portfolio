@@ -123,8 +123,9 @@ function flame(ctx, x, y, time, scale, heat) {
   softLight(ctx, x, y, width * 1.38, height * .25, "#ffaf59", .4);
 }
 
-export function motes(ctx, time, count, seed, color, x, y, width, height, intensity = 1) {
+export function motes(ctx, time, count, seed, color, x, y, width, height, intensity = 1, dots = false) {
   ctx.save();
+  if (dots) ctx.fillStyle = color;
   for (let i = 0; i < count; i += 1) {
     const life = 3.5 + 6 * random(seed + i + 55);
     const phase = ((time / life + random(seed + i * 7)) % 1 + 1) % 1;
@@ -133,8 +134,17 @@ export function motes(ctx, time, count, seed, color, x, y, width, height, intens
     const sway = Math.sin(phase * 5 + i) * (8 + 14 * phase);
     const xx = x + offset * (.3 + .7 * phase) + sway;
     const size = .35 + 1.6 * random(seed + i + .7);
-    ctx.globalAlpha = clamp(Math.sin(Math.PI * phase) * (.2 + .75 * random(seed + i)) * intensity);
-    line(ctx, color, size, xx, yy, xx + .7 + phase * 1.2, yy - size * 2);
+    const light = Math.sin(Math.PI * phase) * (.2 + .75 * random(seed + i));
+    if (dots) {
+      // Las chispas se extinguen antes de cruzar el subtítulo.
+      ctx.globalAlpha = Math.sqrt(light) * intensity * clamp((yy - 196) / 72);
+      ctx.beginPath();
+      ctx.arc(xx, yy, .65 + size * .78, 0, TAU);
+      ctx.fill();
+    } else {
+      ctx.globalAlpha = clamp(light * intensity);
+      line(ctx, color, size, xx, yy, xx + .7 + phase * 1.2, yy - size * 2);
+    }
   }
   ctx.restore();
 }
@@ -143,7 +153,7 @@ function breath(time, period) {
   return period && time > 0 ? (1 - Math.cos(TAU * time / period)) * .5 : 0;
 }
 
-export function hearth(ctx, scene, time, heat = 1, titleOpacity = 1, layers) {
+export function hearth(ctx, scene, time, heat = 1, titleOpacity = 1, layers, opacity = 1) {
   const library = scene === "hoguera-archivos";
   const { x, y, scale } = fires[scene];
   if (library) ctx.imageSmoothingQuality = "medium";
@@ -158,9 +168,14 @@ export function hearth(ctx, scene, time, heat = 1, titleOpacity = 1, layers) {
   }
   coals(ctx, x, y, scale);
   flame(ctx, x, y, time, scale, heat);
-  motes(ctx, time, 76, 134, "#f5a85d", x, y + 17, 510, 458, .56 + (heat - 1) * .22);
+  if (!library && layers?.referencePalette) {
+    // Conserva las trayectorias originales sin duplicarlas en la trama gris.
+    layers.hearthSparks = display => motes(display, time, 76, 134, "#f5a85d", x, y + 17, 510, 458, opacity, true);
+  } else {
+    motes(ctx, time, 76, 134, "#f5a85d", x, y + 17, 510, 458, .56 + (heat - 1) * .22);
+  }
   if (!library) {
-    const liftAt = seatedKnight(ctx, 720, 587, 1.48, breath(time, layers?.breathing?.seated));
+    const liftAt = seatedKnight(ctx, 720, 587, 1.48, breath(time, layers?.breathing?.seated), layers?.referencePalette);
     if (layers) layers.liftAt = liftAt;
   } else {
     softLight(ctx, 282, 421, 111, 121, "#964c26", .22);

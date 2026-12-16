@@ -11,7 +11,34 @@ function helmet(ctx) {
   line(ctx, "#6a5947", 1.5, 15, -186, 14, -164, 16, -126, 29, -133);
 }
 
-export function seatedKnight(ctx, x, y, scale = 1, inhale = 0) {
+function knightBelts(ctx, referencePalette) {
+  // En la primera Hoguera las dos tramas comparten el cuero de frame1.
+  if (referencePalette) {
+    line(ctx, "#614737", 10, 54, -119, 31, -92, 0, -68, -36, -51);
+    line(ctx, "#8e674b", 1.5, 55, -123, 32, -96, 1, -72, -37, -55);
+    line(ctx, "#412a1f", 12, -55, -43, -14, -38, 42, -42, 60, -52);
+    line(ctx, "#6e4c34", 1.6, -55, -46, -14, -41, 42, -45, 60, -55);
+    return;
+  }
+  // The hearth grazes the left edge of the leather. The far shoulder is in shade.
+  const leather = ctx.createLinearGradient(-55, -46, 52, -78);
+  leather.addColorStop(0, "#64442d");
+  leather.addColorStop(.42, "#46362e");
+  leather.addColorStop(1, "#302a26");
+  const rim = ctx.createLinearGradient(-53, -45, 46, -88);
+  rim.addColorStop(0, "#cb914e");
+  rim.addColorStop(.34, "#a77144");
+  rim.addColorStop(.73, "#80705b");
+  rim.addColorStop(1, "#544b42");
+  line(ctx, "#151617", 14, 54, -119, 31, -92, 0, -68, -36, -51);
+  line(ctx, leather, 10, 54, -119, 31, -92, 0, -68, -36, -51);
+  line(ctx, rim, 2.6, 55, -123, 32, -96, 1, -72, -37, -55);
+  line(ctx, leather, 12, -55, -43, -14, -38, 42, -42, 60, -52);
+  line(ctx, rim, 2, -55, -46, -14, -41, 42, -45, 60, -55);
+  line(ctx, "#a07449", 2.5, -31, -47, -33, -36, -24, -35);
+}
+
+export function seatedKnight(ctx, x, y, scale = 1, inhale = 0, referencePalette = false) {
   softLight(ctx, x, y + 6, 175 * scale, 35 * scale, "#030303", .85);
   ctx.save();
   ctx.translate(x, y);
@@ -39,22 +66,7 @@ export function seatedKnight(ctx, x, y, scale = 1, inhale = 0) {
   poly(ctx, "#2a3835", -29, -134, -53, -114, -52, -78, -34, -41, 20, -44, 21, -103);
   poly(ctx, "#191f22", 23, -108, 48, -121, 71, -106, 62, -58, 45, -41, 22, -44);
   line(ctx, "#49514a", 2, -33, -130, -23, -138, 13, -138, 38, -124, 54, -120);
-  // The hearth grazes the left edge of the leather. The far shoulder is in shade.
-  const leather = ctx.createLinearGradient(-55, -46, 52, -78);
-  leather.addColorStop(0, "#64442d");
-  leather.addColorStop(.42, "#46362e");
-  leather.addColorStop(1, "#302a26");
-  const rim = ctx.createLinearGradient(-53, -45, 46, -88);
-  rim.addColorStop(0, "#cb914e");
-  rim.addColorStop(.34, "#a77144");
-  rim.addColorStop(.73, "#80705b");
-  rim.addColorStop(1, "#544b42");
-  line(ctx, "#151617", 14, 54, -119, 31, -92, 0, -68, -36, -51);
-  line(ctx, leather, 10, 54, -119, 31, -92, 0, -68, -36, -51);
-  line(ctx, rim, 2.6, 55, -123, 32, -96, 1, -72, -37, -55);
-  line(ctx, leather, 12, -55, -43, -14, -38, 42, -42, 60, -52);
-  line(ctx, rim, 2, -55, -46, -14, -41, 42, -45, 60, -55);
-  line(ctx, "#a07449", 2.5, -31, -47, -33, -36, -24, -35);
+  knightBelts(ctx, referencePalette);
 
   // A warm rim marks armor facing the hearth, with dark facets across the back.
   poly(ctx, "#211b18", -49, -127, -84, -118, -102, -100, -105, -76, -87, -55, -72, -45, -45, -68, -38, -105);

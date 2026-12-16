@@ -66,7 +66,7 @@ def verify(page, capture_dir):
 
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(f"{URL}/prototype/")
+    page.goto(f"{URL}/prototype/?revision")
     expect(page.locator("#inventory #dark-sign")).to_have_count(1)
     sign = page.locator("#inventory .inv-header #dark-sign")
     expect(sign).to_have_count(1)
@@ -164,10 +164,14 @@ def verify(page, capture_dir):
     assert icon.evaluate("""c => {
         const ctx = c.getContext('2d');
         const center = ctx.getImageData(c.width / 2, c.height / 2, 1, 1).data;
-        const pixels = ctx.getImageData(0, 0, c.width, c.height).data;
-        return center[0] < 30 && center[3] > 200 &&
-            pixels.some((r, i) => i % 4 === 0 && r > 220 && pixels[i + 2] < 100);
-    }"""), "La Marca debe tener un núcleo oscuro y brasas visibles"
+        function ivory(x, y, w, h) {
+            const pixels = ctx.getImageData(x*c.width, y*c.height, w*c.width, h*c.height).data;
+            return pixels.some((r, i) => i % 4 === 0 && r > 220 &&
+                pixels[i+1] > 200 && pixels[i+2] > 170 && pixels[i+3] > 180);
+        }
+        return center[3] === 0 && ivory(.4, 0, .2, .2) && ivory(.4, .77, .2, .2) &&
+            ivory(.1, .4, .14, .3) && ivory(.76, .4, .14, .3);
+    }"""), "La Marca debe mostrar el centro vacío, ambos lados del aro y las puntas marfil"
     if capture_dir:
         page.locator("#inventory").screenshot(path=capture_dir / "inventario.png", animations="disabled")
     for tab in tabs.all():

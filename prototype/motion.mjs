@@ -56,7 +56,7 @@ function sceneAt(ctx, scene, time, config, layers, opacity = 1) {
   switch (scene) {
     case "hoguera":
     case "hoguera-archivos":
-      hearth(ctx, scene, time, 1, layers ? 0 : 1, layers);
+      hearth(ctx, scene, time, 1, layers ? 0 : 1, layers, opacity);
       layers?.title(scene, opacity);
       break;
     case "santuario":
@@ -263,11 +263,10 @@ function bonfireToReader(ctx, sourceTime, time, clip, curves, layers) {
   revealTop(ctx, progress(time, clip.reveal, curves.fade));
 }
 
-function dotScene(scene, transition, time, clips) {
-  // Change grids only under black. The reader keeps its native text resolution.
-  const arrived = transition && time >= clips[transition.id].black[1];
-  const id = arrived ? transition.to.id : scene.id;
-  return id === "archivos" ? null : id;
+// La trama y la paleta cambian de escena durante el negro del fundido.
+export function visibleScene({ scene, transition, elapsed }, clips) {
+  const arrived = transition && elapsed / 1000 >= clips[transition.id].black[1];
+  return arrived ? transition.to.id : scene.id;
 }
 
 export function drawScene(canvas, state, config, displayWidth) {
@@ -275,11 +274,12 @@ export function drawScene(canvas, state, config, displayWidth) {
   if (!display) return;
   const { scene, transition, elapsed } = state;
   const time = elapsed / 1000;
-  const artwork = dotScene(scene, transition, time, config.transitions);
-  const painter = artwork ? dotPainter(canvas) : null;
+  const artwork = visibleScene(state, config.transitions);
+  const painter = artwork === "archivos" ? null : dotPainter(canvas);
   const ctx = painter ? painter.begin(displayWidth, artwork) : display;
   const layers = painter ? { displayWidth, breathing: state.reducedMotion ? null : config.breathing } : null;
   if (layers) {
+    layers.referencePalette = state.monochrome;
     layers.title = (id, opacity, x = 0, y = 0) => {
       const alpha = opacity * (state.headingOpacity ?? 1);
       if (alpha > 0) layers.titleFrame = { id, opacity: alpha, x, y };
@@ -326,7 +326,7 @@ export function drawScene(canvas, state, config, displayWidth) {
   if (painter) {
     display.save();
     display.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
-    painter.paint(display, artwork, layers.liftAt);
+    const colorDots = painter.paint(display, artwork, layers.liftAt, state.reveal);
     layers.figures?.(display);
     layers.sparks?.(display);
     layers.signal?.(display);
@@ -338,6 +338,17 @@ export function drawScene(canvas, state, config, displayWidth) {
     if (titleFrame) {
       display.translate(titleFrame.x, titleFrame.y);
       hearthTitle(display, titleFrame.id, titleFrame.opacity);
+    }
+    if (state.monochrome) {
+      // Quita la saturación del plano completo, incluidos título y brasas.
+      display.globalCompositeOperation = "saturation";
+      rect(display, "#000", 0, 0, W, H);
+      display.globalCompositeOperation = "source-over";
+      state.reveal?.paint(display, color => {
+        colorDots(color);
+        if (titleFrame) hearthTitle(color, titleFrame.id, titleFrame.opacity);
+      });
+      layers.hearthSparks?.(display);
     }
     display.restore();
   }

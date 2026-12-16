@@ -6,9 +6,78 @@ from playwright.sync_api import expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
-URL = "http://127.0.0.1:8000/prototype/"
+URL = "http://127.0.0.1:8000/prototype/?revision"
 CONFIG = json.loads((ROOT / "config/timeline.json").read_text(encoding="utf-8"))
 TIMINGS = CONFIG["transitions"]
+
+
+def verify_hearth_layers(page):
+    """Las dos capas de puntos de la Hoguera comparten trama y solo cambia el color."""
+    page.goto("http://127.0.0.1:8000/prototype/")
+    canvas = page.locator("#scene-canvas")
+    expect(page.locator("#open-inventory")).to_be_enabled()
+    bounds = canvas.bounding_box()
+    width, height = CONFIG["viewport"]["width"], CONFIG["viewport"]["height"]
+    radius = CONFIG["hearthReveal"]["radius"]
+
+    def check_color(x=0, y=0, samples=()):
+        page.wait_for_function("""({x, y, radius, samples}) => {
+            const c = document.querySelector('#scene-canvas');
+            const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+            const matches = samples.map(() => 0);
+            let gaps = 0, sparks = 0, outer = 0;
+            let visible = false;
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i], g = data[i+1], b = data[i+2];
+                if (r > 100) visible = true;
+                const grey = r === g && g === b;
+                const px = (i / 4) % c.width + .5;
+                const py = Math.floor(i / 4 / c.width) + .5;
+                const d2 = (px - x) ** 2 + (py - y) ** 2;
+                // Fuera del puntero solo pueden verse las partículas ámbar ascendentes.
+                if (!samples.length || d2 > (radius + 3) ** 2) {
+                    if (!grey) {
+                        if (r < g || g < b || px < 310 || px > 766 || py < 193 || py > 517) return false;
+                        sparks++;
+                    }
+                    continue;
+                }
+                if (!grey && px > 766 && d2 > (.82 * radius) ** 2) outer++;
+                if (d2 > 65 ** 2) continue;
+                if (grey && !r) gaps++;
+                if (grey || !g || Math.max(r,g,b) < 90) continue;
+                // Compara los tonos de frame1 con la luminosidad de la trama.
+                samples.forEach(([red, green, blue], j) => {
+                    if (Math.abs(r/g - red/green) < .025 &&
+                        Math.abs(b/g - blue/green) < .025) matches[j]++;
+                });
+            }
+            if (!visible || sparks > 1700) return false;
+            if (!samples.length) return sparks > 50;
+            // Debe alcanzar la periferia sin rellenar los huecos entre puntos.
+            return outer > 20 && gaps > 6000 && matches.every(n => n >= 6);
+        }""", arg=dict(x=x, y=y, radius=radius, samples=samples), timeout=4000)
+
+    # La misma máscara sigue al ratón en el lienzo 16:9 a cualquier escala.
+    page.mouse.move(0, 0)
+    check_color()
+    for x, y, samples in [
+        (700, 368, [[118, 96, 75], [71, 60, 49], [35, 41, 37]]),
+        (710, 451, [[42, 56, 53], [97, 71, 55]]),
+    ]:
+        page.mouse.move(bounds["x"] + x * bounds["width"] / width,
+                        bounds["y"] + y * bounds["height"] / height)
+        check_color(x, y, samples)
+    page.hover("#open-inventory")
+    check_color()
+    page.keyboard.press("i")
+    sign = page.locator("#dark-sign")
+    expect(sign).to_be_disabled()
+    sign.hover()
+    expect(sign.locator(".sign-icon")).to_have_css("opacity", "1")
+    assert sign.locator(".sign-icon").evaluate("c => getComputedStyle(c).filter.includes('drop-shadow')")
+    expect(sign).to_be_disabled()
+    page.keyboard.press("Escape")
 
 
 def verify(page):
@@ -271,6 +340,7 @@ if __name__ == "__main__":
         browser = playwright.chromium.launch(headless=False, args=["--disable-accelerated-2d-canvas"])
         for width, height in [(1366, 900), (390, 844), (320, 700)]:
             page = browser.new_page(viewport={"width": width, "height": height})
+            verify_hearth_layers(page)
             verify(page)
             page.close()
             print(f"OK {width} x {height}")

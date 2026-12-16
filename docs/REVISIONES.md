@@ -1,5 +1,55 @@
 # Registro de revisiones
 
+## Sexta prueba de la Hoguera · 15 de diciembre de 2026
+
+Daniel pidió un radio fijo y un 140 % más de superficie de color. La referencia elegida es el máximo de la quinta prueba. Multiplicar los 210 px anteriores por la raíz cuadrada de 2,4 da 325,33 px en el plano de 1280 × 720. La máscara conserva el borde suave y sigue al ratón sin medir su velocidad. Solo cambia la opacidad al entrar y salir del lienzo. Se mantienen las chispas ámbar y el alcance de la prueba en la primera Hoguera inmersiva.
+
+En Chromium, tres capturas del mismo instante y destino del puntero coincidieron píxel a píxel tras un movimiento rápido, uno lento y en reposo. También se verificaron las chispas y la extensión del color a 1366, 390 y 320 px de ancho. La valoración visual y la comprobación en dispositivo físico siguen pendientes.
+
+## Quinta prueba de la Hoguera · 15 de diciembre de 2026
+
+Daniel pidió ampliar la zona de color y dejar solo las chispas en color sobre la primera Hoguera en blanco y negro. El radio máximo pasa de 138 a 210 px en la composición de 1280 × 720. El radio mínimo de 26 px, la velocidad de respuesta, la suavidad del borde y los tiempos de los clips se conservan.
+
+Las 76 partículas ascendentes conservan sus trayectorias y su reloj. Se dibujan una sola vez como puntos ámbar sobre ambas capas y se atenúan antes de alcanzar el subtítulo. La llama y el resto de la escena quedan en gris fuera del puntero. El cambio se limita a la Hoguera inicial inmersiva.
+
+En Chromium se comprobaron las chispas y el alcance del color a 1366, 390 y 320 px de ancho. A 1280 × 720 se midieron radios visibles de 26 px al cruzar rápido, 189 px al frenar y 209 px al detenerse. La comparación de fotogramas sincronizados con y sin puntero conservó todos los huecos negros y todos los píxeles visibles. Se comprobaron los regresos por la Marca, Viajar y retroceso. Quedan pendientes la valoración de Daniel y la prueba en móvil físico.
+
+## Cuarta prueba de la Hoguera · 15 de diciembre de 2026
+
+Daniel pidió que ambas capas tuvieran la misma trama ASCII dots. La Hoguera inicial inmersiva toma una sola muestra por punto para fijar su posición, diámetro y respiración en las dos capas. La superficie es monocroma. La capa inferior usa la proporción entre los canales de color de `frame1.png`. La composición de Canvas mantiene la luminosidad de la trama, de modo que el valor RGB final se adapta a la luz de cada punto. El dibujo continuo de la tercera prueba deja de mostrarse.
+
+El movimiento rápido reduce el radio a 26 px y al frenar se abre hasta 138 px, medidos en la composición de 1280 × 720. La velocidad se calcula con el reloj de escena. El efecto se limita al color y no desplaza ni agranda los puntos. En el inventario de esta Hoguera la Marca se ilumina al pasar el ratón y sigue desactivada para el regreso.
+
+En Chromium se compararon fotogramas sincronizados con y sin color sobre el caballero, la hoguera, el título y el muro. Ningún píxel negro se encendió ni se perdió un píxel visible. La diferencia máxima de luminosidad fue de medio nivel sobre 255 por redondeo. La prueba queda pendiente de valoración visual de Daniel y de comprobación en dispositivo físico.
+
+## Tercera prueba de la Hoguera · 15 de diciembre de 2026
+
+Daniel pidió acercar la Marca Oscura a la silueta adjunta y retirar el efecto de fuego del puntero. El nuevo contorno irregular incluye las puntas altas y las llamas interiores del borde inferior. La silueta es marfil sobre el inventario oscuro para conservar el contraste.
+
+Solo la Hoguera inicial del recorrido inmersivo queda en blanco y negro, incluidos los puntos del fuego, el título y los controles. Bajo el ratón se dibuja la escena original a resolución completa con el mismo reloj de animación. Se recuperan los tonos planos del cuero de `frame1.png` en la capa inferior. La máscara de 110 px mezcla las capas únicamente en el 42 % exterior del radio cuando el puntero está en reposo. Se retiran la separación de puntos y el realce de brillo y saturación. Se mantienen los 0,12 s de seguimiento y los 0,45 s de salida.
+
+El plano de la Hoguera se funde en blanco y negro al viajar, al usar la Marca o al retroceder desde el Santuario. T01 conserva el encendido y el ascenso de las chispas en color. El ratón solo descubre el dibujo cuando la escena está en reposo. El visor interno conserva la paleta anterior.
+
+En Chromium a 1280 × 720 se verificaron los tres canales iguales en todo el lienzo en reposo, las muestras de capa, casco y cuero de la referencia al pasar el ratón y la continuidad en T04, T05, T06 y retroceso. La valoración visual de Daniel y la prueba en móvil físico siguen pendientes.
+
+## Segunda prueba de la Hoguera · 15 de diciembre de 2026
+
+Daniel pidió simplificar la Marca y ajustar el color de la primera escena a `frame1.png`. El icono del inventario queda en un solo aro de 40 puntos ámbar. Se mantiene la diferencia de luminosidad entre el estado disponible y el desactivado.
+
+La capa de color utiliza el dibujo de la Hoguera previo a la conversión a puntos. Se comprobaron en la referencia los tonos de la tela (`#2a3835`), el casco (`#76604b` y `#473c31`) y el cuero (`#614737`). Se realzan la luz y el contraste de los puntos para compensar el fondo negro. La mezcla de color llega al 100 % en el centro y se difumina en el 42 % exterior del radio. Se conservan el movimiento, los tiempos y la composición. El resto de escenarios y `?revision` siguen sin esta interacción. Pendiente de valoración visual.
+
+## Marca Oscura y prueba de luz en la Hoguera · 15 de diciembre de 2026
+
+Daniel aprobó los diez criterios A01–A10 para una prueba local en `feature/arte-01-marca-y-color`. La revisión visual sigue pendiente. La Marca del inventario tiene un centro circular con brasas finas en el exterior. Se ilumina al recibir el puntero o el foco cuando es posible regresar a la hoguera.
+
+Solo la Hoguera inicial inmersiva revela el color de la piedra, el acero, la tela y el cuero bajo el ratón. El radio es de 110 px sobre 1280 × 720, con intensidad del 62 %, borde difuminado en el 70 % del radio y separación máxima de 1,4 px. El seguimiento y la salida usan 0,12 y 0,45 s del reloj de escena. Se mantienen los tiempos de los clips. El visor `?revision` permite comparar sin la iluminación.
+
+En Chromium se compararon fotogramas sincronizados con la copia inmersiva anterior a 950, 1090, 1280, 1440 y 1600 px de ancho. Coincidieron el reposo y las regiones de control fuera del puntero. A 1280 px se comprobaron también el centro de la llama, la recuperación, Inventario, Viajar, movimiento reducido, el inicio y negro de T01, el Santuario y el regreso por la Marca. Se verificó el tacto emulado a 390 px. Quedan pendientes el dispositivo físico y la decisión de Daniel sobre otros escenarios.
+
+## Acabado definitivo · Fase 01 · 15 de diciembre de 2026
+
+La rama ASCII queda como referencia en `66f0071`. La nueva rama local adapta el visor a la ventana con encuadre completo, navegación mínima y acceso a Inventario en la esquina superior derecha. El selector de modos y las herramientas de diagnóstico se reservan para `?revision` en la interfaz local. Se conservan el reloj, las composiciones, las interacciones y los tiempos. Pendiente de valoración visual.
+
 | Fecha | ID | Cambio / feedback | Estado |
 |---|---|---|---|
 | — | — | Valores iniciales de propuesta para revisión | Pendiente |

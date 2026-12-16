@@ -1,5 +1,7 @@
 # Animatic local · Previsualización cinematográfica
 
+En la fase 01, la ruta predeterminada abre el recorrido inmersivo. Para usar los controles de revisión descritos aquí, abre [el visor interno local](http://127.0.0.1:8000/prototype/?revision) y selecciona Revisión.
+
 El visor reúne las escenas y los clips del portfolio en Canvas 2D con controles de revisión y un recorrido interactivo.
 
 ## Abrir el visor
@@ -15,6 +17,18 @@ En Windows puedes sustituir `python` por `py -3`. Sirve la raíz para que el vis
 Para habilitar la descarga en tu copia local, coloca el PDF original del paquete de referencias en `prototype/cv.pdf`. Git excluye este archivo. El enlace del trono es relativo al prototipo.
 
 ## Recorrido
+
+### Prueba de color en la Hoguera inicial
+
+En [la versión inmersiva](http://127.0.0.1:8000/prototype/), deja el puntero sobre Inventario. Solo las chispas que ascienden desde la Hoguera mantienen su color ámbar. La llama, el caballero y el entorno quedan en blanco y negro.
+
+Cruza la escena con el ratón y frena entre la llama y el caballero. La zona que revela los tonos de `frame1.png` mantiene un radio de 325,33 px en la composición de 1280 × 720 a cualquier velocidad. Ambas capas usan los mismos puntos, con el mismo diámetro, posición, movimiento y luminosidad. Al salir del lienzo, el color se retira en 0,45 s y quedan las chispas. El [visor interno](http://127.0.0.1:8000/prototype/?revision) conserva la versión anterior de la escena.
+
+La prueba se desactiva con movimiento reducido y al abrir Inventario o Viajar. Los gestos táctiles, los clips y los demás escenarios mantienen su funcionamiento. Pulsa **I** en la Hoguera inicial y pasa el ratón por la Marca Oscura. El aro se ilumina y sigue desactivado porque ya estás en el destino.
+
+En `config/timeline.json`, `hearthReveal` define el radio fijo en píxeles de la composición de 1280 × 720, el ancho del borde suave como fracción del radio y los tiempos de entrada y salida en segundos.
+
+### Navegación
 
 - **Hoguera → Santuario.** La página abre en la hoguera. Usa la rueda sobre el visor, las flechas, Re Pág y Av Pág o Anterior y Siguiente. Una transición automática consume un gesto y espera otro al terminar. Pulsa la marca del suelo del Santuario para abrir About me.
 - **Santuario → Herrería.** La rueda arrastra la máscara de abajo hacia arriba y desvanece el texto si está abierto. Invierte el giro antes de llegar al negro para volver al Santuario. Una pulsación de Siguiente o de una tecla de avance deja que el reloj complete ese primer tramo. Desde el negro, los tres golpes y la revelación circular son automáticos.
@@ -59,6 +73,6 @@ python -m unittest discover -s tests -v
 
 Con el servidor en el puerto 8000, el PDF disponible y Playwright para Python con Chromium instalado, `python scripts/check_shrine_preview.py` compara los archivos servidos con los de esta rama. Después recorre la entrada desde la Hoguera, pulsa los elementos del dibujo y comprueba la descarga, las siete luces, sus fichas en el inventario y los dos regresos de la Marca Oscura con el teclado. Acepta `--browser` para usar un Chromium existente y `--captures .codex-local/entrega` para guardar capturas.
 
-Con el mismo servidor y Chromium de Playwright, `python scripts/check_ascii_preview.py` comprueba el negro de los ocho clips, los impactos, la continuidad del lienzo, la respiración de las figuras, la preferencia de movimiento reducido y los enlaces y el foco de Contacto a 1366, 390 y 320 px. Usa rasterización por software para comparar los píxeles. La lectura del blog se comprueba aparte en Recorrido.
+Con el mismo servidor y Chromium de Playwright, `python scripts/check_ascii_preview.py` comprueba las chispas ámbar sobre el fondo gris, la extensión del color y los tonos del casco, la capa y el cuero bajo el ratón. También verifica el negro de los ocho clips, los impactos, la continuidad del lienzo, la respiración de las figuras, la preferencia de movimiento reducido y los enlaces y el foco de Contacto a 1366, 390 y 320 px. Usa rasterización por software para comparar los píxeles. La lectura del blog se comprueba aparte en Recorrido.
 
 En el navegador, prueba la pausa del inventario durante un viaje y durante la máscara de la herrería. Comprueba también que el About me solo aparece al pulsar la marca, que el lector conserva el desplazamiento al abrir el inventario y que un cambio de nota conserva el estado de llegada. Los dibujos geométricos, las notas y el inventario son material de previsualización.

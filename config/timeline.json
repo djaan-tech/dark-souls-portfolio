@@ -17,6 +17,12 @@
     "standing": 4.1,
     "guardian": 5.3
   },
+  "hearthReveal": {
+    "radius": 325.33,
+    "feather": 0.48,
+    "follow": 0.12,
+    "fade": 0.45
+  },
   "shrine": {
     "hover": 0.26,
     "zoom": 1.85,

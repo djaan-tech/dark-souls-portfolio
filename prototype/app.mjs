@@ -1,9 +1,13 @@
 import { createClock, createWheelGesture, scenes } from "./clock.mjs";
-import { drawScene } from "./motion.mjs";
+import { drawScene, visibleScene } from "./motion.mjs";
 import { setupPanels, setupReader } from "./panels.mjs";
 import { createShrineView } from "./shrine-view.mjs";
+import { createHearthReveal } from "./hearth-reveal.mjs";
 
 const ui = Object.fromEntries([...document.querySelectorAll("[id]")].map((element) => [element.id, element]));
+const internal = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
+  && new URLSearchParams(location.search).has("revision");
+document.documentElement.classList.toggle("internal", internal);
 const seconds = new Intl.NumberFormat("es", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 const formatTime = (ms) => `${seconds.format(ms / 1000)} s`;
 const directions = new Map([
@@ -70,6 +74,25 @@ async function setup() {
   const canvas = ui["scene-canvas"];
   canvas.width = width;
   canvas.height = height;
+  const reveal = internal ? null : createHearthReveal(config.hearthReveal);
+  if (reveal) {
+    // El área del fuego también recibe el puntero. Sus clics siguen abriendo Viajar.
+    const visual = canvas.parentElement;
+    visual.addEventListener("pointermove", event => {
+      if (!reveal.enabled) return;
+      if (event.pointerType !== "mouse" || reducedMotion.matches) {
+        reveal.reset();
+        return;
+      }
+      const bounds = canvas.getBoundingClientRect();
+      reveal.move((event.clientX - bounds.left) * width / bounds.width,
+        (event.clientY - bounds.top) * height / bounds.height);
+    });
+    visual.addEventListener("pointerleave", reveal.leave);
+    visual.addEventListener("pointercancel", reveal.reset);
+    window.addEventListener("blur", reveal.leave);
+    window.addEventListener("resize", reveal.reset);
+  }
   let displayWidth = 0;
   new ResizeObserver(([entry]) => {
     const nextWidth = entry.contentRect.width;
@@ -79,6 +102,7 @@ async function setup() {
     if (!state.running) render(state);
   }).observe(canvas);
   ui.stage.style.setProperty("--viewport-ratio", `${width} / ${height}`);
+  ui.workspace.style.setProperty("--frame-width", `${100 * width / height}dvh`);
   ui.inventory.style.setProperty("--dialog-duration", `${timings.inventory.duration}s`);
   ui.contact.style.setProperty("--dialog-duration", `${timings.contact.duration}s`);
   ui["item-detail"].style.setProperty("--dialog-duration", `${timings.detail.duration}s`);
@@ -188,8 +212,13 @@ async function setup() {
     const { scene, transition, progress, elapsed, duration, playing, inventory } = state;
     const review = state.mode === "review";
     const title = transition ? `${scene.name} → ${transition.to.name}` : scene.name;
+    // T01 conserva el encendido y el ascenso de las chispas en color.
+    const monochrome = !internal && transition?.id !== "T01" && visibleScene(state, timings) === "hoguera";
+    ui.workspace.toggleAttribute("data-monochrome", monochrome);
+    ui.inventory.toggleAttribute("data-hearth", !internal && scene.id === "hoguera" && !transition);
+    const color = reveal?.frame(state, reducedMotion.matches || ui.travel.open);
     if ((!state.consultation || !wasConsulting) && (scene.id !== "archivos" || transition)) {
-      drawScene(canvas, { ...state, reducedMotion: reducedMotion.matches }, config, displayWidth);
+      drawScene(canvas, { ...state, reducedMotion: reducedMotion.matches, monochrome, reveal: color }, config, displayWidth);
     }
     renderLayers(state);
     if (state.consultation) {
@@ -295,6 +324,7 @@ async function setup() {
   }
 
   for (const mode of ["review", "route"]) {
+    if (!internal) continue;
     ui[`mode-${mode}`].addEventListener("click", () => {
       lockGesture();
       act("setMode", mode);
@@ -409,7 +439,8 @@ async function setup() {
   act("setMode", "route");
   ui.workspace.hidden = false;
   ui["load-status"].hidden = true;
-  for (const id of ["mode-route", "mode-review", "open-inventory"]) ui[id].disabled = false;
+  ui["open-inventory"].disabled = false;
+  if (internal) ui["mode-route"].disabled = ui["mode-review"].disabled = false;
 }
 
 setup().catch((error) => {

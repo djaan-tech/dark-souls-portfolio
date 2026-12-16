@@ -1,10 +1,16 @@
 # Portfolio de Daniel Jan · Dark Souls III
 
+## Acabado definitivo · Fase 01
+
+La rama local `feature/acabado-01-inmersion` parte de la fase ASCII conservada en `66f0071`. El [recorrido](http://127.0.0.1:8000/prototype/) ocupa la ventana y ajusta la imagen completa a 16:9 sobre negro. La rueda, las flechas de teclado y los controles discretos del borde inferior permiten avanzar y retroceder.
+
+El [visor interno](http://127.0.0.1:8000/prototype/?revision) conserva el selector Recorrido/Revisión al servir la página en localhost. Es una separación de interfaz, sin autenticación.
+
 **15 de diciembre de 2026 · Producción visual en ASCII dots.** El portfolio se recorre en un visor Canvas 2D. Las seis escenas y los ocho clips del animatic (T01–T07 y retroceso) conservan sus encuadres y tiempos. El acabado de puntos sobre negro está en revisión visual. Quedan pendientes la comprobación en móvil físico y la publicación de una versión estable.
 
 ## Abrir el portfolio
 
-En la rama `feature/ascii-hoguera-t01`, ejecuta desde la raíz del repositorio
+Desde la raíz del repositorio ejecuta
 
 ```sh
 python -m http.server 8000 --bind 127.0.0.1

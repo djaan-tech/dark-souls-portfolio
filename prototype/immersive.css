@@ -1,0 +1,80 @@
+/* El recorrido público comparte el reloj y el lienzo con el visor local. */
+html:not(.internal) {
+  scrollbar-gutter: auto;
+  background: black;
+  overflow: hidden;
+}
+html:not(.internal) body { background: black; }
+html:not(.internal) :is(.topbar, #route-timeline, #review-controls, #review-library) { display: none; }
+html:not(.internal) main.page-width { width: 100%; padding: 0; }
+html:not(.internal) .workspace { height: 100dvh; place-items: center; }
+html:not(.internal) .viewer { width: min(100%, var(--frame-width)); }
+html:not(.internal) .stage {
+  border: none;
+  border-radius: 0;
+  background: black;
+  outline-offset: -3px;
+}
+html:not(.internal) .viewer:has(:is([data-reading="true"], [data-shrine])) { width: 100%; }
+html:not(.internal) .viewer .stage:is([data-reading="true"], [data-shrine]) {
+  height: 100dvh;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+}
+html:not(.internal) .scene-visual { max-width: var(--frame-width); }
+[data-monochrome] :is(#open-inventory, #fire-hotspot, #route-controls, #zone-title) {
+  filter: grayscale(1);
+}
+[data-monochrome] #stage:focus-visible { outline-color: #ddd; }
+[data-monochrome] #fire-hotspot:is(:hover, :focus-visible) {
+  background: transparent;
+  border-color: transparent;
+}
+[data-monochrome] #fire-hotspot:hover span { border-color: #ccc; }
+@media (hover: hover) {
+  #inventory[data-hearth] .dark-sign:hover .sign-icon {
+    opacity: 1;
+    filter: brightness(1.25) drop-shadow(0 0 2px #ffc578) drop-shadow(0 0 6px #ec962aab);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #inventory[data-hearth] .sign-icon { transition: filter .2s ease-out, opacity .2s ease-out; }
+}
+html:not(.internal) #stage #open-inventory {
+  position: fixed;
+  top: max(var(--corner), env(safe-area-inset-top));
+  right: max(var(--corner), env(safe-area-inset-right));
+}
+html:not(.internal) .scene-caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding: 0;
+}
+html:not(.internal) #route-controls {
+  position: fixed;
+  bottom: max(.5rem, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  border: 0;
+  padding: 0;
+  z-index: 12;
+}
+html:not(.internal) .viewer:has([data-shrine], [data-reading="true"]) #route-controls { display: none; }
+html:not(.internal) #route-controls button {
+  background: radial-gradient(ellipse, #000e, transparent 75%);
+  border: 0;
+  color: #dec599;
+  min-width: 3rem;
+  padding: 0;
+  font-size: 0;
+}
+html:not(.internal) #route-controls button span { font: 1.4rem Georgia, serif; margin: 0; }
+html:not(.internal) #route-controls button[aria-disabled="true"] { display: none; }
+html:not(.internal) #route-controls button:is(:hover, :focus-visible) {
+  color: #fff3d4;
+  text-shadow: 0 0 .55rem #efa558;
+}

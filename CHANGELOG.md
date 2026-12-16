@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Changed
+- 2026-12-15. La Hoguera inicial inmersiva conserva las chispas ámbar sobre el plano en blanco y negro. El ratón revela los tonos de `frame1.png` con un radio fijo de 325,33 px sin mover los puntos. La Marca Oscura tiene un aro irregular que se ilumina al pasar el ratón en esta escena.
 - 2026-12-15. El inventario incorpora aficiones, proyectos y certificados de muestra. Contacto enlaza también con el perfil de LinkedIn de Daniel.
 - 2026-12-15. La Marca Oscura pasa junto al título de Inventario en las cinco pestañas. El nuevo anillo de brasas en ASCII dots conserva el acceso por teclado y el regreso a la hoguera de cada zona.
 - 2026-12-15. El espadón de la Herrería queda vertical y el escudo con espadas ocupa la pared de Inventario. Los carteles difuminan el decorado a su paso, también con el puntero o el foco de teclado.

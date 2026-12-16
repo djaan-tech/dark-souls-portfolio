@@ -1,29 +1,45 @@
-import { clamp, random, TAU } from "./motion-primitives.mjs";
+// Silueta de tinta clara sobre el fondo oscuro del inventario.
+// El segundo contorno recorta el centro y las dos llamas que nacen del borde inferior.
+const silhouette = `
+  M120 311
+  Q123 260 135 245 Q124 236 118 207 Q135 237 135 217
+  Q130 200 138 185 C128 149 155 143 140 95
+  C173 134 144 142 158 157 Q158 145 164 141 Q160 157 170 190
+  L184 180 Q194 181 195 175 Q215 161 243 158
+  C241 141 263 139 254 122 Q263 123 254 87
+  C268 113 261 78 268 63 Q266 104 272 119 Q275 129 265 133 Q275 142 275 155
+  Q290 156 300 151 Q314 154 301 128 L316 134 L326 120 Q326 144 335 136
+  Q330 150 339 168 Q366 180 385 200
+  Q405 184 398 146 Q406 155 405 177 Q420 153 414 151
+  C433 162 401 170 420 196 Q428 205 419 215 Q414 220 421 242
+  L419 253 Q426 263 427 292 Q438 285 432 263 Q444 285 427 311
+  Q422 326 427 345 L422 359 L414 364 L408 380
+  Q398 402 385 411 L359 435 L349 438 Q321 457 284 461
+  L276 463 L267 461 Q248 468 229 455 Q153 433 126 345
+  Q115 341 118 325 L110 291 Z
 
-// Trama fija de brasas. La marca no necesita un reloj durante la pausa.
+  M133 312
+  Q132 343 153 379 L160 397 Q193 434 231 445
+  Q235 426 226 413 Q238 417 239 431 Q232 417 242 394
+  Q241 413 254 432 C247 407 282 410 252 340
+  C291 397 255 414 266 438 Q267 425 275 419 Q273 436 292 449
+  Q339 444 377 407 L389 400 Q402 384 395 364 Q391 354 397 338
+  Q395 360 404 355 Q413 339 403 299 L414 321 L417 304 L411 286
+  Q413 269 402 253 L399 238 L389 225 L386 213
+  Q361 188 333 179 L324 180 L304 169 L293 170 Q277 165 260 168
+  L247 171 L238 169 L224 176 L216 176 Q172 191 152 232
+  L146 236 Q146 248 140 254 L142 263 L132 279 L137 289 Z
+
+  M401 226 Q396 214 406 186 Q403 211 406 224 L404 231 Z
+`;
+
 export function drawDarkSign(canvas) {
   const ctx = canvas.getContext("2d");
-  const size = 37;
   ctx.save();
-  ctx.scale(canvas.width / size, canvas.height / size);
-  ctx.translate(size / 2, size / 2 + 1);
-  const colors = ["#9f2d13", "#df4212", "#fc741d", "#ffae3f", "#ffe4a0"];
-  for (let y = -19; y <= 17; y++) {
-    for (let x = -18; x <= 18; x++) {
-      const angle = Math.atan2(y, x);
-      const grain = random(y * size + x);
-      const rim = 11.6 + .35 * Math.sin(5 * angle) + .25 * Math.sin(9 * angle);
-      const distance = Math.hypot(x, y) - rim;
-      const flame = Math.max(0, Math.sin(7 * angle) + .6 * Math.cos(13 * angle));
-      const spread = 2.2 + flame * (1.7 - Math.sin(angle));
-      const heat = clamp(1 - Math.abs(distance) / (distance < 0 ? 1.6 : spread) + .6 * (grain - .5));
-      if (distance > 0 && !heat) continue;
-
-      ctx.fillStyle = heat ? colors[Math.floor(heat * (colors.length - 1))] : "#060505";
-      ctx.beginPath();
-      ctx.arc(x, y, heat ? .22 + .3 * Math.sqrt(heat) : .59, 0, TAU);
-      ctx.fill();
-    }
-  }
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.scale(canvas.width / 442, canvas.height / 442);
+  ctx.translate(-273, -264);
+  ctx.fillStyle = "#ebddbf";
+  ctx.fill(new Path2D(silhouette), "evenodd");
   ctx.restore();
 }

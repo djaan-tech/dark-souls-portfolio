@@ -8,6 +8,22 @@ const shrineStone = ["#343434", "#585858", "#828282", "#adadad", "#d9d9d9", "#f7
 const shrineRadii = [.07, .11, .16, .21, .27, .33];
 const fineGrid = new Set(["santuario", "herreria", "contacto"]);
 
+// La mezcla «color» de Canvas usa estos pesos para mantener la luminosidad.
+const luminance = (r, g, b) => .30 * r + .59 * g + .11 * b;
+const dotLight = [...stone, ...fire].map(hex =>
+  luminance(...[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))));
+
+function dotColor(index, r, g, b) {
+  // Un único factor para los tres canales conserva sus proporciones de frame1.
+  const scale = Math.min(dotLight[index] / luminance(r, g, b), 255 / Math.max(r, g, b));
+  return `rgb(${Math.round(r * scale)},${Math.round(g * scale)},${Math.round(b * scale)})`;
+}
+
+function addDot(path, x, y, radius) {
+  path.moveTo(x + radius, y);
+  path.arc(x, y, radius, 0, Math.PI * 2);
+}
+
 export function dotPainter(canvas) {
   if (!painters.has(canvas)) painters.set(canvas, createPainter(canvas));
   return painters.get(canvas);
@@ -30,12 +46,13 @@ function createPainter(canvas) {
     return ink;
   }
 
-  function paint(ctx, scene, liftAt) {
+  function paint(ctx, scene, liftAt, reveal) {
     const { width, height } = sample;
     const pixels = ink.getImageData(0, 0, width, height).data;
     const dx = W / width;
     const dy = H / height;
     const paths = Array.from({ length: 12 }, () => new Path2D());
+    const colors = reveal ? new Map() : null;
     const fine = fineGrid.has(scene);
     const dotRadii = fine ? shrineRadii : radii;
     ctx.fillStyle = "#000";
@@ -60,16 +77,29 @@ function createPainter(canvas) {
         const level = Math.min(5, Math.floor(Math.sqrt(signal) * 6));
         const radius = Math.min(dx, dy) * (warm ? radii[level] : dotRadii[level]);
         const x = (col + .5) * dx;
-        const dots = paths[level + (warm ? 6 : 0)];
+        const shade = level + (warm ? 6 : 0);
         const cy = liftAt ? y - liftAt(x, y) : y;
-        dots.moveTo(x + radius, cy);
-        dots.arc(x, cy, radius, 0, Math.PI * 2);
+        addDot(paths[shade], x, cy, radius);
+        // Una sola muestra y una sola geometría para las dos paletas.
+        if (reveal && (x - reveal.x) ** 2 + (cy - reveal.y) ** 2 <= (reveal.radius + radius + 1) ** 2) {
+          const color = dotColor(shade, red, green, blue);
+          if (!colors.has(color)) colors.set(color, new Path2D());
+          addDot(colors.get(color), x, cy, radius);
+        }
       }
     }
     for (const [index, color] of [...(fine ? shrineStone : stone), ...fire].entries()) {
       ctx.fillStyle = color;
       ctx.fill(paths[index]);
     }
+    if (colors) return layer => {
+      layer.fillStyle = "#000";
+      layer.fillRect(0, 0, W, H);
+      for (const [color, dots] of colors) {
+        layer.fillStyle = color;
+        layer.fill(dots);
+      }
+    };
   }
 
   return { begin, paint };

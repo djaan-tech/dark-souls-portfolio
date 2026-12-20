@@ -1,6 +1,7 @@
-import { W, H, TAU, clamp, mix, smooth, random, line, rect, backdrop, softLight } from "./motion-primitives.mjs";
+import { W, H, TAU, clamp, mix, smooth, random, line, rect, backdrop, softLight, sparkDot } from "./motion-primitives.mjs";
 import { fires, strike, hearth, hearthTitle, shrine, shop, sparks, contact, readerBackdrop } from "./motion-scenes.mjs";
 import { dotPainter } from "./ascii-dots.mjs";
+import { revealLighting } from "./hearth-reveal.mjs";
 
 const easing = {
   linear: (t) => t,
@@ -47,8 +48,9 @@ function forgeLoop(ctx, time, clip, layers, opacity = 1) {
   shop(ctx, time, hammerLift(phase, clip.loopImpact, clip.loopPeriod), layers, { opacity });
   const burst = (phase - clip.loopImpact) / clip.impactDecay;
   if (burst >= 0 && burst < 1) {
+    layers.flash = (1 - burst) ** 3;
     softLight(ctx, strike.x, strike.y, 98, 76, "#e29c5a", .66 * (1 - burst) ** 3);
-    layers.sparks = display => sparks(display, burst, 32, 217, .88, 233, opacity);
+    layers.fireSparks = display => sparks(display, burst, 32, 217, .88, 233, opacity, layers.referencePalette);
   }
 }
 
@@ -76,7 +78,7 @@ function sceneAt(ctx, scene, time, config, layers, opacity = 1) {
   }
 }
 
-function airborneEmbers(ctx, fire, time, clip, cameraY, alpha, dots = false) {
+function airborneEmbers(ctx, fire, time, clip, cameraY, alpha, dots = false, illuminate = false) {
   ctx.save();
   for (let i = 0; i < 110; i += 1) {
     const start = mix(clip.ignition[0], clip.burst[1], random(i + 8) ** .42);
@@ -91,11 +93,9 @@ function airborneEmbers(ctx, fire, time, clip, cameraY, alpha, dots = false) {
     const color = i % 4 === 1 ? "#ffe5b2" : "#e2944f";
     const width = .6 + random(i + .4) * 2.3;
     if (dots) {
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(x, y, .9 + width * .62, 0, TAU);
-      ctx.fill();
+      sparkDot(ctx, x, y, .9 + width * .62, color, illuminate, i % 4 === 1);
       if (length > 5) {
+        ctx.fillStyle = color;
         ctx.globalAlpha *= .56;
         ctx.beginPath();
         ctx.arc(x + drift * .009, y + length * .53, .6 + width * .31, 0, TAU);
@@ -126,7 +126,8 @@ function followEmbers(ctx, scene, sourceTime, time, clip, curves, layers) {
     const y = cameraY + shake * Math.cos(time * 40) * 1.5;
     const titleOpacity = 1 - progress(time, [ignition[0], burst[1]], curves.camera);
     ctx.translate(x, y);
-    hearth(ctx, scene, sourceTime + time, 1 + .26 * flicker + 1.7 * eruption, layers ? 0 : titleOpacity, layers);
+    hearth(ctx, scene, sourceTime + time, 1 + .26 * flicker + 1.7 * eruption, layers ? 0 : titleOpacity, layers, opacity);
+    if (layers) layers.fireOffset = { x, y };
     if (titleOpacity > 0) layers?.title(scene, titleOpacity * opacity, x, y);
     ctx.restore();
   }
@@ -163,9 +164,10 @@ function forgeImpact(ctx, time, event, index, clip, curve, layers) {
   const age = (time - event) / clip.impactDecay;
   if (age < 0 || age >= 1) return;
   const flash = 1 - curve(age);
+  layers.flash = flash;
   softLight(ctx, strike.x, strike.y, 73 + index * 75, 58 + index * 55, "#e69c56", flash * (.53 + index * .21));
   softLight(ctx, strike.x, strike.y - 2, 23 + index * 8, 15 + index * 7, "#ffebaa", flash);
-  layers.sparks = display => sparks(display, age, 17 + 27 * index, 165 + 125 * index, .8 + .17 * index, 323 + 300 * index);
+  layers.fireSparks = display => sparks(display, age, 17 + 27 * index, 165 + 125 * index, .8 + .17 * index, 323 + 300 * index, 1, layers.referencePalette);
 }
 
 function shrineToForge(ctx, sourceTime, time, clip, curves, layers) {
@@ -276,7 +278,7 @@ export function drawScene(canvas, state, config, displayWidth) {
   const time = elapsed / 1000;
   const artwork = visibleScene(state, config.transitions);
   const painter = artwork === "archivos" ? null : dotPainter(canvas);
-  const ctx = painter ? painter.begin(displayWidth, artwork) : display;
+  const ctx = painter ? painter.begin(displayWidth, artwork, state.nativeGrid) : display;
   const layers = painter ? { displayWidth, breathing: state.reducedMotion ? null : config.breathing } : null;
   if (layers) {
     layers.referencePalette = state.monochrome;
@@ -326,30 +328,32 @@ export function drawScene(canvas, state, config, displayWidth) {
   if (painter) {
     display.save();
     display.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
-    const colorDots = painter.paint(display, artwork, layers.liftAt, state.reveal);
+    const lit = state.monochrome && (artwork === "santuario" || artwork === "herreria");
+    painter.paint(display, artwork, layers.liftAt, state.reveal, lit, layers.fireOffset);
     layers.figures?.(display);
-    layers.sparks?.(display);
     layers.signal?.(display);
+    const title = layers.titleFrame;
+    if (title) {
+      display.save();
+      display.translate(title.x, title.y);
+      hearthTitle(display, title.id, title.opacity);
+      display.restore();
+    }
+    if (lit) layers.reflections?.(display);
+    if (state.monochrome) revealLighting(display, state.reveal);
+    // Solo las chispas de las hogueras y los golpes cruzan la capa gris.
+    if (layers.fireSparks) {
+      display.save();
+      if (layers.fireOffset) display.translate(layers.fireOffset.x, layers.fireOffset.y);
+      layers.fireSparks(display);
+      display.restore();
+    }
     if (layers.embers) {
       const { scene: source, clip, cameraY, opacity } = layers.embers;
-      airborneEmbers(display, fires[source], time, clip, cameraY, opacity, true);
-    }
-    const { titleFrame } = layers;
-    if (titleFrame) {
-      display.translate(titleFrame.x, titleFrame.y);
-      hearthTitle(display, titleFrame.id, titleFrame.opacity);
-    }
-    if (state.monochrome) {
-      // Quita la saturación del plano completo, incluidos título y brasas.
-      display.globalCompositeOperation = "saturation";
-      rect(display, "#000", 0, 0, W, H);
-      display.globalCompositeOperation = "source-over";
-      state.reveal?.paint(display, color => {
-        colorDots(color);
-        if (titleFrame) hearthTitle(color, titleFrame.id, titleFrame.opacity);
-      });
-      layers.hearthSparks?.(display);
+      airborneEmbers(display, fires[source], time, clip, cameraY, opacity, true, state.monochrome);
     }
     display.restore();
+  } else if (state.monochrome) {
+    revealLighting(display, null);
   }
 }

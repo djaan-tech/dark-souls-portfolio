@@ -187,7 +187,7 @@ const guardianRows = [
 const figureLight = ["", "#585858", "#919191", "#aaa", "#ccc", "#eee", "#fff"];
 const figureRadii = [0, 1.15, 1.39, 1.53, 1.61, 1.73, 1.92];
 
-function dotFigure(rows, pitch) {
+function dotFigure(rows, pitch, materialAt) {
   function shadow(ctx, x, y) {
     for (const [row, [offset, cells]] of rows.entries()) {
       for (const span of cells.matchAll(/[^.]+/g)) {
@@ -199,7 +199,7 @@ function dotFigure(rows, pitch) {
 
   // Sampling the dots through the room grid would merge details as the
   // knight moves. Draw them at canvas resolution after the shadow pass.
-  function dots(ctx, x, y, visibility, inhale) {
+  function dots(ctx, x, y, visibility, inhale, colored) {
     ctx.save();
     for (const [row, [offset, cells]] of rows.entries()) {
       const lift = inhale * smooth(clamp((20 - row) / 11));
@@ -210,7 +210,8 @@ function dotFigure(rows, pitch) {
         const light = Number(cells[i]);
         if (!light) continue;
         const cx = x + (offset + i - .5) * pitch * (1 + expansion * .025);
-        ctx.fillStyle = figureLight[light];
+        const tones = colored ? materialAt(row, offset + i - .5) : figureLight;
+        ctx.fillStyle = tones[light];
         ctx.beginPath();
         ctx.arc(cx, cy, figureRadii[light], 0, Math.PI * 2);
         ctx.fill();
@@ -222,8 +223,28 @@ function dotFigure(rows, pitch) {
   return { shadow, dots };
 }
 
-export const standingKnight = dotFigure(knightRows, 4.5);
-export const guardian = dotFigure(guardianRows, 4.7);
+// Las coordenadas pertenecen a la pose, antes de respirar o deslizarse.
+const plate = ["", "#475574", "#576f9a", "#7093bf", "#94b6da", "#bed9ed", "#edf5ff"];
+const brass = ["", "#76522d", "#a16d39", "#c1894c", "#d9a865", "#f0c27e", "#ffe7ad"];
+const hide = ["", "#663d2e", "#945133", "#ae6a45", "#ca8250", "#ea9e62", "#ffd497"];
+const skin = ["", "#914d47", "#b56355", "#c97f68", "#e29c7b", "#f8b799", "#ffdac0"];
+const robe = ["", "#532d4a", "#803957", "#a94e71", "#c6667c", "#e88893", "#ffc2aa"];
+
+export const standingKnight = dotFigure(knightRows, 4.5, (row, x) => {
+  if (row < 7) return brass;                         // Casco
+  if (row > 20 && x > 8) return plate;               // Espada
+  if (x < -5 || row === 18 || row > 33) return hide;
+  if (row === 7 || row === 20 || (row < 13 && x > 4)) return brass;
+  return plate;
+});
+
+export const guardian = dotFigure(guardianRows, 4.7, (row, x) => {
+  if (row === 4 && Math.abs(x) < 2) return plate;    // Venda
+  if ((row === 5 || row === 6) && Math.abs(x) < 2) return skin;
+  if (row >= 17 && row <= 19 && Math.abs(x) < 3) return skin;
+  if (row === 11 || row === 35) return brass;
+  return robe;
+});
 
 const shrineSprites = new WeakMap();
 const figureOrigin = { x: 68, y: 180 };

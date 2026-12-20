@@ -65,21 +65,71 @@ function stipple(dots, size, angle = 0, projection = 1) {
   return path;
 }
 
-function makePaths(size) {
+// Coordenadas locales de cada articulación. La piel, las manoplas y el
+// martillo conservan sus propios reflejos al inclinarse el herrero.
+function forgeTones(ctx) {
+  function shade(x, y, endX, endY, stops) {
+    const gradient = ctx.createLinearGradient(x, y, endX, endY);
+    for (const [stop, hex] of stops) gradient.addColorStop(stop, hex);
+    return gradient;
+  }
+  return {
+    chest: shade(150, 182, 267, 234, [[0, "#ffe4bc"], [.28, "#d88969"], [.68, "#b56652"], [1, "#f3af93"]]),
+    hair: shade(143, 206, 243, 128, [[0, "#ebb992"], [.38, "#fff5db"], [.72, "#e1ded4"], [1, "#b1aaa1"]]),
+    beard: shade(146, 205, 217, 242, [[0, "#ffdeaa"], [.46, "#e5e3d8"], [.78, "#bcb6af"], [1, "#e8d3bf"]]),
+    arm: shade(77, 165, 139, 188, [[0, "#e7946a"], [.48, "#ffba8d"], [1, "#b96655"]]),
+    forearm: shade(106, 98, 63, 168, [[0, "#8d5041"], [.38, "#c07a5f"], [.70, "#ecac85"], [1, "#ffcd96"]]),
+    support: shade(266, 203, 260, 374, [
+      [0, "#ffcfaf"], [.25, "#d28768"], [.50, "#ecaa85"], [.62, "#995346"], [.83, "#cd8666"], [1, "#ffce95"],
+    ]),
+    grip: shade(56, 96, 163, 54, [[0, "#eb9551"], [.65, "#b56839"], [1, "#e9ab6a"]]),
+    glove: shade(91, 62, 126, 91, [[0, "#daac7b"], [.55, "#75412c"], [1, "#af7348"]]),
+    hammer: shade(148, 42, 181, 73, [[0, "#afcae2"], [.32, "#657aa6"], [.74, "#d4edff"], [1, "#ffcf90"]]),
+    waist: shade(186, 270, 195, 366, [[0, "#f5b088"], [.36, "#c47954"], [.47, "#81525a"], [.68, "#cc8b56"], [1, "#f0ac62"]]),
+    legs: shade(186, 388, 191, 528, [[0, "#efb877"], [.43, "#bc886c"], [.54, "#725042"], [1, "#ad8868"]]),
+    anvil: shade(183, 368, 183, 539, [
+      [0, "#ffb54f"], [.08, "#ffd896"], [.18, "#acbfd2"], [.42, "#7587ac"], [.75, "#c3d6e3"], [1, "#ab7e68"],
+    ]),
+    work: shade(115, 370, 211, 370, [[0, "#ff531b"], [.55, "#fff4b1"], [1, "#ff7020"]]),
+  };
+}
+
+function materialAt(name, x, y) {
+  if (name === "grip") {
+    if (x >= 143 && y < 28 + (x - 142) * 2.8) return "hammer";
+    if (x >= 92 && x <= 125 && y >= 59) return "glove";
+  }
+  if (name === "chest") {
+    if (y < 151 || (x > 212 && y < 204) || (x < 158 && y < 191)) return "hair";
+    if (y >= 188 && Math.abs(x - 189) < 54 - (y - 188) * .32) return "beard";
+  }
+  return name;
+}
+
+function makePaths(size, tones) {
   const parts = {};
   for (const [name, dots] of Object.entries(points)) {
-    parts[name] = { path: stipple(dots, size), dots, size, mask: masks[name] && new Path2D(masks[name]) };
+    const groups = new Map();
+    for (let i = 0; i < dots.length; i += 3) {
+      const tone = tones?.[materialAt(name, dots[i], dots[i + 1])];
+      if (!groups.has(tone)) groups.set(tone, []);
+      groups.get(tone).push(dots[i], dots[i + 1], dots[i + 2]);
+    }
+    const grains = Array.from(groups, ([tone, points]) => ({ tone, points, path: stipple(points, size) }));
+    parts[name] = { grains, size, mask: masks[name] && new Path2D(masks[name]) };
   }
   return parts;
 }
 
-function draw(ctx, part, colour = "#f7f7f7", path = part.path) {
+function draw(ctx, part, colour = "#f7f7f7", angle = 0, projection = 1) {
   if (part.mask) {
     ctx.fillStyle = "#000";
     ctx.fill(part.mask);
   }
-  ctx.fillStyle = colour;
-  ctx.fill(path);
+  for (const { tone, points, path } of part.grains) {
+    ctx.fillStyle = tone ?? colour;
+    ctx.fill(projection === 1 ? path : stipple(points, part.size, angle, projection));
+  }
 }
 
 function joint(ctx, part, pivot, centre, angle, projection = 1, clearance = 0) {
@@ -96,8 +146,7 @@ function joint(ctx, part, pivot, centre, angle, projection = 1, clearance = 0) {
     ctx.lineWidth = clearance / projection;
     ctx.stroke(part.mask);
   }
-  const path = projection === 1 ? part.path : stipple(part.dots, part.size, angle, projection);
-  draw(ctx, part, "#fff", path);
+  draw(ctx, part, "#fff", angle, projection);
   ctx.restore();
 }
 
@@ -123,10 +172,11 @@ function figure(ctx, parts, t) {
 
 const paths = new Map();
 
-export function smith(ctx, lift, { opacity, introImpact, radius, displayWidth }, strike) {
+export function smith(ctx, lift, { opacity, introImpact, radius, displayWidth, colored }, strike) {
   const size = displayWidth < 570 ? 1.16 : 1.04;
-  if (!paths.has(size)) paths.set(size, makePaths(size));
-  const parts = paths.get(size);
+  const key = `${size}-${colored ? "forge" : "grey"}`;
+  if (!paths.has(key)) paths.set(key, makePaths(size, colored ? forgeTones(ctx) : null));
+  const parts = paths.get(key);
   ctx.save();
   if (radius !== undefined) {
     ctx.beginPath();

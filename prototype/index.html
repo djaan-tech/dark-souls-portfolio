@@ -10,7 +10,35 @@
   <link rel="stylesheet" href="./shrine.css">
   <link rel="stylesheet" href="./shrine-hotspots.css">
   <link rel="stylesheet" href="./immersive.css">
-  <script type="module" src="./app.mjs"></script>
+  <!-- La versión de la página no invalida por sí sola los módulos importados. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "./clock.mjs": "./clock.mjs?v=archivos-2",
+      "./motion.mjs": "./motion.mjs?v=archivos-2",
+      "./shrine-view.mjs": "./shrine-view.mjs?v=archivos-2",
+      "./hearth-reveal.mjs": "./hearth-reveal.mjs?v=archivos-2",
+      "./panels.mjs": "./panels.mjs?v=archivos-2",
+      "./motion-primitives.mjs": "./motion-primitives.mjs?v=archivos-2",
+      "./motion-scenes.mjs": "./motion-scenes.mjs?v=archivos-2",
+      "./dark-sign.mjs": "./dark-sign.mjs?v=archivos-2",
+      "./ascii-dots.mjs": "./ascii-dots.mjs?v=piedra-3",
+      "./shrine-dots.mjs": "./shrine-dots.mjs?v=archivos-2",
+      "./motion-figures.mjs": "./motion-figures.mjs?v=archivos-2",
+      "./forge-decor.mjs": "./forge-decor.mjs?v=archivos-2",
+      "./archive-hall.mjs": "./archive-hall.mjs?v=archivos-2",
+      "./smith.mjs": "./smith.mjs?v=archivos-2",
+      "./smith-points.mjs": "./smith-points.mjs?v=archivos-2"
+    }
+  }
+  </script>
+  <script type="module">
+    import("./app.mjs?v=archivos-2").catch(error => {
+      console.error(error);
+      document.getElementById("load-status").textContent =
+        "No se pudo cargar el visor. Recarga la página para volver a intentarlo.";
+    });
+  </script>
 </head>
 <body>
   <header id="topbar" class="topbar">

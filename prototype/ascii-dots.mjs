@@ -1,4 +1,5 @@
 import { W, H, clamp } from "./motion-primitives.mjs";
+import { archiveTint } from "./archive-hall.mjs";
 
 const painters = new WeakMap();
 const stone = ["#4c5054", "#62676d", "#7d8288", "#a0a4a8", "#c5c6c4", "#ece9e1"];
@@ -8,15 +9,68 @@ const shrineStone = ["#343434", "#585858", "#828282", "#adadad", "#d9d9d9", "#f7
 const shrineRadii = [.07, .11, .16, .21, .27, .33];
 const fineGrid = new Set(["santuario", "herreria", "contacto"]);
 
-// La mezcla «color» de Canvas usa estos pesos para mantener la luminosidad.
+// Seis valores por material, del fondo al reflejo. Los tonos claros aún
+// tienen margen para distinguir acero, piedra, tapicería y fuego.
+const slate = ["#3b414e", "#505a6c", "#6a778d", "#8c9caf", "#b3c2cf", "#dbe4eb"];
+const flagstone = ["#433e38", "#60594f", "#82786b", "#aca091", "#cfc3b1", "#efe6d6"];
+const iron = ["#3c475f", "#536988", "#708ab1", "#8baed9", "#b4d6ef", "#e3f7ff"];
+const brick = ["#513744", "#805053", "#a86a60", "#c48b75", "#dda58a", "#f7c5a1"];
+const velvet = ["#643747", "#874057", "#a45563", "#bb6d71", "#d99388", "#ffd0ab"];
+const ash = ["#42424d", "#615f67", "#817f87", "#9f9ba1", "#c0bcbf", "#e9e3e0"];
+const bronze = ["#74412e", "#a35b36", "#c87b43", "#e69856", "#ffbd75", "#ffda99"];
+const ember = ["#ac3419", "#d94618", "#ff6621", "#ff9136", "#ffb957", "#ffdd89"];
+const brass = ["#83552a", "#aa6b2b", "#d5953e", "#f0ac49", "#ffc465", "#ffe29b"];
+const oak = ["#743c26", "#96502b", "#b86434", "#d47a40", "#e59158", "#ffb773"];
+const enamel = ["#732138", "#9d2844", "#bc3853", "#de495b", "#f17576", "#ffa889"];
+
+export const shrineMaterials = { flagstone, bronze, brass };
+
+function litMaterial(scene, level, r, g, b, x, y) {
+  if (scene === "santuario") {
+    if (r > 140 && r - b > 35) return g > 120 ? "#fff2cc" : "#ffd286";
+    if (r - g > 12 && b >= g) return velvet[level];
+    if (g - b > 16 && r - g > 6) return brass[level];
+    if (r - b > 23) return bronze[level];
+    if (y >= 576) return flagstone[level];
+    if (r - g >= 5 && b >= g - 2) return velvet[level];
+    return b - r > 3 ? slate[level] : ash[level];
+  }
+  // En las paredes laterales distinguimos el esmalte, los remaches y la
+  // madera del hierro. La llama y el destello del yunque ocupan el centro.
+  if (x < 350 || x > 790) {
+    if (r - g > 10 && b >= g - 3) return enamel[level];
+    if (g - b > 8 && g - b >= (r - g) * .85) return brass[level];
+    if (r - g > 10 && r > b) return oak[level];
+  }
+  if (r > 96 && r - b > 31) {
+    if (r > 172 && g > 126) return "#fff0bc";
+    return ember[Math.min(level, Math.max(0, Math.floor((r - 87) / 17)))];
+  }
+  if (r - b > 15 && r - g > 9) return bronze[level];
+  // El enlosado comienza en la última hilada. Los hierros laterales del
+  // decorado se dibujan en gris puro y se apoyan delante de las losas.
+  if (y >= 510 && (b !== r || Math.abs(x - 640) < 150 || y > 620)) return flagstone[level];
+  // Las herramientas son grises puros en el dibujo de muestreo. Así
+  // conservan el metal al cambiar de posición con el ancho del visor.
+  if (r === g && g === b) return iron[level];
+  return b - r > 6 ? slate[level] : brick[level];
+}
+
+// Pesos de luminosidad de la composición de saturación de Canvas.
 const luminance = (r, g, b) => .30 * r + .59 * g + .11 * b;
 const dotLight = [...stone, ...fire].map(hex =>
   luminance(...[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))));
 
-function dotColor(index, r, g, b) {
-  // Un único factor para los tres canales conserva sus proporciones de frame1.
-  const scale = Math.min(dotLight[index] / luminance(r, g, b), 255 / Math.max(r, g, b));
-  return `rgb(${Math.round(r * scale)},${Math.round(g * scale)},${Math.round(b * scale)})`;
+// Recupera el croma de los materiales apagados de frame1 sin saturar las llamas.
+export function hearthDotColor(index, r, g, b, target = dotLight[index]) {
+  const light = Math.max(1, luminance(r, g, b));
+  const high = Math.max(r, g, b), low = Math.min(r, g, b);
+  // Limita el exceso de naranja de las superficies bañadas por el fuego.
+  const warm = clamp(((r - b) / light - .58) / .42);
+  const boost = 1 + Math.max(0, target / light - 1) * (1 - .76 * warm);
+  const gain = Math.min(3, boost, (255 - target) / (high - light || 1), target / (light - low || 1));
+  const tint = channel => Math.round(target + (channel - light) * gain);
+  return `rgb(${tint(r)},${tint(g)},${tint(b)})`;
 }
 
 function addDot(path, x, y, radius) {
@@ -24,21 +78,48 @@ function addDot(path, x, y, radius) {
   path.arc(x, y, radius, 0, Math.PI * 2);
 }
 
+// Las ilustraciones de estos materiales usan grises para fijar el relieve.
+// Recupera su tono solo en la subcapa, sin tocar el umbral ni el tamaño.
+function materialColor(scene, shade, r, g, b) {
+  if (scene === "contacto" && Math.max(r, g, b) - Math.min(r, g, b) <= 6) [r, g, b] = [54, 49, 44];
+  if (scene === "contacto" && shade < shrineStone.length) {
+    return hearthDotColor(shade, r, g, b, parseInt(shrineStone[shade].slice(1, 3), 16));
+  }
+  return hearthDotColor(shade, r, g, b);
+}
+
 export function dotPainter(canvas) {
   if (!painters.has(canvas)) painters.set(canvas, createPainter(canvas));
   return painters.get(canvas);
 }
 
+// Paso entero y origen centrado para que todos los puntos caigan en la
+// misma fracción del píxel físico, independientemente del zoom del navegador.
+export function pixelGrid(width, height, desiredColumns) {
+  const pitch = Math.max(1, Math.round(width / desiredColumns));
+  const columns = Math.max(1, Math.round(width / pitch));
+  const rows = Math.max(1, Math.round(height / pitch));
+  const start = (size, count) => Math.floor((size - (count - 1) * pitch) / 2) + .5;
+  return { columns, rows, pitch, x: start(width, columns), y: start(height, rows) };
+}
+
+export function dotColumns(displayWidth, scene) {
+  const fine = fineGrid.has(scene);
+  const step = fine ? 68 : 80;
+  const minimum = fine ? 144 : 112;
+  const maximum = fine ? 288 : 256;
+  return displayWidth > 0 ? Math.max(minimum, Math.min(maximum, Math.round(displayWidth / step) * 16)) : 224;
+}
+
 function createPainter(canvas) {
   const sample = canvas.ownerDocument.createElement("canvas");
   const ink = sample.getContext("2d", { alpha: false, willReadFrequently: true });
-  function begin(displayWidth, scene) {
-    const fine = fineGrid.has(scene);
-    const step = fine ? 68 : 80;
-    const minimum = fine ? 144 : 112;
-    const maximum = fine ? 288 : 256;
-    const columns = displayWidth > 0 ? Math.max(minimum, Math.min(maximum, Math.round(displayWidth / step) * 16)) : 224;
-    const rows = Math.round(columns * H / W);
+  let grid;
+  function begin(displayWidth, scene, nativeGrid) {
+    const desired = dotColumns(displayWidth, scene);
+    grid = nativeGrid ? pixelGrid(canvas.width, canvas.height, desired) : null;
+    const columns = grid?.columns ?? desired;
+    const rows = grid?.rows ?? Math.round(columns * H / W);
     if (sample.width !== columns || sample.height !== rows) {
       sample.width = columns;
       sample.height = rows;
@@ -46,20 +127,22 @@ function createPainter(canvas) {
     return ink;
   }
 
-  function paint(ctx, scene, liftAt, reveal) {
+  function paint(ctx, scene, liftAt, reveal, lit = false, offset) {
     const { width, height } = sample;
     const pixels = ink.getImageData(0, 0, width, height).data;
-    const dx = W / width;
-    const dy = H / height;
-    const paths = Array.from({ length: 12 }, () => new Path2D());
-    const colors = reveal ? new Map() : null;
+    const dx = grid ? grid.pitch * W / canvas.width : W / width;
+    const dy = grid ? grid.pitch * H / canvas.height : H / height;
+    const x0 = grid ? grid.x * W / canvas.width : dx / 2;
+    const y0 = grid ? grid.y * H / canvas.height : dy / 2;
+    const paths = new Map();
     const fine = fineGrid.has(scene);
+    const palette = [...(fine ? shrineStone : stone), ...fire];
     const dotRadii = fine ? shrineRadii : radii;
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, W, H);
 
     for (let row = 0; row < height; row += 1) {
-      const y = (row + .5) * dy;
+      const y = y0 + row * dy;
       for (let col = 0; col < width; col += 1) {
         const index = (row * width + col) * 4;
         const red = pixels[index], green = pixels[index + 1], blue = pixels[index + 2];
@@ -76,30 +159,32 @@ function createPainter(canvas) {
 
         const level = Math.min(5, Math.floor(Math.sqrt(signal) * 6));
         const radius = Math.min(dx, dy) * (warm ? radii[level] : dotRadii[level]);
-        const x = (col + .5) * dx;
+        const x = x0 + col * dx;
         const shade = level + (warm ? 6 : 0);
         const cy = liftAt ? y - liftAt(x, y) : y;
-        addDot(paths[shade], x, cy, radius);
-        // Una sola muestra y una sola geometría para las dos paletas.
-        if (reveal && (x - reveal.x) ** 2 + (cy - reveal.y) ** 2 <= (reveal.radius + radius + 1) ** 2) {
-          const color = dotColor(shade, red, green, blue);
-          if (!colors.has(color)) colors.set(color, new Path2D());
-          addDot(colors.get(color), x, cy, radius);
+        let inkColor = palette[shade];
+        if (lit) {
+          inkColor = litMaterial(scene, level, red, green, blue, x, cy);
+        } else if (reveal && (x - reveal.x) ** 2 + (cy - reveal.y) ** 2 <= (reveal.radius + radius + 1) ** 2) {
+          if (scene === "hoguera-archivos" && !warm) {
+            // Sigue la cámara de T07 en las coordenadas del dibujo original.
+            const u = (col + .5) * W / width - (offset?.x ?? 0);
+            const v = (row + .5) * H / height - (offset?.y ?? 0);
+            const [r, g, b] = archiveTint(canvas.ownerDocument, u, v);
+            const heat = clamp((red - blue) / 72);
+            inkColor = hearthDotColor(shade, r + 38 * heat, g + 9 * heat, b - 8 * heat);
+          } else {
+            inkColor = materialColor(scene, shade, red, green, blue);
+          }
         }
+        if (!paths.has(inkColor)) paths.set(inkColor, new Path2D());
+        addDot(paths.get(inkColor), x, cy, radius);
       }
     }
-    for (const [index, color] of [...(fine ? shrineStone : stone), ...fire].entries()) {
+    for (const [color, dots] of paths) {
       ctx.fillStyle = color;
-      ctx.fill(paths[index]);
+      ctx.fill(dots);
     }
-    if (colors) return layer => {
-      layer.fillStyle = "#000";
-      layer.fillRect(0, 0, W, H);
-      for (const [color, dots] of colors) {
-        layer.fillStyle = color;
-        layer.fill(dots);
-      }
-    };
   }
 
   return { begin, paint };

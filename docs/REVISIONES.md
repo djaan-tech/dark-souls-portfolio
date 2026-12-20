@@ -1,5 +1,59 @@
 # Registro de revisiones
 
+## Grandes Archivos y brillo de las chispas
+
+El mapa de color de la biblioteca comparte la geometría de los libros, estantes y pilares con la trama original. La cámara desplaza ambas capas juntas al abrir el lector. Los fundidos de entrada y regreso de Trayectoria recuperan el ámbar sobre negro. Las chispas de las hogueras y el martillo comparten el núcleo claro y el halo corto.
+
+En Chromium a 1158 × 901 se revisaron las dos estanterías, el suelo y la entrada al lector. En el recorrido público se comprobó el brillo durante el negro en ambos sentidos entre el Santuario y Trayectoria y la vuelta a gris al terminar.
+
+## Chispas sobre la capa gris y ajuste de materiales
+
+Las chispas de las dos hogueras y del martillo son la única excepción al blanco y negro fuera del puntero. Las llamas, las velas de Trayectoria, el resplandor del yunque y las partículas de Contacto siguen dentro de la máscara. Las losas usan grises cálidos y la piel del herrero conserva tonos naturales durante el golpe.
+
+En Chromium a 1158 × 901 se compararon las dos hogueras, los tres golpes de entrada y un golpe del bucle con sus partículas aisladas. Sin el puntero sobre el dibujo, todos los píxeles en color coincidieron con las chispas. Entre golpes la Herrería quedó en gris.
+
+## Blanco y negro en todo el recorrido inmersivo
+
+La capa superior queda en escala de grises en los cinco escenarios, las transiciones y Trayectoria. Este criterio sustituye los anteriores sobre color ambiental y chispas permanentes. El ratón revela los materiales, las figuras, las llamas y sus reflejos dentro del mismo círculo. La máscara puede moverse y apagarse incluso con T02 detenido mediante la rueda.
+
+En Chromium a 1158 × 901 se comprobaron las cinco escenas, las siete velas y una ficha seleccionada. Las capturas completas en reposo tenían los tres canales RGB iguales en todos los píxeles. Al pasar el ratón por los personajes, las velas y los objetos, el color quedó dentro del círculo. También se midieron 27 fotogramas de las ocho transiciones en reposo, incluidos los tres impactos de la fragua.
+
+## Continuidad entre el Santuario y Trayectoria
+
+El mapa de velas utilizaba la máscara monocroma de la Hoguera y un tinte azul uniforme. Ahora comparte con el Santuario la iluminación bajo el cursor, el paso de la trama y la paleta de piedra y metales. Las velas proyectan reflejos sobre los puntos de las losas. Formación conserva el azul y Experiencia el ámbar.
+
+En Chromium a 1158 × 901 se compararon el reposo, el paso del puntero y la ficha abierta. Se verificaron las siete descripciones, la conservación de la selección tras abrir Inventario y los fundidos con chispas al entrar y volver con la rueda.
+
+## Materiales de los objetos y personajes
+
+El Santuario y la Herrería conservan más color al retirar el puntero. Los tronos, los escudos, las armas, las herramientas, los lingotes y el barril distinguen telas, esmalte, latón, madera y acero. La armadura, la espada, la túnica y las manos toman sus colores de la posición de cada punto dentro de la figura. La barba, el pelo, la piel, la manopla y el martillo del herrero siguen las transformaciones de sus respectivas articulaciones.
+
+Se revisaron ambos lados de los dos escenarios y la figura central del herrero en Chromium a 1158 × 901. Los detalles de esmalte y latón son una interpretación artística. Queda pendiente la valoración de Daniel.
+
+## Iluminación del Santuario y la Herrería
+
+Se usaron como referencias de luz y color `01_santuario_original.webp`, `herrero.jpg` y `herrero2.jpg`. El recorrido deja una pequeña parte del color en reposo y muestra la paleta completa bajo el cursor. La máscara reduce la saturación hacia el exterior, conservando el brillo propio de cada material en los puntos más claros.
+
+El Santuario combina pizarra azul, tronos granate y reflejos que fluctúan con las velas. En Herrería, el cabello plateado, la piel, los guantes y el acero tienen degradados ligados a la postura. Los reflejos del yunque siguen los impactos del reloj. Se comprobaron los dos planos en reposo y con el cursor a 1158 × 901 en Chromium, además del negro de los ocho clips. La valoración artística queda pendiente.
+
+## Color interactivo en todos los planos ASCII
+
+En `feature/arte-02-color-recorrido`, el radio y los fundidos de la Hoguera acompañan las ilustraciones y los clips del recorrido. La subcapa recupera los tonos de los arcos y las figuras del Santuario, el hierro y el cuero de la Herrería, las losas de Contacto y la madera de Grandes Archivos. En Trayectoria, el reloj de la consulta controla la máscara sobre la piedra y los hilos. Las siete luces mantienen su código de color.
+
+El lector, los diálogos y el visor de revisión conservan su presentación. En Chromium se recorrieron los cinco escenarios y el mapa a 1158 × 901. Se comprobó el aumento de píxeles con color al mover el ratón, la apertura de una ficha y de Contacto, el viaje a Grandes Archivos y el regreso desde el lector. Pendiente de valoración visual de Daniel.
+
+## Nitidez a pantalla completa y color de la Hoguera
+
+La trama del recorrido se dibuja a la resolución física del lienzo. Los centros de los puntos mantienen un paso entero de píxeles para evitar bandas al escalar. La máscara del puntero comparte esa resolución y se superpone sin interpolación adicional. El visor de revisión conserva el lienzo de 1280 × 720.
+
+La subcapa recupera contraste cromático en la tela, el cuero y la piedra. Se limita la ganancia en los reflejos anaranjados del fuego. Se mantienen los matices de `frame1.png`, la luminosidad de la trama, las chispas y el radio del puntero.
+
+En Chromium se compararon capturas a 1158 × 901 y 1920 × 1080. En una superficie de prueba uniforme, todas las columnas interiores de puntos sumaron la misma intensidad de verde a esas dos resoluciones y al 125 % de escala en la primera. Queda pendiente verlo en el monitor de Daniel.
+
+## Paleta de la subcapa de la Hoguera
+
+Tras una prueba en azul pizarra, Daniel indicó usar la paleta de `frame1.png`. Se midieron la columna izquierda (#332b22), la derecha (#1f1f20), la tela (#2a3835), el cuero (#40291f) y la llama (#ffd093). La subcapa conserva las diferencias de color del dibujo continuo al ajustar la luminosidad a la de cada punto. Si un canal supera el rango disponible se reduce la saturación sin cambiar el matiz. Se mantienen la máscara, el reloj, las chispas y el plano monocromo en reposo.
+
 ## Sexta prueba de la Hoguera · 15 de diciembre de 2026
 
 Daniel pidió un radio fijo y un 140 % más de superficie de color. La referencia elegida es el máximo de la quinta prueba. Multiplicar los 210 px anteriores por la raíz cuadrada de 2,4 da 325,33 px en el plano de 1280 × 720. La máscara conserva el borde suave y sigue al ratón sin medir su velocidad. Solo cambia la opacidad al entrar y salir del lienzo. Se mantienen las chispas ámbar y el alcance de la prueba en la primera Hoguera inmersiva.

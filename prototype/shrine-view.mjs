@@ -1,4 +1,4 @@
-import { W, H, TAU, clamp, smooth, random } from "./motion-primitives.mjs";
+import { W, H, clamp, smooth, random, sparkDot } from "./motion-primitives.mjs";
 import { drawLights } from "./shrine-dots.mjs";
 
 // Coordinates on the oblique image, shared by the drawing and its HTML targets.
@@ -16,7 +16,7 @@ function create(tag, className, value) {
   return element;
 }
 
-function drawBlackout(ctx, progress, [start, dark, reveal, end], sparkTime) {
+function drawBlackout(ctx, progress, [start, dark, reveal, end], sparkTime, illuminate) {
   const opacity = smooth(clamp((progress - start) / (dark - start)))
     * (1 - smooth(clamp((progress - reveal) / (end - reveal))));
   ctx.clearRect(0, 0, W, H);
@@ -31,10 +31,8 @@ function drawBlackout(ctx, progress, [start, dark, reveal, end], sparkTime) {
     const x = W * (.50 + spread * (.09 + age * .54)) + 6 * Math.sin(i + age * 5);
     const y = H * (.758 - .258 * smooth(progress) - age * (.31 + .46 * random(i + 61)));
     ctx.globalAlpha = Math.sin(Math.PI * age) * opacity;
-    ctx.fillStyle = i % 4 === 0 ? "#fff0c1" : "#efaa66";
-    ctx.beginPath();
-    ctx.arc(x, y, 1.4 + random(i + 2), 0, TAU);
-    ctx.fill();
+    const hot = i % 4 === 0;
+    sparkDot(ctx, x, y, 1.4 + random(i + 2), hot ? "#fff0c1" : "#efaa66", illuminate, hot);
   }
   ctx.restore();
 }
@@ -131,7 +129,7 @@ export function createShrineView({ layer, info, canvas, hitos, onReturn }) {
     layer.append(button);
   }
   showInfo();
-  function render(progress, elapsedMs, timings, reducedMotion) {
+  function render(progress, elapsedMs, timings, reducedMotion, monochrome, color) {
     const move = smooth(clamp(progress));
     const [start, dark, reveal, end] = timings.blackoutProgress;
     const settle = 1 - smooth(clamp((progress - reveal) / (1 - reveal)));
@@ -154,7 +152,7 @@ export function createShrineView({ layer, info, canvas, hitos, onReturn }) {
     const transitioning = progress < 1;
     if (info.inert !== transitioning) info.inert = transitioning;
     embers.hidden = progress <= start || progress >= end;
-    if (!embers.hidden) drawBlackout(emberContext, progress, timings.blackoutProgress, elapsedMs / (1000 * timings.sparks));
+    if (!embers.hidden) drawBlackout(emberContext, progress, timings.blackoutProgress, elapsedMs / (1000 * timings.sparks), monochrome);
     if (layer.inert !== transitioning) layer.inert = transitioning;
     const delta = previousTime === null ? 0 : Math.max(0, elapsedMs - previousTime) / 1000;
     previousTime = elapsedMs;
@@ -173,7 +171,16 @@ export function createShrineView({ layer, info, canvas, hitos, onReturn }) {
       node.intensity += Math.sign(target - node.intensity) * Math.min(Math.abs(target - node.intensity), delta / (duration || .25));
     }
     if (!ctx || image.hidden) return;
-    drawLights(ctx, nodes, connections, elapsedMs / 1000, timings.sparks);
+    if (monochrome) {
+      const w = Math.round(layer.clientWidth * devicePixelRatio);
+      const h = Math.round(layer.clientHeight * devicePixelRatio);
+      if (w && h && (image.width !== w || image.height !== h)) {
+        image.width = w;
+        image.height = h;
+        ctx.setTransform(w / W, 0, 0, h / H, 0, 0);
+      }
+    }
+    drawLights(ctx, nodes, connections, elapsedMs / 1000, timings.sparks, monochrome, color);
   }
   function reset() {
     embers.hidden = true;

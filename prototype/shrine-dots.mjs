@@ -1,8 +1,16 @@
-import { W, H, TAU, mix, clamp, random, background } from "./motion-primitives.mjs";
+import { W, H, TAU, mix, clamp, random, background, reflection } from "./motion-primitives.mjs";
+import { revealLighting } from "./hearth-reveal.mjs";
+import { dotColumns, pixelGrid, shrineMaterials } from "./ascii-dots.mjs";
 
-const ash = "#93989d";
-const silver = "#dfdcd2";
-const brass = "#d5ad76";
+const { flagstone, bronze, brass } = shrineMaterials;
+const review = {
+  paving: "#93989d", rim: "#93989d", edge: "#dfdcd2", engraving: "#dfdcd2",
+  thread: "#d5ad76", base: "#93989d", cup: "#dfdcd2", wax: "#dfdcd2",
+};
+const sanctuary = {
+  paving: flagstone[3], rim: flagstone[2], edge: flagstone[4], engraving: brass[3],
+  thread: brass[4], base: bronze[2], cup: brass[4], wax: "#ffe8bd",
+};
 const tones = {
   "formación": ["#4883b2", "#85ccff", "#d4f3ff"],
   "experiencia": ["#ac5424", "#ffa848", "#ffe4a8"],
@@ -34,7 +42,7 @@ function ring(ctx, x, y, rx, ry, radius, step = 5, start = 0, end = TAU) {
   }
 }
 
-function paving(ctx, extent, pitch, strength) {
+function paving(ctx, extent, pitch, strength, palette) {
   for (let row = -7; row < 8; row++) {
     const y = row * pitch;
     for (let col = -5; col < 5; col++) {
@@ -51,17 +59,38 @@ function paving(ctx, extent, pitch, strength) {
       }
     }
   }
-  ink(ctx, ash, .64);
+  ink(ctx, palette.paving, .64);
 }
 
-function drawDais(ctx) {
+// La elipse sigue la perspectiva de la sala. El grano, igual que en el
+// Santuario frontal, cae siempre en la misma fracción del píxel físico.
+function floorGrain(ctx) {
+  const { width, height } = ctx.canvas;
+  const grid = pixelGrid(width, height, dotColumns(width / devicePixelRatio, "santuario"));
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 459, 223, 0, 0, TAU);
+  ctx.clip();
+  ctx.resetTransform();
+  ctx.beginPath();
+  for (let row = 0; row < grid.rows; row++) {
+    for (let col = 0; col < grid.columns; col++) {
+      const fleck = random(col + row * 937);
+      dot(ctx, grid.x + col * grid.pitch, grid.y + row * grid.pitch, grid.pitch * (.08 + .14 * fleck));
+    }
+  }
+  ink(ctx, flagstone[1], .64);
+  ctx.restore();
+}
+
+function drawDais(ctx, palette = review) {
   ctx.save();
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, W, H);
   ctx.translate(W / 2, H / 2);
   ctx.rotate(-.105);
   ctx.beginPath();
-  paving(ctx, 188, 64, .94);
+  paving(ctx, 188, 64, .94, palette);
 
   // The raised lip occludes the paving. Only the front half shows its thickness.
   ctx.ellipse(0, 18, 535, 278, 0, 0, TAU);
@@ -70,7 +99,7 @@ function drawDais(ctx) {
   ctx.ellipse(0, 0, 463, 226, 0, 0, TAU);
   ctx.clip();
   ctx.beginPath();
-  paving(ctx, 191, 77, .77);
+  paving(ctx, 191, 77, palette === sanctuary ? 1.05 : .77, palette);
   ctx.restore();
   ctx.beginPath();
   for (const depth of [8, 15, 23, 30]) {
@@ -81,13 +110,13 @@ function drawDais(ctx) {
     const x = 518 * Math.cos(a), y = 262 * Math.sin(a);
     segment(ctx, x, y, x * 1.009, y + 31, .88);
   }
-  ink(ctx, ash, .74);
+  ink(ctx, palette.rim, .74);
   ring(ctx, 0, 0, 522, 264, 1.06);
   ring(ctx, 0, 0, 460, 224, 1.11);
-  ink(ctx, ash, .86);
+  ink(ctx, palette.rim, .86);
   ring(ctx, 0, 0, 514, 258, 1.58, 4.8);
   ring(ctx, 0, 0, 471, 231, 1.35, 4.8);
-  ink(ctx, silver, .87);
+  ink(ctx, palette.edge, .87);
 
   // A pierced lozenge and a row of smaller cuts on each voussoir.
   for (let i = 0; i < 40; i++) {
@@ -106,12 +135,16 @@ function drawDais(ctx) {
     }
     dot(ctx, 493 * Math.cos(mid), 245 * Math.sin(mid), major ? 2.5 : 1.65);
   }
-  ink(ctx, silver, .65);
-  for (let i = 0; i < 2200; i++) {
-    const a = random(i + 100) * TAU, r = Math.sqrt(random(i - 700));
-    dot(ctx, Math.cos(a) * r * 459, Math.sin(a) * r * 223, .34 + .55 * random(i + .82));
+  ink(ctx, palette.engraving, palette === sanctuary ? .92 : .65);
+  if (palette === sanctuary) {
+    floorGrain(ctx);
+  } else {
+    for (let i = 0; i < 2200; i++) {
+      const a = random(i + 100) * TAU, r = Math.sqrt(random(i - 700));
+      dot(ctx, Math.cos(a) * r * 459, Math.sin(a) * r * 223, .34 + .55 * random(i + .82));
+    }
+    ink(ctx, review.rim, .42);
   }
-  ink(ctx, ash, .42);
   ctx.restore();
   const shade = ctx.createRadialGradient(W / 2, H / 2, 236, W / 2, H / 2, 705);
   shade.addColorStop(0, "transparent");
@@ -121,7 +154,7 @@ function drawDais(ctx) {
   ctx.fillRect(0, 0, W, H);
 }
 
-function drawThread(ctx, a, b, t) {
+function drawThread(ctx, a, b, t, palette) {
   const emphasis = Math.max(a.intensity, b.intensity);
   const phase = (t * .32 + a.seed * .17) % 1;
   const count = Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 5.7);
@@ -130,12 +163,12 @@ function drawThread(ctx, a, b, t) {
     const weight = clamp(1 - Math.abs(p - phase) * 10);
     dot(ctx, mix(a.x, b.x, p), mix(a.y, b.y, p), .99 + emphasis * .55 + weight * .85);
   }
-  ink(ctx, brass, .54 + emphasis * .46);
+  ink(ctx, palette.thread, .54 + emphasis * .46);
   dot(ctx, mix(a.x, b.x, phase), mix(a.y, b.y, phase), 2.25);
   ink(ctx, "#fff0c1");
 }
 
-function drawLight(ctx, node, seconds, sparkTime) {
+function drawLight(ctx, node, seconds, sparkTime, palette) {
   const { x, y, seed, intensity, record } = node;
   const [low, color, hot] = tones[record.categoria];
   const size = .82 + y / H * .38;
@@ -154,9 +187,9 @@ function drawLight(ctx, node, seconds, sparkTime) {
   ink(ctx, color, .53 + intensity * .27);
   ring(ctx, 0, 9, 33, 12, 1.25, 4.5);
   ring(ctx, 0, 12, 29, 10, 1.3, 4.5, 0, Math.PI);
-  ink(ctx, ash);
+  ink(ctx, palette.base);
   ring(ctx, 0, 5, 30, 10, 1.72, 4.6);
-  ink(ctx, silver, .85);
+  ink(ctx, palette.cup, .85);
   if (intensity > 0) {
     ring(ctx, 0, 7, 43 + 4 * intensity, 18, 1.6, 5.4);
     ring(ctx, 0, 7, 48 + 4 * intensity, 21, .99, 5.4);
@@ -171,7 +204,7 @@ function drawLight(ctx, node, seconds, sparkTime) {
       dot(ctx, cx - 2, py, 1.72);
       dot(ctx, cx + 2, py, 1.33);
     }
-    ink(ctx, silver, .93);
+    ink(ctx, palette.wax, .93);
     for (let j = 0; j < 8; j++) {
       const h = j / 8;
       const dx = Math.sin(phase + h * 2) * h * h * 5;
@@ -197,15 +230,42 @@ function drawLight(ctx, node, seconds, sparkTime) {
   ctx.restore();
 }
 
-export function drawLights(ctx, nodes, connections, seconds, sparkPeriod) {
-  background(ctx, drawDais);
+const daisCache = new WeakMap();
+function nativeDais(ctx) {
+  const { width, height, ownerDocument } = ctx.canvas;
+  let dais = daisCache.get(ctx.canvas);
+  if (!dais || dais.width !== width || dais.height !== height) {
+    dais = ownerDocument.createElement("canvas");
+    dais.width = width;
+    dais.height = height;
+    const stone = dais.getContext("2d");
+    stone.scale(width / W, height / H);
+    drawDais(stone, sanctuary);
+    daisCache.set(ctx.canvas, dais);
+  }
+  return dais;
+}
+
+export function drawLights(ctx, nodes, connections, seconds, sparkPeriod, lit, reveal) {
+  const palette = lit ? sanctuary : review;
+  const sparkTime = seconds / sparkPeriod;
+  if (lit) ctx.drawImage(nativeDais(ctx), 0, 0, W, H);
+  else background(ctx, drawDais);
   ctx.save();
   ctx.beginPath();
-  const sparkTime = seconds / sparkPeriod;
   for (const [from, to] of connections) {
     const a = nodes.get(from), b = nodes.get(to);
-    if (a && b) drawThread(ctx, a, b, sparkTime);
+    if (a && b) drawThread(ctx, a, b, sparkTime, palette);
   }
-  for (const node of nodes.values()) drawLight(ctx, node, seconds, sparkTime);
+  for (const node of nodes.values()) {
+    drawLight(ctx, node, seconds, sparkTime, palette);
+    if (lit) {
+      const { x, y, seed, record, intensity } = node;
+      const flicker = .57 + .09 * Math.sin(seconds * 4.2 + seed * 3) + .25 * intensity;
+      const color = tones[record.categoria][1];
+      reflection(ctx, x, y + 6, 146 + intensity * 32, 86, color, flicker);
+    }
+  }
   ctx.restore();
+  if (lit) revealLighting(ctx, reveal);
 }

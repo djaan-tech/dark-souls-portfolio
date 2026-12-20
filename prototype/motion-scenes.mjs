@@ -1,4 +1,4 @@
-import { W, H, TAU, random, mix, clamp, poly, line, rect, backdrop, softLight, vignette, background, arch, column, steps, floor, stone } from "./motion-primitives.mjs";
+import { W, H, TAU, random, mix, clamp, poly, line, rect, backdrop, softLight, reflection, vignette, background, arch, column, steps, floor, stone, sparkDot } from "./motion-primitives.mjs";
 import { seatedKnight, standingKnight, guardian, drawShrineFigure } from "./motion-figures.mjs";
 import { smith } from "./smith.mjs";
 import { forgeDecor, wallCrest } from "./forge-decor.mjs";
@@ -125,7 +125,6 @@ function flame(ctx, x, y, time, scale, heat) {
 
 export function motes(ctx, time, count, seed, color, x, y, width, height, intensity = 1, dots = false) {
   ctx.save();
-  if (dots) ctx.fillStyle = color;
   for (let i = 0; i < count; i += 1) {
     const life = 3.5 + 6 * random(seed + i + 55);
     const phase = ((time / life + random(seed + i * 7)) % 1 + 1) % 1;
@@ -138,9 +137,7 @@ export function motes(ctx, time, count, seed, color, x, y, width, height, intens
     if (dots) {
       // Las chispas se extinguen antes de cruzar el subtítulo.
       ctx.globalAlpha = Math.sqrt(light) * intensity * clamp((yy - 196) / 72);
-      ctx.beginPath();
-      ctx.arc(xx, yy, .65 + size * .78, 0, TAU);
-      ctx.fill();
+      sparkDot(ctx, xx, yy, .65 + size * .78, color, true, i % 4 === 1);
     } else {
       ctx.globalAlpha = clamp(light * intensity);
       line(ctx, color, size, xx, yy, xx + .7 + phase * 1.2, yy - size * 2);
@@ -168,9 +165,9 @@ export function hearth(ctx, scene, time, heat = 1, titleOpacity = 1, layers, opa
   }
   coals(ctx, x, y, scale);
   flame(ctx, x, y, time, scale, heat);
-  if (!library && layers?.referencePalette) {
+  if (layers?.referencePalette) {
     // Conserva las trayectorias originales sin duplicarlas en la trama gris.
-    layers.hearthSparks = display => motes(display, time, 76, 134, "#f5a85d", x, y + 17, 510, 458, opacity, true);
+    layers.fireSparks = display => motes(display, time, 76, 134, "#f5a85d", x, y + 17, 510, 458, opacity, true);
   } else {
     motes(ctx, time, 76, 134, "#f5a85d", x, y + 17, 510, 458, .56 + (heat - 1) * .22);
   }
@@ -186,7 +183,7 @@ export function hearth(ctx, scene, time, heat = 1, titleOpacity = 1, layers, opa
   hearthTitle(ctx, scene, titleOpacity);
 }
 
-function shrineArchitecture(ctx) {
+function shrineArchitecture(ctx, colored = false) {
   backdrop(ctx, "#15171b", "#1a1b1e");
   softLight(ctx, 640, 76, 630, 290, "#34383c", .26);
   poly(ctx, "#20252d", 0, 0, 341, 69, 410, 172, 287, 448, 0, 526);
@@ -214,8 +211,8 @@ function shrineArchitecture(ctx) {
   // The main throne and the two ranks of stepped platforms below it.
   poly(ctx, "#24252a", 608, 334, 595, 266, 602, 242, 623, 225, 646, 211, 673, 224, 686, 246, 678, 334);
   poly(ctx, "#4a4547", 613, 322, 601, 267, 609, 243, 642, 215, 645, 253, 637, 298, 657, 321);
-  poly(ctx, "#41332e", 633, 234, 643, 218, 665, 230, 674, 250, 667, 287, 654, 309, 639, 292);
-  line(ctx, "#74625c", 2, 602, 267, 610, 245, 642, 215, 674, 232, 684, 249);
+  poly(ctx, colored ? "#75253b" : "#41332e", 633, 234, 643, 218, 665, 230, 674, 250, 667, 287, 654, 309, 639, 292);
+  line(ctx, colored ? "#ac7d32" : "#74625c", 2, 602, 267, 610, 245, 642, 215, 674, 232, 684, 249);
   steps(ctx, 640, 326, 142, 4, 13, "#383335", "#565456");
   steps(ctx, 640, 378, 253, 4, 14, "#323238", "#4b4b50");
   for (const side of [-1, 1]) {
@@ -226,8 +223,8 @@ function shrineArchitecture(ctx) {
       arch(ctx, x, y + height * .59, width * .74, height * .48, y + height, "#11151a", "#2f3237", "#4d4a4b");
       steps(ctx, x, y - 9, width, 3, 9, "#352c2b", "#5a4b44");
       poly(ctx, "#30292a", x - 24, y - 12, x - 37, y - 71, x - 28, y - 91, x - 13, y - 98, x + 15, y - 86, x + 28, y - 63, x + 35, y - 11);
-      poly(ctx, "#473636", x - 22, y - 20, x - 37, y - 67, x - 28, y - 90, x - 13, y - 97, x + 5, y - 72, x - 9, y - 46);
-      line(ctx, "#6e5445", 2, x - 32, y - 69, x - 27, y - 90, x - 12, y - 97, x + 14, y - 86);
+      poly(ctx, colored ? "#79273d" : "#473636", x - 22, y - 20, x - 37, y - 67, x - 28, y - 90, x - 13, y - 97, x + 5, y - 72, x - 9, y - 46);
+      line(ctx, colored ? "#a87931" : "#6e5445", 2, x - 32, y - 69, x - 27, y - 90, x - 12, y - 97, x + 14, y - 86);
       steps(ctx, x + 88, y + 7, 27, 7, 8, "#3c393a", "#625448");
     }
     ctx.restore();
@@ -237,11 +234,20 @@ function shrineArchitecture(ctx) {
   vignette(ctx, .58);
 }
 
+const coloredShrine = ctx => shrineArchitecture(ctx, true);
+
 const shrineCandles = [
   [607, 354, 10, 78], [711, 358, 7, 53], [521, 396, 12, 118], [693, 396, 11, 104],
   [391, 422, 10, 90], [797, 422, 9, 90], [252, 454, 13, 135], [926, 454, 12, 119],
   [65, 504, 24, 201], [1018, 504, 23, 220], [607, 553, 13, 73], [355, 493, 6, 38], [887, 493, 6, 38],
 ];
+
+function candleReflections(ctx, time, skyHeight) {
+  for (const [x, y, , span] of shrineCandles) {
+    const flicker = .38 + .13 * Math.sin(time * 4 + x) + .08 * Math.sin(time * 7.3 + y);
+    reflection(ctx, x + span / 2, y + skyHeight - 4, span * .68 + 32, 63, "#ffb56d", flicker);
+  }
+}
 
 function candles(ctx, time, rows) {
   for (const [x, y, count, span] of rows) {
@@ -287,7 +293,7 @@ function groundMark(ctx, x, y, opacity, time) {
 }
 
 export function shrine(ctx, time, { knightX = 363, message = 1, layers, skyHeight = 0, visibility = () => 1 } = {}) {
-  background(ctx, shrineArchitecture);
+  background(ctx, layers?.referencePalette ? coloredShrine : shrineArchitecture);
   candles(ctx, time, shrineCandles);
   const x = 900, y = 575;
   softLight(ctx, x, y, 74, 14, "#030407", .8);
@@ -295,16 +301,18 @@ export function shrine(ctx, time, { knightX = 363, message = 1, layers, skyHeigh
   softLight(ctx, knightX, 572, 77, 12, "#030406", .85);
   drawShrineFigure(ctx, standingKnight.shadow, knightX, 572);
   function figures(display) {
-    guardian.dots(display, x, y + skyHeight, visibility, breath(time, layers?.breathing?.guardian));
-    standingKnight.dots(display, knightX, 572 + skyHeight, visibility, breath(time, layers?.breathing?.standing));
+    guardian.dots(display, x, y + skyHeight, visibility, breath(time, layers?.breathing?.guardian), layers?.referencePalette);
+    standingKnight.dots(display, knightX, 572 + skyHeight, visibility, breath(time, layers?.breathing?.standing), layers?.referencePalette);
   }
-  if (layers) layers.figures = figures;
-  else figures(ctx);
+  if (layers) {
+    layers.figures = figures;
+    layers.reflections = display => candleReflections(display, time, skyHeight);
+  } else figures(ctx);
   groundMark(ctx, 640, 605, message, time);
   motes(ctx, time, 46, 167, "#d5b890", 640, 669, 1320, 660, .27);
 }
 
-function shopArchitecture(ctx) {
+function shopArchitecture(ctx, colored = false) {
   rect(ctx, "#070708", 0, 0, W, H);
   // Mortar catches the light near the arch and disappears behind the signs.
   for (let row = 0; row < 11; row++) {
@@ -345,10 +353,13 @@ function shopArchitecture(ctx) {
     line(ctx, "#48484b", 3, 640 + 86 * i, 510, 640 + 195 * i, H);
   }
   vignette(ctx, .9);
-  forgeDecor(ctx);
+  forgeDecor(ctx, colored);
 }
 
-export function sparks(ctx, t, count, speed, spread, seed = 233, opacity = 1) {
+// El caché de fondos usa la identidad del dibujo. El visor conserva sus grises.
+const coloredShop = ctx => shopArchitecture(ctx, true);
+
+export function sparks(ctx, t, count, speed, spread, seed = 233, opacity = 1, illuminate = false) {
   if (t < 0 || t >= 1) return;
   ctx.save();
   for (let i = 0; i < count; i += 1) {
@@ -358,11 +369,10 @@ export function sparks(ctx, t, count, speed, spread, seed = 233, opacity = 1) {
     const y = strike.y + Math.sin(angle) * distance * t + 168 * t ** 2;
     const size = 1.1 + 1.9 * random(seed + i + .4);
     ctx.globalAlpha = opacity * (1 - t) * (.6 + .4 * random(seed + i + .7));
-    ctx.fillStyle = i % 4 === 1 ? "#ffe4ad" : "#ed9852";
-    ctx.beginPath();
-    ctx.arc(x, y, size, 0, TAU);
-    ctx.fill();
+    const color = i % 4 === 1 ? "#ffe4ad" : "#ed9852";
+    sparkDot(ctx, x, y, size, color, illuminate, i % 4 === 1);
     if (t > .05 && i % 3 !== 0) {
+      ctx.fillStyle = color;
       ctx.globalAlpha *= .54;
       ctx.beginPath();
       ctx.arc(x - Math.cos(angle) * size * 3, y - Math.sin(angle) * size * 3, size * .6, 0, TAU);
@@ -375,8 +385,12 @@ export function sparks(ctx, t, count, speed, spread, seed = 233, opacity = 1) {
 export function shop(ctx, time, lift, layers, { introImpact, radius, opacity = 1 } = {}) {
   if (introImpact === undefined) {
     ctx.imageSmoothingQuality = "medium";
-    background(ctx, shopArchitecture);
-    wallCrest(ctx, layers.displayWidth);
+    background(ctx, layers.referencePalette ? coloredShop : shopArchitecture);
+    wallCrest(ctx, layers.displayWidth, layers.referencePalette);
+    if (layers.referencePalette) {
+      softLight(ctx, 837, 315, 214, 267, "#897b69", .23);
+      softLight(ctx, 466, 434, 206, 173, "#ed6724", .24 + .018 * Math.sin(time * 5.3));
+    }
     softLight(ctx, 452, 463, 149, 133, "#a6502a", .42);
     flame(ctx, 453, 464, time + 1, .57, .87);
     softLight(ctx, strike.x, strike.y + 105, 238, 53, "#878787", .23);
@@ -391,7 +405,15 @@ export function shop(ctx, time, lift, layers, { introImpact, radius, opacity = 1
     }
     line(ctx, "#545454", 3, 574, 573, 706, 573);
   }
-  layers.figures = display => smith(display, lift, { opacity, introImpact, radius, displayWidth: layers.displayWidth }, strike);
+  layers.figures = display => smith(display, lift, {
+    opacity, introImpact, radius, displayWidth: layers.displayWidth, colored: layers.referencePalette,
+  }, strike);
+  layers.reflections = display => {
+    const flicker = .59 + .13 * Math.sin(time * 4.7) + .07 * Math.sin(time * 9.3);
+    reflection(display, 451, 443, 266, 218, "#ff8748", flicker);
+    reflection(display, 813, 251, 250, 346, "#dbc4a4", .24);
+    if (layers.flash) reflection(display, strike.x, strike.y, 267, 213, "#ffca62", layers.flash);
+  };
 }
 
 function contactGround(ctx) {
@@ -457,6 +479,12 @@ function signalDots(ctx, time, opacity, pulse) {
       }
     }
   }
+  ctx.restore();
+}
+
+function signalSparks(ctx, time, opacity) {
+  ctx.save();
+  ctx.translate(640, 547);
   for (let i = 0; i < 38; i++) {
     const life = 3.5 + 6 * random(186 + i);
     const age = (time / life + random(131 + i * 7) + 1) % 1;
@@ -497,7 +525,10 @@ export function contact(ctx, time, reveal, layers, opacity = 1) {
     softLight(ctx, x, 567, 35, 13, "#ff8424", light * heat * .75);
   }
   ctx.restore();
-  layers.signal = display => signalDots(display, time, opacity * light, pulse);
+  layers.signal = display => {
+    signalDots(display, time, opacity * light, pulse);
+    signalSparks(display, time, opacity * light);
+  };
 }
 
 export function readerBackdrop(ctx) {

@@ -76,15 +76,21 @@ async function setup() {
   canvas.height = height;
   const reveal = internal ? null : createHearthReveal(config.hearthReveal);
   if (reveal) {
-    // El área del fuego también recibe el puntero. Sus clics siguen abriendo Viajar.
-    const visual = canvas.parentElement;
+    // Los controles HTML y las velas comparten el puntero con el dibujo.
+    const visual = ui.stage;
     visual.addEventListener("pointermove", event => {
       if (!reveal.enabled) return;
       if (event.pointerType !== "mouse" || reducedMotion.matches) {
         reveal.reset();
         return;
       }
-      const bounds = canvas.getBoundingClientRect();
+      const target = visual.hasAttribute("data-shrine") ? ui["shrine-map"] : canvas;
+      const bounds = target.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom || ui["open-inventory"].contains(event.target)) {
+        reveal.leave();
+        return;
+      }
       reveal.move((event.clientX - bounds.left) * width / bounds.width,
         (event.clientY - bounds.top) * height / bounds.height);
     });
@@ -92,15 +98,39 @@ async function setup() {
     visual.addEventListener("pointercancel", reveal.reset);
     window.addEventListener("blur", reveal.leave);
     window.addEventListener("resize", reveal.reset);
+    // La rueda puede detener T02 en cualquier fotograma. Repintar la máscara
+    // al mover o retirar el ratón sin hacer avanzar el fundido de la escena.
+    function refreshPointer() {
+      if (!animationId && reveal.enabled && clock.snapshot().manual) {
+        animationId = requestAnimationFrame(animate);
+      }
+    }
+    for (const type of ["pointermove", "pointerleave", "pointercancel"]) visual.addEventListener(type, refreshPointer);
+    window.addEventListener("blur", refreshPointer);
+    window.addEventListener("resize", refreshPointer);
   }
   let displayWidth = 0;
-  new ResizeObserver(([entry]) => {
-    const nextWidth = entry.contentRect.width;
-    if (nextWidth === displayWidth) return;
-    displayWidth = nextWidth;
+  function pixelSize(cssSize, measured) {
+    const expected = Math.round(cssSize * window.devicePixelRatio);
+    // Algunas vistas emuladas informan el tamaño CSS incluso en pantallas HiDPI.
+    return Math.abs(measured - expected) <= 1 ? measured : expected;
+  }
+  const resize = new ResizeObserver(([entry]) => {
+    const box = entry.contentRect;
+    if (!box.width || !box.height) return;
+    // El visor de revisión conserva la resolución de referencia para comparar clips.
+    const pixels = entry.devicePixelContentBoxSize?.[0];
+    const w = internal ? width : pixelSize(box.width, pixels?.inlineSize);
+    const h = internal ? height : pixelSize(box.height, pixels?.blockSize);
+    if (displayWidth === box.width && canvas.width === w && canvas.height === h) return;
+    displayWidth = box.width;
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
     const state = clock.snapshot();
-    if (!state.running) render(state);
-  }).observe(canvas);
+    render(state, true);
+  });
+  const nativePixels = "devicePixelContentBoxSize" in ResizeObserverEntry.prototype;
+  resize.observe(canvas, { box: nativePixels && !internal ? "device-pixel-content-box" : "content-box" });
   ui.stage.style.setProperty("--viewport-ratio", `${width} / ${height}`);
   ui.workspace.style.setProperty("--frame-width", `${100 * width / height}dvh`);
   ui.inventory.style.setProperty("--dialog-duration", `${timings.inventory.duration}s`);
@@ -208,21 +238,21 @@ async function setup() {
     }
   }
 
-  function render(state) {
+  function render(state, resized = false) {
     const { scene, transition, progress, elapsed, duration, playing, inventory } = state;
     const review = state.mode === "review";
     const title = transition ? `${scene.name} → ${transition.to.name}` : scene.name;
-    // T01 conserva el encendido y el ascenso de las chispas en color.
-    const monochrome = !internal && transition?.id !== "T01" && visibleScene(state, timings) === "hoguera";
+    const artwork = visibleScene(state, timings);
+    const monochrome = !internal && (artwork !== "archivos" || Boolean(transition));
     ui.workspace.toggleAttribute("data-monochrome", monochrome);
     ui.inventory.toggleAttribute("data-hearth", !internal && scene.id === "hoguera" && !transition);
-    const color = reveal?.frame(state, reducedMotion.matches || ui.travel.open);
-    if ((!state.consultation || !wasConsulting) && (scene.id !== "archivos" || transition)) {
-      drawScene(canvas, { ...state, reducedMotion: reducedMotion.matches, monochrome, reveal: color }, config, displayWidth);
+    const color = reveal?.frame(state, reducedMotion.matches || ui.travel.open || ui.contact.open, artwork, performance.now());
+    if ((resized || !state.consultation || !wasConsulting) && (scene.id !== "archivos" || transition)) {
+      drawScene(canvas, { ...state, reducedMotion: reducedMotion.matches, nativeGrid: !internal, monochrome, reveal: color }, config, displayWidth);
     }
     renderLayers(state);
     if (state.consultation) {
-      shrine.render(state.consultation.progress, state.consultation.time, config.shrine, reducedMotion.matches);
+      shrine.render(state.consultation.progress, state.consultation.time, config.shrine, reducedMotion.matches, monochrome, color);
       if (focusLightsOnEntry && state.consultation.progress === 1 && !inventory) {
         focusLightsOnEntry = false;
         if (document.activeElement === ui.stage) ui["shrine-map"].querySelector("button")?.focus({ preventScroll: true });
@@ -289,8 +319,9 @@ async function setup() {
 
   function update(state) {
     render(state);
-    if (state.running && !animationId) animationId = requestAnimationFrame(animate);
-    if (!state.running && animationId) {
+    const animateFrame = state.running || (state.manual && reveal?.fading());
+    if (animateFrame && !animationId) animationId = requestAnimationFrame(animate);
+    if (!animateFrame && animationId) {
       cancelAnimationFrame(animationId);
       animationId = 0;
     }

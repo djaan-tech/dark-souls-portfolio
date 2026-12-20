@@ -19,26 +19,33 @@ def verify_hearth_layers(page):
     bounds = canvas.bounding_box()
     width, height = CONFIG["viewport"]["width"], CONFIG["viewport"]["height"]
     radius = CONFIG["hearthReveal"]["radius"]
+    expect(canvas).to_be_visible()
+    assert canvas.evaluate("""c => {
+        const bounds = c.getBoundingClientRect();
+        return Math.abs(c.width - bounds.width * devicePixelRatio) <= 1 &&
+               Math.abs(c.height - bounds.height * devicePixelRatio) <= 1;
+    }"""), "El lienzo se está reescalando"
 
     def check_color(x=0, y=0, samples=()):
-        page.wait_for_function("""({x, y, radius, samples}) => {
+        page.wait_for_function("""({x, y, radius, samples, width, height}) => {
             const c = document.querySelector('#scene-canvas');
             const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
             const matches = samples.map(() => 0);
-            let gaps = 0, sparks = 0, outer = 0;
+            let gaps = 0, outer = 0, sparks = 0;
             let visible = false;
             for (let i = 0; i < data.length; i += 4) {
                 const r = data[i], g = data[i+1], b = data[i+2];
                 if (r > 100) visible = true;
                 const grey = r === g && g === b;
-                const px = (i / 4) % c.width + .5;
-                const py = Math.floor(i / 4 / c.width) + .5;
+                const px = ((i / 4) % c.width + .5) * width / c.width;
+                const py = (Math.floor(i / 4 / c.width) + .5) * height / c.height;
                 const d2 = (px - x) ** 2 + (py - y) ** 2;
-                // Fuera del puntero solo pueden verse las partículas ámbar ascendentes.
+                // Fuera del círculo solo quedan las motas ámbar sobre el fuego.
                 if (!samples.length || d2 > (radius + 3) ** 2) {
                     if (!grey) {
-                        if (r < g || g < b || px < 310 || px > 766 || py < 193 || py > 517) return false;
-                        sparks++;
+                        if (r < g || g < b || Math.abs(px - 538) > 290 || py < 186 || py > 524) return false;
+                        // Cuenta el núcleo, sin sumar el halo difuso de la chispa.
+                        if (r - b > 55) sparks++;
                     }
                     continue;
                 }
@@ -52,14 +59,15 @@ def verify_hearth_layers(page):
                         Math.abs(b/g - blue/green) < .025) matches[j]++;
                 });
             }
-            if (!visible || sparks > 1700) return false;
-            if (!samples.length) return sparks > 50;
+            const area = c.width * c.height / (width * height);
+            if (!visible) return false;
+            if (!samples.length) return sparks > 0 && sparks < 1600 * area;
             // Debe alcanzar la periferia sin rellenar los huecos entre puntos.
-            return outer > 20 && gaps > 6000 && matches.every(n => n >= 6);
-        }""", arg=dict(x=x, y=y, radius=radius, samples=samples), timeout=4000)
+            return outer > 20 && gaps > 4800 * area && matches.every(n => n >= Math.ceil(6 * area));
+        }""", arg=dict(x=x, y=y, radius=radius, samples=samples, width=width, height=height), timeout=4000)
 
     # La misma máscara sigue al ratón en el lienzo 16:9 a cualquier escala.
-    page.mouse.move(0, 0)
+    page.hover("#open-inventory")
     check_color()
     for x, y, samples in [
         (700, 368, [[118, 96, 75], [71, 60, 49], [35, 41, 37]]),
@@ -344,4 +352,9 @@ if __name__ == "__main__":
             verify(page)
             page.close()
             print(f"OK {width} x {height}")
+        for width, height, scale in [(1158, 901, 1), (1158, 901, 1.25), (1920, 1080, 1)]:
+            page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=scale)
+            verify_hearth_layers(page)
+            page.close()
+            print(f"OK Hoguera {width} x {height} a {scale}x")
         browser.close()

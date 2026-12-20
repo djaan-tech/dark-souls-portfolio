@@ -5,6 +5,26 @@ export const clamp = (n) => Math.max(0, Math.min(1, n));
 export const mix = (a, b, t) => a + (b - a) * t;
 export const smooth = (t) => t * t * (3 - 2 * t);
 
+// Núcleo de un punto ASCII con un halo corto que se apaga con la partícula.
+export function sparkDot(ctx, x, y, radius, color, illuminate, hot) {
+  if (!illuminate) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, TAU);
+    ctx.fill();
+    return;
+  }
+  const extent = 4 * radius;
+  const glow = ctx.createRadialGradient(x, y, 0, x, y, extent);
+  glow.addColorStop(0, "#fff9d8");
+  glow.addColorStop(.21, hot ? "#ffedab" : "#ffba55");
+  glow.addColorStop(.27, "#ff8e2770");
+  glow.addColorStop(.55, "#ff671b24");
+  glow.addColorStop(1, "#ff551000");
+  ctx.fillStyle = glow;
+  ctx.fillRect(x - extent, y - extent, extent * 2, extent * 2);
+}
+
 export function random(seed) {
   const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
   return value - Math.floor(value);
@@ -42,6 +62,20 @@ export function softLight(ctx, x, y, width, height, color, alpha = 1) {
   gradient.addColorStop(0, color);
   gradient.addColorStop(1, "transparent");
   rect(ctx, gradient, -1, -1, 2, 2);
+  ctx.restore();
+}
+
+// El reflejo cambia la luz de los granos sin rellenar los huecos negros.
+export function reflection(ctx, x, y, width, height, color, strength) {
+  ctx.save();
+  ctx.globalCompositeOperation = "overlay";
+  ctx.globalAlpha = clamp(strength);
+  ctx.translate(x, y);
+  ctx.scale(width, height);
+  const light = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  light.addColorStop(0, color);
+  light.addColorStop(1, color + "00");
+  rect(ctx, light, -1, -1, 2, 2);
   ctx.restore();
 }
 

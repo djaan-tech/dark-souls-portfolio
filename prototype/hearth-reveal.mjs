@@ -1,10 +1,30 @@
 import { clamp, smooth } from "./motion-primitives.mjs";
 
+const falloff = [[0, 1], [.25, .84], [.75, .16], [1, 0]];
+
+// Desatura la escena fuera del ratón antes de dibujar las chispas de fuego.
+export function revealLighting(display, reveal) {
+  display.save();
+  const { a, d } = display.getTransform();
+  display.resetTransform();
+  display.globalCompositeOperation = "saturation";
+  display.globalAlpha = 1;
+  display.fillStyle = "#000";
+  if (reveal) {
+    const { x, y, radius, feather, strength } = reveal;
+    // El mapa de velas puede tener una proporción distinta del plano 16:9.
+    const mask = display.createRadialGradient(x * a, y * d, radius * a * (1 - feather), x * a, y * d, radius * a);
+    for (const [stop, weight] of falloff) {
+      mask.addColorStop(stop, `rgba(0,0,0,${1 - weight * strength})`);
+    }
+    display.fillStyle = mask;
+  }
+  display.fillRect(0, 0, display.canvas.width, display.canvas.height);
+  display.restore();
+}
+
 export function createHearthReveal(settings) {
   const { radius, feather, follow, fade } = settings;
-  const center = Math.ceil(radius);
-  const side = center * 2;
-  let crop, mask;
   let previous = null, strength = 0;
   let enabled = false, inside = false;
   let x = 0, y = 0;
@@ -25,50 +45,23 @@ export function createHearthReveal(settings) {
     previous = null;
   }
 
-  function frame(state, blocked) {
-    enabled = !blocked && state.scene.id === "hoguera" && state.mode === "route"
-      && !state.transition && !state.inventory && !state.consultation && !state.zoneTitle;
+  function fading() {
+    return inside ? strength < 1 : strength > 0;
+  }
+
+  function frame(state, blocked, artwork = state.scene.id, elapsed = state.consultation?.time ?? state.elapsed) {
+    const map = state.consultation;
+    enabled = !blocked && artwork !== "archivos" && state.mode === "route"
+      && !state.inventory && !state.zoneTitle && (!map || (map.progress === 1 && !map.returning));
     if (!enabled) {
       reset();
       return null;
     }
-    const dt = previous === null ? 0 : Math.max(0, state.elapsed - previous) / 1000;
-    previous = state.elapsed;
+    const dt = previous === null ? 0 : Math.max(0, elapsed - previous) / 1000;
     strength = clamp(strength + (inside ? dt / follow : -dt / fade));
-    return strength ? { x, y, radius, strength: smooth(strength), paint } : null;
+    previous = state.manual && !fading() ? null : elapsed;
+    return strength ? { x, y, radius, feather, strength: smooth(strength) } : null;
   }
 
-  // El recorte conserva la escala original. Solo cambia el alfa de la máscara.
-  function paint(display, drawColor) {
-    if (!crop) {
-      const canvas = display.canvas.ownerDocument.createElement("canvas");
-      canvas.width = canvas.height = side;
-      crop = canvas.getContext("2d");
-      mask = crop.createRadialGradient(center, center, radius * (1 - feather), center, center, radius);
-      mask.addColorStop(0, "#000");
-      mask.addColorStop(.25, "rgba(0,0,0,.84)");
-      mask.addColorStop(.75, "rgba(0,0,0,.16)");
-      mask.addColorStop(1, "transparent");
-    }
-    const left = Math.round(x) - center, top = Math.round(y) - center;
-    crop.save();
-    crop.translate(-left, -top);
-    drawColor(crop);
-    crop.restore();
-
-    crop.save();
-    crop.globalCompositeOperation = "destination-in";
-    crop.fillStyle = mask;
-    crop.fillRect(0, 0, side, side);
-    crop.restore();
-
-    display.save();
-    // La trama superior fija la luz, la inferior solo aporta color.
-    display.globalCompositeOperation = "color";
-    display.globalAlpha = smooth(strength);
-    display.drawImage(crop.canvas, left, top);
-    display.restore();
-  }
-
-  return { get enabled() { return enabled; }, move, leave, reset, frame };
+  return { get enabled() { return enabled; }, fading, move, leave, reset, frame };
 }

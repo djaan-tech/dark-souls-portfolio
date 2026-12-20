@@ -23,9 +23,23 @@ html:not(.internal) .viewer .stage:is([data-reading="true"], [data-shrine]) {
   aspect-ratio: auto;
 }
 html:not(.internal) .scene-visual { max-width: var(--frame-width); }
-[data-monochrome] :is(#open-inventory, #fire-hotspot, #route-controls, #zone-title) {
+/* Evita una segunda interpolación al centrar un lienzo de altura impar. */
+html:not(.internal) .stage:not([data-shrine], [data-reading="true"]) .scene-visual {
+  top: 0;
+  left: 0;
+  transform: none;
+}
+[data-monochrome] :is(#open-inventory, .hotspot, #route-controls, #zone-title, #shrine-info, #about-panel, #reader) {
   filter: grayscale(1);
 }
+/* Mantener el desenfoque del decorado detrás de los carteles. */
+[data-monochrome] .forge-label { color: #d7d7d7; --edge: #777; }
+[data-monochrome] .forge-label::before {
+  background: linear-gradient(90deg, transparent, #0b0b0bdc 18% 82%, transparent);
+}
+[data-monochrome] .forge-label:is(:hover, :focus-visible) { color: white; --edge: #ddd; }
+[data-monochrome] #shrine-map .shrine-light:focus-visible { outline-color: #eee; }
+[data-monochrome] .forge-label:focus-visible { outline-color: #eee; }
 [data-monochrome] #stage:focus-visible { outline-color: #ddd; }
 [data-monochrome] #fire-hotspot:is(:hover, :focus-visible) {
   background: transparent;

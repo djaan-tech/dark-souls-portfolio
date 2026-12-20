@@ -2,7 +2,13 @@
 
 ## [Unreleased]
 ### Changed
-- 2026-12-15. La Hoguera inicial inmersiva conserva las chispas ámbar sobre el plano en blanco y negro. El ratón revela los tonos de `frame1.png` con un radio fijo de 325,33 px sin mover los puntos. La Marca Oscura tiene un aro irregular que se ilumina al pasar el ratón en esta escena.
+- Los azules de la piedra del fondo pierden intensidad sin alterar el brillo de los puntos ni el azul de las velas de Formación.
+- En el recorrido inmersivo, las chispas de las hogueras, los golpes del martillo y los fundidos de Trayectoria brillan en ámbar sobre la capa gris. El ratón revela el color en un radio de 325,33 px sin desplazar la trama de puntos.
+- Grandes Archivos distingue el cuero de los libros, el dorado de los lomos, la madera de los estantes y la piedra del pavimento.
+- Los suelos combinan grises cálidos y tonos de piedra. La piel del herrero sigue la luz de la fragua y los guantes y botas muestran el tono del cuero.
+- La Hoguera utiliza la paleta de `frame1.png`. El Santuario y la Herrería distinguen los materiales de los personajes, tronos, armas y herramientas bajo el cursor.
+- Trayectoria comparte la trama y la iluminación del Santuario. Al pasar el ratón se revelan las velas azules de Formación y las de color ámbar de Experiencia con sus reflejos sobre las losas.
+- 2026-12-15. La Marca Oscura tiene un aro irregular que se ilumina al pasar el ratón en la Hoguera inicial.
 - 2026-12-15. El inventario incorpora aficiones, proyectos y certificados de muestra. Contacto enlaza también con el perfil de LinkedIn de Daniel.
 - 2026-12-15. La Marca Oscura pasa junto al título de Inventario en las cinco pestañas. El nuevo anillo de brasas en ASCII dots conserva el acceso por teclado y el regreso a la hoguera de cada zona.
 - 2026-12-15. El espadón de la Herrería queda vertical y el escudo con espadas ocupa la pared de Inventario. Los carteles difuminan el decorado a su paso, también con el puntero o el foco de teclado.

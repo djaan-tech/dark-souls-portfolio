@@ -18,13 +18,19 @@ Para habilitar la descarga en tu copia local, coloca el PDF original del paquete
 
 ## Recorrido
 
-### Prueba de color en la Hoguera inicial
+### Color interactivo del recorrido
 
-En [la versión inmersiva](http://127.0.0.1:8000/prototype/), deja el puntero sobre Inventario. Solo las chispas que ascienden desde la Hoguera mantienen su color ámbar. La llama, el caballero y el entorno quedan en blanco y negro.
+En [la versión inmersiva](http://127.0.0.1:8000/prototype/), deja el puntero sobre Inventario. Los cinco escenarios, sus transiciones y el mapa de Trayectoria se ven en blanco y negro. Las chispas de las dos hogueras, del martillo y de las transiciones de Trayectoria brillan en ámbar. Las llamas y los reflejos quedan en gris.
 
-Cruza la escena con el ratón y frena entre la llama y el caballero. La zona que revela los tonos de `frame1.png` mantiene un radio de 325,33 px en la composición de 1280 × 720 a cualquier velocidad. Ambas capas usan los mismos puntos, con el mismo diámetro, posición, movimiento y luminosidad. Al salir del lienzo, el color se retira en 0,45 s y quedan las chispas. El [visor interno](http://127.0.0.1:8000/prototype/?revision) conserva la versión anterior de la escena.
+En Grandes Archivos, recorre los estantes con el ratón. Los lomos alternan granate, verde y cuero, con detalles de latón. Los volúmenes apilados sobre el suelo conservan sus tapas y el canto de papel. Al avanzar hacia el lector, el color de los libros acompaña el movimiento de la cámara.
 
-La prueba se desactiva con movimiento reducido y al abrir Inventario o Viajar. Los gestos táctiles, los clips y los demás escenarios mantienen su funcionamiento. Pulsa **I** en la Hoguera inicial y pasa el ratón por la Marca Oscura. El aro se ilumina y sigue desactivado porque ya estás en el destino.
+Mueve el ratón sobre el caballero de la Hoguera para descubrir los tonos de `frame1.png`. El círculo mantiene un radio de 325,33 px en la composición de 1280 × 720. Ambas capas comparten la posición, el diámetro, el movimiento y la luminosidad de los puntos. El color se retira en 0,45 s al salir del dibujo.
+
+Prueba también la armadura y la ropa de los personajes del Santuario, los reflejos del yunque en Herrería, la señal de Contacto y los estantes de Grandes Archivos. En Trayectoria, el círculo revela los tonos de piedra de las losas, los grabados de latón y la luz de cada vela. Formación se ilumina en azul y Experiencia en ámbar. Al retirar el ratón se conserva la ficha seleccionada y el mapa vuelve a gris.
+
+El [visor interno](http://127.0.0.1:8000/prototype/?revision) conserva las paletas de referencia.
+
+La máscara se desactiva con movimiento reducido, en el lector, durante los títulos de zona y al abrir Inventario, Viajar o Contacto. Los gestos táctiles mantienen su funcionamiento. Pulsa **I** en la Hoguera inicial y pasa el ratón por la Marca Oscura. El aro se ilumina y sigue desactivado porque ya estás en el destino.
 
 En `config/timeline.json`, `hearthReveal` define el radio fijo en píxeles de la composición de 1280 × 720, el ancho del borde suave como fracción del radio y los tiempos de entrada y salida en segundos.
 

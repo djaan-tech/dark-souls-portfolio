@@ -1,5 +1,136 @@
 # Registro de revisiones
 
+## Inventario · Trama ASCII dots · 21 de diciembre de 2026
+
+Daniel pidió conservar la distribución y trasladar el acabado de las escenas a los iconos, los marcos y el fondo. Los iconos usan la retícula de píxeles de las escenas, con un paso más fino para las miniaturas. La selección y la pieza ampliada conservan el color. Los arcos del fondo se dibujan con tres tamaños de punto. Las líneas de los paneles y la cuadrícula son punteadas.
+
+Se compararon las posiciones y dimensiones de los elementos HTML visibles antes y después en Chromium a 1158 × 901 y escala 1. Coincidieron los 115 del perfil, los 123 de Objetos y los 147 con la ficha abierta. Se comprobaron las cinco categorías, las 17 fichas y la navegación con teclado y ratón. Pasaron 44 pruebas Node, 8 Python y la validación del proyecto. La valoración artística queda pendiente de Daniel.
+
+## Inventario · 21 de diciembre de 2026 · P08, P09, P10 y P15
+
+Daniel pidió acercar el inventario a las referencias de Dark Souls III y conservar la trama de puntos del portfolio. La vista de escritorio agrupa las cinco pestañas sobre la cuadrícula de 5 × 5 y reserva las otras columnas para la pieza seleccionada y el estado del personaje. Estadísticas conserva el perfil, las herramientas y los idiomas en tres columnas. Los dibujos son originales. Se mantienen los datos del CV y las etiquetas «De muestra».
+
+En local, abrir `/prototype/?v=inventario-1` con I, cambiar la categoría con Q o E y recorrer las piezas con las flechas. Enter inspecciona la pieza desde su celda o la pestaña activa. Esc cierra una capa e I cierra el inventario completo.
+
+Comprobado en Chromium a 1158 × 901 y escala 1. Se recorrieron las 17 fichas, se verificaron el foco y el cierre con Esc y clic exterior, y se probó la Marca en las dos zonas. En Revisión se compararon el lienzo y el tiempo durante la pausa en T01–T07 y el retroceso. En Recorrido se comprobó también la reanudación de T01 en marcha. Pasaron la validación del proyecto, 44 pruebas Node y 8 Python. Quedan pendientes otras resoluciones, la prueba en móvil físico y la valoración visual de Daniel.
+
+## Recorrido · Paralaje y ceniza en todas las escenas
+
+Se comparte la respuesta de la primera Hoguera, incluida la pausa de 66 ms antes del retorno de la ceniza. En los personajes, la señal y las velas se separa la tinta gris después de componer sus tramas. El color queda en la posición original de cada punto. Las chispas de contacto y del golpe del martillo se pintan al final.
+
+Los controles siguen al trono, las velas, las marcas, los carteles y las dos hogueras. El mapa de Trayectoria tiene una cámara independiente. Las estanterías del lector se atenúan bajo las notas y el fondo deja de repintarse al asentarse la ceniza. Las fichas, los diálogos y el texto de las notas mantienen su posición.
+
+Comprobación local a 1158 × 901 y escala 1. Se recorrieron las escenas, el mapa, el fundido manual, Contacto, la Marca Oscura, el viaje entre hogueras y la navegación entre notas. Se comprobó el movimiento reducido en la Hoguera y el Santuario. Se mantienen los modos locales de revisión y comparación.
+
+## Primera Hoguera · Profundidad 2,5D
+
+El suelo sigue a las columnas en la unión con el muro y a la llama en la base de la hoguera. La misma proyección sitúa al caballero sobre las losas. Los arcos se mueven levemente en sentido contrario a las rocas. El título permanece fijo y «Viajar» acompaña al fuego.
+
+Se comparó el mismo recorrido a 1158 × 901 con escala 1. Se verificaron los extremos, el encuadre central, el movimiento reducido, el inventario y las transiciones.
+
+## Primera Hoguera · Pausa de la ceniza
+
+Se añaden 66 ms antes de iniciar el retorno de cada punto gris. El color se retira de inmediato y un nuevo impulso cancela la espera. La pausa se omite durante T01.
+
+## Primera Hoguera · Recolocación de la ceniza
+
+Se conserva el empuje del cursor y el cálculo de color. Al retirarse el puntero, los puntos más alejados regresan con una ligera curva y velocidades distintas. Los últimos píxeles se recogen más deprisa. La prueba comprueba que la distancia de cada punto a su celda disminuye hasta cero.
+
+## Primera Hoguera · Movimiento de Tailor’d
+
+Se recupera el cálculo por distancia al cursor del [módulo de referencia](https://www.tailord.design/assets/AsciiHomepage-DCtVW9d7.js). El radio es de 180 px, el empuje de referencia de 52 px y la interpolación del 26 % por actualización de 33 ms. Se retiran las corrientes y los umbrales de velocidad. La trama de color del portfolio conserva su posición y responde gradualmente a la cercanía del puntero.
+
+## Primera Hoguera · Continuidad del barrido
+
+El efecto se actualiza en cada fotograma. La velocidad se calcula con el tiempo entre eventos y se mantiene hasta 80 ms cuando faltan muestras. El color se cierra a partir de 700 px/s y vuelve a abrirse al bajar a 540 px/s. Se conserva el máximo de 126 px hasta 300 px/s. Al acelerar, la ceniza gris se eleva y deriva con el gesto mientras disminuye el empuje radial.
+
+## Primera Hoguera · Apertura por tramos
+
+Se mantiene el radio máximo de 126 px hasta 350 px/s. A 650, 950, 1300, 1700 y 2300 px/s el radio objetivo es del 80 %, 60 %, 40 %, 20 % y 0 %, respectivamente. Entre niveles se interpola suavemente. La mediana de tres muestras evita cierres por picos aislados. Se conservan el movimiento de la ceniza y la mezcla de los bordes.
+
+## Primera Hoguera · Transición suave
+
+Se retiró el borde tostado. La mezcla de color y ceniza varía ligeramente por punto en una franja de unos 100 px a máxima apertura. El centro permanece en color y la respuesta a la velocidad se conserva. Verificado en Chromium a 1158 × 901 sobre el caballero y la piedra.
+
+## Primera Hoguera · Borde de papel quemado
+
+Un radio compartido fija el contorno del color en torno al cursor. La textura del papel varía el borde hasta seis píxeles y tiñe una franja de puntos en tonos tostados. La ceniza conserva su movimiento independiente. Se comprobaron los gestos rápidos y lentos sobre el caballero y la piedra a 1158 × 901.
+## Primera Hoguera · Apertura por velocidad
+
+Se recuperó la base ash-12. El empuje de la trama gris sigue la fórmula del [módulo público de Tailor’d](https://www.tailord.design/assets/AsciiHomepage-DCtVW9d7.js), con 180 px de radio, 52 px de desplazamiento de referencia y un 26 % de interpolación por actualización de 33 ms. La variación por celda usa una semilla estable para que la trama sea reproducible.
+
+La capa de color es propia del portfolio. A 0,72 px/ms la intensidad objetivo se reduce a la mitad y al frenar se recupera progresivamente. Los puntos de color permanecen en la retícula original. Se conservan el paralaje, las chispas de contacto y el reloj de T01.
+
+## Primera Hoguera · Anchura según la velocidad
+
+La anchura del centro de color disminuye hasta un 58 % al acelerar. La ceniza se reparte en dos corrientes orientadas por el último movimiento. La trama de color conserva su posición. Se comprobaron los barridos, el cambio de sentido y la pausa a 1158 × 901.
+
+## Primera Hoguera · Dispersión lateral
+
+La ceniza combina una separación mínima respecto al trazo con corrientes tangenciales y distancias propias de cada punto. El centro conserva la trama de color. La recuperación sigue una curva cúbica y supera el 79 % a los 200 ms. El ritmo se ajustó por aproximación a partir del cambio de luminosidad observado en una zona de [Tailor’d](https://www.tailord.design/) al retirar el cursor.
+
+## Primera Hoguera · Ceniza lateral
+
+Se elimina la expansión por tiempo de reposo. El centro del trazo conserva la retícula de color fija y queda libre de ceniza gris. La velocidad modula la anchura del trazo. Los puntos conservan el desplazamiento lateral al iniciar el retorno. Pruebas de reposo prolongado, inversión del gesto y entrada en T01.
+
+## Primera Hoguera · Nitidez en la trama ASCII
+
+La trama de color permanece fija y visible durante toda la pausa. La nitidez avanza desde el centro mediante la luminosidad y saturación de los puntos. Se retiró la superposición del dibujo continuo. En Chromium a 1158 × 901 se comprobó la separación entre puntos sobre el casco y la capa tras 3,8 segundos de reposo.
+
+## Primera Hoguera · Halo de tamaño constante
+
+El radio de referencia permanece en 226 unidades durante el gesto y en reposo. La nitidez progresa desde el centro hacia los bordes durante 720 ms. Se conserva el contorno irregular de la trama.
+
+## Primera Hoguera · Apertura de la trama
+
+Los puntos grises se desplazan desde su celda hacia destinos distintos alrededor del cursor. La capa nítida queda debajo de la ceniza. Al reanudar el gesto los puntos regresan al dibujo y recuperan su tamaño.
+
+## Primera Hoguera · Dibujo nítido en reposo
+
+El centro de la zona ampliada muestra el dibujo a resolución de pantalla con el mismo reloj y paralaje. Se mantiene visible durante toda la pausa. Los puntos reaparecen al mover o retirar el cursor. Verificado en Chromium a 1158 × 901.
+
+## Primera Hoguera · Color en reposo
+
+Tras 180 ms de pausa, el radio de referencia del color pasa de 226 a 372 unidades en 720 ms. El contorno conserva la variación de cada punto. Al mover el cursor, el nuevo trazo recupera el radio inicial y el anterior se desvanece con la ceniza.
+
+## Primera Hoguera · Respuesta directa
+
+Prueba de movimiento más contenido inspirada en [Tailor’d](https://www.tailord.design/). Las corrientes de ceniza cambian con la posición y la velocidad del cursor desde el primer fotograma. La amplitud base baja de 103 a 44 unidades. Al salir del trazo, la intensidad disminuye de inmediato y se agota entre 326 y 480 ms. Se mantienen el paralaje, las coordenadas del color y las chispas de contacto.
+
+## Ceniza y contacto con el fuego
+
+La velocidad del barrido determina el alcance y la dirección del gesto arrastra la trama gris. La capa de color permanece en su plano. Un nuevo gesto puede desviar puntos que todavía están en el aire.
+
+Al cruzar o tocar una llama, las dos hogueras y la fragua lanzan hasta 17 chispas. Las velas del Santuario y del mapa lanzan 7. El efecto se interrumpe al cambiar de escena y se desactiva con movimiento reducido.
+
+## Primera Hoguera · Estela de ceniza
+
+Tomamos el movimiento de [Tailor’d](https://www.tailord.design/) como referencia. El gesto del ratón arrastra los puntos grises en direcciones distintas para evitar que se acumulen en un anillo. Cada punto tarda entre 1,26 y 1,85 segundos en volver. El color queda en su posición dentro de cada plano del paralaje.
+
+Un 1,2 % de los puntos puede encenderse en ámbar durante 480 ms como máximo. Las chispas se apagan al comenzar T01. Pendiente de valoración visual a 1158 × 901.
+
+## Primera Hoguera · Desplazamiento de la trama bajo el cursor
+
+Daniel pidió retirar el efecto de quemado. Los puntos grises se apartan al pasar el puntero y dejan ver los materiales en sus posiciones originales. Cada celda conserva su diámetro y tiene una trayectoria propia. El desplazamiento y el color se estabilizan al detener el ratón. La vuelta a la trama tarda 520 ms y se pausa con Inventario.
+
+Esta revisión retira el borde encendido, la emisión de cenizas y chispas del puntero, el sonido asociado al roce y la expansión de color al iniciar T01. Se conservan las brasas de la hoguera, el paralaje reforzado, el ambiente sonoro y la llamarada original de la transición. Los valores de `bonfire.radius`, `bonfire.displacement` y `bonfire.recoveryMs` permiten ajustar el efecto.
+
+## Primera Hoguera · Profundidad reforzada y efectos ambientales
+
+Daniel pidió aumentar la diferencia entre planos y aplicar los demás efectos al primer encuadre. Los límites horizontales pasan de 3/9/20/36 a 2/14/39/82 unidades. Los cuatro planos se guardan por separado y reciben el último evento del ratón sin interpolación. El control de viaje se desplaza junto al fuego. [La vista de comparación](http://127.0.0.1:8000/prototype/?sinParallax) conserva el revelado circular anterior y omite los extras.
+
+La sección `bonfire` de la configuración ajusta el quemado, el rastro de unos 600 ms, las cenizas, la bruma, la luz y el halo. Al avanzar, T01 propaga el color desde el fuego y lo apaga en el fundido existente. Los gestos táctiles permiten revelar sin mover la cámara. La opción de movimiento reducido desactiva los nuevos efectos visuales.
+
+El audio es síntesis original con Web Audio, ruido filtrado y ráfagas breves. El botón global junto a Inventario empieza apagado. Tras activarlo, el navegador puede recordar la preferencia. Cada nueva carga espera un gesto antes de generar sonido. El ambiente solo suena en la primera Hoguera y su salida por T01. Queda pendiente la valoración de Daniel.
+
+## Primera Hoguera · Prueba de profundidad 2,5D
+
+Daniel pidió aislar el paralaje para valorar la profundidad antes de añadir otros efectos. La referencia es `2c39eef`. En el recorrido local se puede alternar entre [la prueba](http://127.0.0.1:8000/prototype/) y [el encuadre original](http://127.0.0.1:8000/prototype/?sinParallax). Ambas vistas conservan el revelado cromático de la fase de color. Revisión mantiene el encuadre de referencia.
+
+Los límites horizontales y verticales de `hearthDepth` se expresan en unidades del dibujo de 1280 × 720. Los arcos, columnas, suelo y rocas se componen antes de muestrear los puntos. El título permanece fijo. Al salir del dibujo se conserva el último ángulo. Inventario, T01 y el viaje mantienen la perspectiva visible al activarse. Con movimiento reducido se omite el paralaje.
+
+Para comparar en Chromium a 1158 × 901, llevar el ratón del centro a cada esquina y observar los arcos detrás del casco y las rocas frente al pavimento. Comprobar también la pausa con I, el clic en Viajar y la salida hacia el Santuario desde un extremo. La intensidad queda pendiente de la valoración de Daniel. BF-02 y BF-03 son identificadores del plan local.
+
 ## Grandes Archivos y brillo de las chispas
 
 El mapa de color de la biblioteca comparte la geometría de los libros, estantes y pilares con la trama original. La cámara desplaza ambas capas juntas al abrir el lector. Los fundidos de entrada y regreso de Trayectoria recuperan el ámbar sobre negro. Las chispas de las hogueras y el martillo comparten el núcleo claro y el halo corto.

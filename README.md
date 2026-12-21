@@ -1,12 +1,12 @@
 # Portfolio de Daniel Jan · Dark Souls III
 
-## Acabado definitivo · Fase 01
+## Fase 02 · Color interactivo y recorrido inmersivo
 
-La rama local `feature/acabado-01-inmersion` parte de la fase ASCII conservada en `66f0071`. El [recorrido](http://127.0.0.1:8000/prototype/) ocupa la ventana y ajusta la imagen completa a 16:9 sobre negro. La rueda, las flechas de teclado y los controles discretos del borde inferior permiten avanzar y retroceder.
+La versión de referencia está publicada en [`feature/arte-02-color-recorrido`](https://github.com/djaan-tech/dark-souls-portfolio/tree/feature/arte-02-color-recorrido) en el [commit `2c39eef`](https://github.com/djaan-tech/dark-souls-portfolio/commit/2c39eef35729cacf58d112b2049cd913e8790fc3). El [recorrido](http://127.0.0.1:8000/prototype/) ocupa la ventana y conserva el encuadre 16:9 sobre negro. Las cinco escenas ilustradas y el lector comparten el reloj de los ocho clips del animatic (T01–T07 y retroceso).
 
-El [visor interno](http://127.0.0.1:8000/prototype/?revision) conserva el selector Recorrido/Revisión al servir la página en localhost. Es una separación de interfaz, sin autenticación.
+El [visor interno](http://127.0.0.1:8000/prototype/?revision) permite revisar fotogramas desde localhost. Esta separación de interfaz carece de autenticación.
 
-**15 de diciembre de 2026 · Producción visual en ASCII dots.** El portfolio se recorre en un visor Canvas 2D. Las seis escenas y los ocho clips del animatic (T01–T07 y retroceso) conservan sus encuadres y tiempos. El acabado de puntos sobre negro está en revisión visual. Quedan pendientes la comprobación en móvil físico y la publicación de una versión estable.
+**Siguiente etapa · Fase final.** Queda revisar el contenido de muestra y el CV, comprobar accesibilidad, rendimiento y navegación en móvil físico, y aprobar la versión estable antes de publicarla.
 
 ## Abrir el portfolio
 
@@ -22,6 +22,10 @@ Pulsa **I** para pausar y abrir el inventario. **Esc** cierra la capa superior. 
 
 ## Últimos cambios
 
+- **Color bajo el ratón.** El fondo en blanco y negro revela los materiales en un círculo de 325,33 px sobre el plano de 1280 × 720. El color se retira en 0,45 s. La trama se ajusta a los píxeles de la pantalla.
+- **Luz y materiales.** Los arcos tienen azules más suaves, el suelo usa piedra cálida y el herrero distingue piel, cuero y acero. Las chispas de las hogueras, los golpes y los fundidos de Trayectoria brillan en ámbar sobre el gris. Las velas revelan azul o ámbar al pasar el ratón.
+- **Biblioteca.** Los lomos, los dorados y la madera conservan su posición durante el movimiento de cámara. El visor versiona los módulos para evitar mezclas de archivos en caché.
+
 - **Inventario.** La Marca Oscura aparece junto al título en las cinco pestañas. El anillo de brasas devuelve a la hoguera de la zona. Cerrar el inventario reanuda el fotograma exacto.
 - **Contenido de muestra.** Las aficiones, los seis proyectos y los cuatro certificados son ficticios. Se editan en [inventario-muestra.json](config/inventario-muestra.json). Experiencia y Formación comparten los datos del CV con las velas del Santuario.
 - **Hoguera y Santuario.** La luz del fuego alcanza la armadura y los personajes respiran en reposo. Las siete velas de trayectoria despliegan sus fichas bajo el título. La rueda o un gesto vertical recuperan el plano frontal.
@@ -33,7 +37,10 @@ Pulsa **I** para pausar y abrir el inventario. **Esc** cierra la capa superior. 
 
 | Rama | Uso |
 | --- | --- |
-| [`feature/ascii-hoguera-t01`](https://github.com/djaan-tech/dark-souls-portfolio/tree/feature/ascii-hoguera-t01) | **Producción activa.** Incluye el recorrido completo en ASCII dots y las pruebas del visor. |
+| [`feature/arte-02-color-recorrido`](https://github.com/djaan-tech/dark-souls-portfolio/tree/feature/arte-02-color-recorrido) | Base publicada para la fase final. |
+| [`feature/arte-01-marca-y-color`](https://github.com/djaan-tech/dark-souls-portfolio/tree/feature/arte-01-marca-y-color) | Primera prueba de color interactivo en la Hoguera. |
+| `feature/acabado-01-inmersion` | Referencia local del recorrido inmersivo. |
+| [`feature/ascii-hoguera-t01`](https://github.com/djaan-tech/dark-souls-portfolio/tree/feature/ascii-hoguera-t01) | Referencia ASCII. Incluye el recorrido completo en ASCII dots y las pruebas del visor. |
 | [`feature/previs-cinematica`](https://github.com/djaan-tech/dark-souls-portfolio/tree/feature/previs-cinematica) | Animatic de referencia en `9fc94a0`, asociado a la [previsualización #8](https://github.com/djaan-tech/dark-souls-portfolio/issues/8). |
 | [`main`](https://github.com/djaan-tech/dark-souls-portfolio/tree/main) | Documentación e infraestructura. Recoge la revisión de `docs/animatic-local` en la [PR #9](https://github.com/djaan-tech/dark-souls-portfolio/pull/9). El visor se ejecuta desde las ramas anteriores. |
 
@@ -44,6 +51,7 @@ Con Python 3 y Node.js 22 o posterior, ejecuta
 ```sh
 python scripts/validate.py
 python -m unittest discover -s tests -v
+git diff --check
 npm --prefix prototype test
 ```
 

@@ -1,4 +1,5 @@
 import { drawDarkSign } from "./dark-sign.mjs";
+import { setupInventoryDots } from "./inventory-dots.mjs";
 
 const notes = {
   intro: {
@@ -170,6 +171,15 @@ export function setupPanels(ui, { act, lockGesture, formatTime, hitos, samples }
   const tabs = [...inventory.querySelectorAll("[role='tab']")];
   const status = inventory.querySelector(".inv-status");
   const body = inventory.querySelector(".inv-body");
+  const caption = inventory.querySelector(".inv-caption");
+  function describeTab(tab) {
+    caption.textContent = tab.querySelector("span").textContent;
+    if (tab === activeTab() && tab.id !== "stats-tab") return;
+    const label = document.createElement("small");
+    label.textContent = tab.querySelector("small").textContent;
+    caption.append(label);
+  }
+
   function selectTab(selected) {
     body.scrollTop = 0;
     if (selected.getAttribute("aria-controls") === "inventory-stats") {
@@ -183,11 +193,38 @@ export function setupPanels(ui, { act, lockGesture, formatTime, hitos, samples }
       tab.tabIndex = active ? 0 : -1;
       tab.setAttribute("aria-selected", String(active));
     }
+    describeTab(selected);
   }
 
+  const activeTab = () => tabs.find(tab => tab.getAttribute("aria-selected") === "true");
+  function cycleTab(step) {
+    const next = tabs[(tabs.indexOf(activeTab()) + step + tabs.length) % tabs.length];
+    selectTab(next);
+    next.focus({ preventScroll: true });
+  }
+  describeTab(activeTab());
+  for (const button of inventory.querySelectorAll("[data-cycle]")) {
+    button.addEventListener("click", () => cycleTab(Number(button.dataset.cycle)));
+  }
+  inventory.addEventListener("keydown", event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing ||
+        event.target.closest("input, textarea, select, [contenteditable]")) return;
+    const key = event.key.toLowerCase();
+    if (key !== "q" && key !== "e") return;
+    event.preventDefault();
+    cycleTab(key === "q" ? -1 : 1);
+  });
+
   for (const [index, tab] of tabs.entries()) {
+    tab.addEventListener("pointerenter", () => describeTab(tab));
+    tab.addEventListener("pointerleave", () => describeTab(activeTab()));
     tab.addEventListener("click", () => selectTab(tab));
     tab.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && tab === activeTab()) {
+        event.preventDefault();
+        if (!event.repeat) ui[tab.getAttribute("aria-controls")].querySelector(".inv-inspect")?.click();
+        return;
+      }
       const target = {
         ArrowLeft: tabs[(index - 1 + tabs.length) % tabs.length],
         ArrowRight: tabs[(index + 1) % tabs.length],
@@ -208,6 +245,27 @@ export function setupPanels(ui, { act, lockGesture, formatTime, hitos, samples }
     ui["inventory-hobbies"].append(entry);
   }
 
+  function renderMetadata(metadata, item, full) {
+    metadata.replaceChildren();
+    for (const [label, value, rune] of [
+      ["Periodo", item.periodo, 1], ["Disciplina", item.disciplina, 4],
+      ["Rol", full && item.rol, 0], ["Organización", item.organizacion, 3],
+      ["Duración", item.duracion, 1],
+      ["Estado", item.estado, 13], ["Herramientas", item.tecnologias.join(", "), 5],
+    ]) {
+      if (!value) continue;
+      const row = document.createElement("div");
+      const term = document.createElement("dt");
+      const definition = document.createElement("dd");
+      term.style.setProperty("--rune", rune);
+      term.textContent = label;
+      definition.textContent = value;
+      row.append(term, definition);
+      metadata.append(row);
+    }
+  }
+
+  const hitoIcons = { "01": "certificate", "03": "project", "04": "technical", "05": "dossier", "06": "film" };
   const inventoryCollections = {
     "inventory-objects": { category: "Proyectos", items: samples.proyectos, sample: true },
     "inventory-experience": { category: "Experiencia laboral", items: hitos.filter(hito => hito.categoria === "experiencia"), symbol: "key" },
@@ -237,16 +295,17 @@ export function setupPanels(ui, { act, lockGesture, formatTime, hitos, samples }
       panel.append(layout);
       continue;
     }
-    const iconPath = item => `./inventory-symbols.svg#${item.icono ?? symbol}`;
+    const iconPath = item => `./inventory-symbols.svg#${item.icono ?? hitoIcons[item.id] ?? symbol}`;
     let selectedItem;
 
     function select(item, selected) {
+      if (item === selectedItem) return;
       selectedItem = item;
       glyph.setAttribute("href", iconPath(item));
       title.textContent = item.titulo;
-      context.textContent = [item.disciplina ?? item.organizacion, item.periodo, item.duracion].filter(Boolean).join(" · ");
-      summary.hidden = !item.resumen;
-      summary.textContent = item.resumen ?? "";
+      collection.querySelector(".inv-current").textContent = item.titulo;
+      renderMetadata(context, item, false);
+      summary.textContent = item.resumen ?? item.descripcion;
       for (const button of grid.querySelectorAll("button")) {
         button.setAttribute("aria-current", String(button === selected));
       }
@@ -257,23 +316,7 @@ export function setupPanels(ui, { act, lockGesture, formatTime, hitos, samples }
       ui["item-title"].textContent = selectedItem.titulo;
       ui["item-description"].textContent = selectedItem.descripcion;
       ui["detail-glyph"].setAttribute("href", iconPath(selectedItem));
-      const metadata = ui["item-metadata"];
-      metadata.replaceChildren();
-      for (const [label, value] of [
-        ["Periodo", selectedItem.periodo], ["Disciplina", selectedItem.disciplina],
-        ["Rol", selectedItem.rol], ["Organización", selectedItem.organizacion],
-        ["Duración", selectedItem.duracion],
-        ["Estado", selectedItem.estado], ["Herramientas", selectedItem.tecnologias.join(", ")],
-      ]) {
-        if (!value) continue;
-        const row = document.createElement("div");
-        const term = document.createElement("dt");
-        const definition = document.createElement("dd");
-        term.textContent = label;
-        definition.textContent = value;
-        row.append(term, definition);
-        metadata.append(row);
-      }
+      renderMetadata(ui["item-metadata"], selectedItem, true);
       open(detail);
     }
 
@@ -282,9 +325,9 @@ export function setupPanels(ui, { act, lockGesture, formatTime, hitos, samples }
       const icon = preview.querySelector("svg").cloneNode(true);
       icon.querySelector("use").setAttribute("href", iconPath(item));
       button.type = "button";
-      const label = document.createElement("span");
-      label.textContent = item.titulo;
-      button.append(icon, label);
+      button.setAttribute("aria-label", item.titulo);
+      button.setAttribute("aria-haspopup", "dialog");
+      button.append(icon);
       button.addEventListener("focus", () => select(item, button));
       button.addEventListener("pointerenter", () => select(item, button));
       button.addEventListener("click", () => {
@@ -300,10 +343,17 @@ export function setupPanels(ui, { act, lockGesture, formatTime, hitos, samples }
       });
       grid.append(button);
     }
+    // Las ranuras sin objeto son decorativas y quedan fuera de la navegación.
+    for (let i = items.length; i < 25; i++) {
+      const slot = document.createElement("span");
+      slot.setAttribute("aria-hidden", "true");
+      grid.append(slot);
+    }
     inspect.addEventListener("click", inspectItem);
     select(items[0], grid.firstElementChild);
     panel.append(layout);
   }
 
+  setupInventoryDots(inventory, detail);
   return { toggleInventory, openTravel, openContact: () => open(ui.contact) };
 }

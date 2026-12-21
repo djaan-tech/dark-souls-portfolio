@@ -58,7 +58,9 @@ def verify(page, capture_dir):
         "prototype/shrine-view.mjs", "prototype/shrine-dots.mjs",
         "prototype/panels.mjs", "prototype/dark-sign.mjs", "config/timeline.json",
         "config/trayectoria.json", "config/inventario-muestra.json",
-        "prototype/inventory-symbols.svg", "prototype/cv.pdf",
+        "prototype/inventory-symbols.svg", "prototype/inventory.css", "prototype/inventory-dots.mjs",
+        "prototype/inventory-icons.svg", "prototype/inventory-runes.svg",
+        "prototype/inventory-frame.svg", "prototype/inventory-grain.svg", "prototype/cv.pdf",
     ]
     for path in assets:
         response = page.request.get(f"{URL}/{path}")
@@ -174,15 +176,36 @@ def verify(page, capture_dir):
     }"""), "La Marca debe mostrar el centro vacío, ambos lados del aro y las puntas marfil"
     if capture_dir:
         page.locator("#inventory").screenshot(path=capture_dir / "inventario.png", animations="disabled")
+    page.keyboard.press("e")
+    expect(page.locator("#objects-tab")).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page.locator("#item-title")).to_have_text(samples["proyectos"][0]["titulo"])
+    page.keyboard.press("Escape")
+    expect(page.locator("#objects-tab")).to_be_focused()
+    projects = page.locator("#inventory-objects .item-grid button")
+    projects.first.focus()
+    page.keyboard.press("ArrowRight")
+    expect(projects.nth(1)).to_be_focused()
+    expect(projects.nth(1)).to_have_accessible_name(samples["proyectos"][1]["titulo"])
+    projects.last.focus()
+    page.keyboard.press("ArrowDown")
+    expect(projects.last).to_be_focused()
+    page.keyboard.press("q")
+    expect(page.locator("#stats-tab")).to_be_focused()
+    page.keyboard.press("ArrowLeft")
+    expect(page.locator("#education-tab")).to_be_focused()
     for tab in tabs.all():
         tab.click()
         expect(sign).to_be_visible()
+        assert tab.locator("use").evaluate("u => u.getBBox().width > 0")
+        expect(tab.locator("image")).to_be_visible()
     for section, tab in [("proyectos", "objects"), ("certificados", "achievements")]:
         page.click(f"#{tab}-tab")
         panel = page.locator(f"#inventory-{tab}")
         expect(panel.locator(".inv-sample")).to_be_visible()
         items = panel.locator(".item-grid button")
         expect(items).to_have_count(len(samples[section]))
+        previous_glyph, previous_print = None, None
         for item, record in zip(items.all(), samples[section]):
             item.focus()
             expect(panel.locator(".item-preview h3")).to_have_text(record["titulo"])
@@ -190,6 +213,14 @@ def verify(page, capture_dir):
             glyph = f'./inventory-symbols.svg#{record["icono"]}'
             expect(panel.locator(".item-preview use")).to_have_attribute("href", glyph)
             assert item.locator("use").evaluate("u => u.getBBox().width > 0")
+            expect(item.locator("image")).to_be_visible()
+            preview = panel.locator(".item-preview image")
+            expect(preview).to_be_visible()
+            current_print = preview.get_attribute("href")
+            assert current_print.startswith("data:image/png")
+            if glyph != previous_glyph:
+                assert current_print != previous_print
+            previous_glyph, previous_print = glyph, current_print
             item.press("Enter")
             expect(page.locator("#item-category")).to_contain_text("De muestra")
             expect(page.locator("#item-detail")).to_have_accessible_description(
@@ -198,6 +229,7 @@ def verify(page, capture_dir):
             expect(page.locator("#item-title")).to_have_text(record["titulo"])
             expect(page.locator("#item-description")).to_have_text(record["descripcion"])
             expect(page.locator("#detail-glyph")).to_have_attribute("href", glyph)
+            expect(page.locator("#item-detail image")).to_be_visible()
             for key in ("periodo", "disciplina", "rol", "organizacion", "duracion"):
                 if key in record:
                     expect(page.locator("#item-metadata")).to_contain_text(record[key])

@@ -1,4 +1,39 @@
-import { clamp, smooth } from "./motion-primitives.mjs";
+import { W, H, clamp, smooth } from "./motion-primitives.mjs";
+
+// Más recorrido cerca del centro y una llegada suave al límite, sin inercia.
+function cameraAxis(position) {
+  const n = 1 - 2 * clamp(position);
+  return n * (1 + .18 * (1 - n * n));
+}
+
+// La perspectiva se conserva al salir del dibujo, abrir una capa o iniciar
+// el viaje. Solo se vuelve al centro cuando la Hoguera deja de ser visible.
+export function createHearthDepth(limits) {
+  let pose = null;
+  let pending, owner, pendingOwner;
+  function move(x, y, state) {
+    if (state.transition || state.inventory || state.zoneTitle) return;
+    pendingOwner = state.scene.id;
+    const u = cameraAxis(x / W);
+    const v = cameraAxis(y / H);
+    if (!u && !v) {
+      pending = null;
+      return;
+    }
+    pending = Object.fromEntries(Object.entries(limits).map(([name, range]) =>
+      [name, { x: u * range.x, y: v * range.y }]));
+  }
+  function frame(state, artwork, reduced) {
+    if (owner !== artwork || state.scene.id !== artwork || reduced) pose = null;
+    owner = artwork;
+    if (!reduced && !state.inventory && !state.transition && pendingOwner === artwork && pending !== undefined) pose = pending;
+    // Si una pausa o T01 se adelanta al siguiente repintado, conservar
+    // la perspectiva ya presentada, sin aplicar el evento pendiente.
+    pending = undefined;
+    return pose;
+  }
+  return { move, frame };
+}
 
 const falloff = [[0, 1], [.25, .84], [.75, .16], [1, 0]];
 

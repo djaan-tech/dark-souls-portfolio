@@ -2,6 +2,29 @@
 
 ## [Unreleased]
 ### Changed
+- Inventario · Los iconos se dibujan con puntos de diámetro variable. Los marcos, los separadores y los arcos del fondo siguen la misma estética sin cambiar la distribución.
+- Inventario · Las cinco categorías usan iconos originales. La cuadrícula de objetos, la vista previa en puntos y el estado del personaje comparten pantalla. Q y E cambian la categoría y Enter abre la ficha desde la pestaña activa o la selección.
+- Recorrido · El paralaje y la ceniza de la primera Hoguera llegan al Santuario, Trayectoria, Herrería, Contacto y Grandes Archivos. El lector conserva el texto fijo sobre un fondo interactivo tenue.
+- Primera Hoguera · El suelo gana perspectiva hacia la cámara. El caballero se mueve con su asiento y las rocas cercanas recorren más distancia que el fuego.
+- Primera Hoguera · La ceniza regresa por curvas suaves a ritmos distintos y termina de encajar en la trama ASCII sin rebote.
+- Primera Hoguera · El desplazamiento y el retorno siguen la fórmula de Tailor’d. Se retiran los remolinos y los niveles manuales de velocidad.
+- Primera Hoguera · Los pases medios mueven la ceniza sin abrir el color por tramos. La ceniza asciende y sigue la dirección del ratón.
+- Primera Hoguera · El color se mantiene estable al pasar despacio y el radio disminuye progresivamente al acelerar.
+- Primera Hoguera · El color se funde gradualmente con los puntos grises de los bordes. Se conserva la apertura según la velocidad del cursor.
+- Primera Hoguera · Los puntos responden al cursor con el movimiento de Tailor’d. El color apenas aparece en los pases rápidos y se extiende al frenar.
+- Primera Hoguera · Los barridos rápidos revelan una franja más estrecha. La ceniza sigue la dirección del ratón y se separa a ambos lados.
+- Primera Hoguera · La ceniza se reparte en corrientes laterales y recupera su posición más rápido al pasar el cursor.
+- Primera Hoguera · El color ASCII aparece de inmediato. La ceniza se aparta a los lados del trazo y la apertura solo varía con la velocidad del cursor.
+- Primera Hoguera · La trama ASCII permanece visible en el centro del halo incluso con el cursor quieto.
+- Primera Hoguera · La nitidez avanza desde el centro sin ampliar el halo al detener el ratón.
+- Primera Hoguera · Los puntos grises se apartan del cursor en reposo y regresan al moverlo.
+- Primera Hoguera · El dibujo se ve nítido mientras el cursor permanece quieto. Los puntos ASCII vuelven al moverlo o salir de la escena.
+- Primera Hoguera · El color se extiende al detener el cursor y recupera su alcance habitual al moverlo.
+- Primera Hoguera · La ceniza responde desde el primer fotograma con una estela más corta y menos dispersión.
+- La ceniza de la primera Hoguera responde a la velocidad y dirección del ratón. Tocar el fuego en las hogueras, la fragua y las velas del Santuario levanta chispas.
+- Primera Hoguera · Los puntos grises se dispersan como ceniza siguiendo el gesto del ratón y vuelven de forma escalonada. Algunos se encienden brevemente en ámbar, sin halo.
+- Primera Hoguera · Mayor separación de planos y desplazamiento de los puntos grises para descubrir el color bajo el cursor. La trama se recompone al salir. Audio ambiental sintetizado con control junto a Inventario y activación voluntaria.
+- BF-02 y BF-03 · Prueba local de paralaje en cuatro planos para la primera Hoguera. El suelo, el caballero, el fuego y el acceso a Viajar se desplazan juntos. Pendiente de valoración visual.
 - Los azules de la piedra del fondo pierden intensidad sin alterar el brillo de los puntos ni el azul de las velas de Formación.
 - En el recorrido inmersivo, las chispas de las hogueras, los golpes del martillo y los fundidos de Trayectoria brillan en ámbar sobre la capa gris. El ratón revela el color en un radio de 325,33 px sin desplazar la trama de puntos.
 - Grandes Archivos distingue el cuero de los libros, el dorado de los lomos, la madera de los estantes y la piedra del pavimento.

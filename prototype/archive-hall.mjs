@@ -1,8 +1,11 @@
-import { W, H, arch, column, line, poly, random, rect, softLight, steps } from "./motion-primitives.mjs";
+import { W, H, arch, background, column, line, poly, random, rect, softLight, steps, groundProjection, pavingPlane } from "./motion-primitives.mjs";
 
 // El mapa de materiales reutiliza la geometría y la semilla de cada volumen.
 // Los grises originales siguen determinando el tamaño de los puntos.
 const bindings = ["#883a3b", "#425c46", "#915235", "#6e3033", "#3c5151", "#855f3a", "#64444c"];
+const floorLine = 470;
+const shelfMargin = 24;
+const fireY = 504;
 
 function bookcase(ctx, bay, side, materials) {
   const x = 170 + bay * 163;
@@ -34,15 +37,20 @@ function bookcase(ctx, bay, side, materials) {
   rect(ctx, materials ? "#986235" : "#505050", x - 17, 460, 34, 8);
 }
 
-function paving(ctx, materials) {
-  rect(ctx, "#080808", 0, 470, W, H - 470);
+function paving(ctx, margin = 0) {
+  const end = H + margin;
+  const spread = 164 + margin * (164 - 65) / (H - floorLine);
+  rect(ctx, "#080808", -margin, floorLine, W + 2 * margin, end - floorLine);
   for (let i = -10; i <= 10; i++) {
-    line(ctx, "#474747", 3, 640 + i * 65, 470, 640 + i * 164, H);
+    line(ctx, "#474747", 3, 640 + i * 65, floorLine, 640 + i * spread, end);
   }
-  for (const y of [470, 483, 501, 527, 563, 611, 675]) {
-    line(ctx, "#5c5c5c", 3, 0, y, W, y);
+  for (const y of [floorLine, 483, 501, 527, 563, 611, 675]) {
+    line(ctx, "#5c5c5c", 3, -margin, y, W + margin, y);
   }
   softLight(ctx, 640, 553, 225, 58, "#383838", .72);
+}
+
+function bookStacks(ctx, materials = false) {
   for (const [x, y, w, h] of [
     [112, 476, 122, 18], [125, 468, 88, 14], [326, 489, 72, 18],
     [1012, 560, 159, 24], [1004, 542, 114, 22], [1026, 524, 98, 21],
@@ -53,11 +61,13 @@ function paving(ctx, materials) {
   }
 }
 
-export function shelves(ctx, materials = false) {
-  rect(ctx, "#030303", 0, 0, W, H);
+function vault(ctx) {
   arch(ctx, 640, 274, 320, 262, 464, "#080808", "#303030", "#aaa");
   arch(ctx, 640, 274, 298, 246, 464, "#080808", "#141414", "#888");
   arch(ctx, 640, 294, 224, 172, 470, "#030303", "#343434", "#bbb");
+}
+
+function cases(ctx, materials = false) {
   for (const side of [-1, 1]) {
     ctx.save();
     ctx.translate(W / 2, 0);
@@ -65,24 +75,97 @@ export function shelves(ctx, materials = false) {
     for (let bay = 0; bay < 3; bay++) bookcase(ctx, bay, side, materials);
     ctx.restore();
   }
-  steps(ctx, 640, 394, 158, 8, 10, "#101010", "#757575");
-  softLight(ctx, 614, 437, 85, 140, "#000", .91);
-  paving(ctx, materials);
 }
 
-let materials;
-export function archiveTint(doc, x, y) {
-  if (!materials) {
-    const map = doc.createElement("canvas");
-    map.width = W;
-    map.height = H;
-    const ctx = map.getContext("2d");
-    shelves(ctx, true);
-    materials = ctx.getImageData(0, 0, W, H).data;
+function landing(ctx) {
+  steps(ctx, 640, 394, 158, 8, 10, "#101010", "#757575");
+  softLight(ctx, 614, 437, 85, 140, "#000", .91);
+}
+
+export function shelves(ctx, materials = false) {
+  rect(ctx, "#030303", 0, 0, W, H);
+  vault(ctx);
+  cases(ctx, materials);
+  landing(ctx);
+  paving(ctx);
+  bookStacks(ctx, materials);
+}
+
+function archiveFloor(ctx) {
+  paving(ctx, 192);
+  bookStacks(ctx);
+}
+const planes = [["arches", vault], ["columns", cases, shelfMargin],
+  ["ground", landing]];
+
+export function depthShelves(ctx, pose) {
+  if (!pose) {
+    background(ctx, shelves);
+    return;
   }
-  const i = (Math.floor(y) * W + Math.floor(x)) * 4;
-  if (x >= 0 && x < W && y >= 0 && y < H && materials[i] !== materials[i + 2]) {
-    return materials.subarray(i, i + 3);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, W, H);
+  ctx.clip();
+  rect(ctx, "#030303", 0, 0, W, H);
+  for (const [layer, draw, margin] of planes) {
+    ctx.save();
+    ctx.translate(pose[layer].x, pose[layer].y);
+    background(ctx, draw, margin);
+    ctx.restore();
   }
-  return y < 470 ? [78, 74, 65] : [67, 60, 53];
+  pavingPlane(ctx, archiveFloor, pose, fireY);
+  ctx.restore();
+}
+
+const materialMaps = new WeakMap();
+const wallTint = [78, 74, 65];
+const floorTint = [67, 60, 53];
+
+function materialMap(doc, draw, left, top, width, height) {
+  const map = doc.createElement("canvas");
+  map.width = width;
+  map.height = height;
+  const ctx = map.getContext("2d");
+  ctx.translate(-left, -top);
+  draw(ctx, true);
+  return { left, top, width, height, pixels: ctx.getImageData(0, 0, width, height).data };
+}
+
+function tintAt({ left, top, width, height, pixels }, x, y, under = null) {
+  const column = Math.floor(x) - left;
+  const row = Math.floor(y) - top;
+  if (column < 0 || column >= width || row < 0 || row >= height) return under;
+  const index = (row * width + column) * 4;
+  const alpha = pixels[index + 3] / 255;
+  if (alpha === 0) return under;
+  if (alpha === 1) return pixels.subarray(index, index + 3);
+  return [0, 1, 2].map(channel => pixels[index + channel] * alpha + (under?.[channel] ?? 8) * (1 - alpha));
+}
+
+export function archiveTint(doc, x, y, pose) {
+  if (!materialMaps.has(doc)) materialMaps.set(doc, {});
+  const maps = materialMaps.get(doc);
+  let overFloor = y >= floorLine;
+  let tint;
+  if (pose) {
+    // Los estantes y las pilas contienen todo el color del dibujo. Muestrear
+    // sus planos antes de trasladarlos evita rehacer el mapa a cada fotograma.
+    maps.cases ??= materialMap(doc, cases, -shelfMargin, -shelfMargin, W + 2 * shelfMargin, floorLine + shelfMargin);
+    maps.stacks ??= materialMap(doc, bookStacks, 0, floorLine - 8, W, 132);
+    if (maps.pose !== pose) {
+      maps.pose = pose;
+      maps.projection = groundProjection(pose, fireY);
+    }
+    const projection = maps.projection;
+    const v = (y - projection.y) / (1 + projection.dy);
+    const u = x - projection.x - projection.dx * v;
+    overFloor = v >= floorLine;
+    const shelfTint = overFloor ? null : tintAt(maps.cases, x - pose.columns.x, y - pose.columns.y);
+    tint = tintAt(maps.stacks, u, v, shelfTint);
+  } else {
+    maps.still ??= materialMap(doc, shelves, 0, 0, W, H);
+    tint = tintAt(maps.still, x, y);
+  }
+  return tint && tint[0] !== tint[2] ? tint : overFloor ? floorTint : wallTint;
 }

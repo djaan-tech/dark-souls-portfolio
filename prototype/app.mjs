@@ -2,11 +2,17 @@ import { createClock, createWheelGesture, scenes } from "./clock.mjs";
 import { drawScene, visibleScene } from "./motion.mjs";
 import { setupPanels, setupReader } from "./panels.mjs";
 import { createShrineView } from "./shrine-view.mjs";
-import { createHearthReveal } from "./hearth-reveal.mjs";
+import { createHearthDepth, createHearthReveal } from "./hearth-reveal.mjs";
+import { createDotFlow } from "./bonfire-flow.mjs";
+import { createFireContact } from "./fire-contact.mjs";
+import { setupBonfireAudio } from "./bonfire-audio.mjs";
+import { drawReaderDepth } from "./reader-depth.mjs";
 
 const ui = Object.fromEntries([...document.querySelectorAll("[id]")].map((element) => [element.id, element]));
-const internal = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
-  && new URLSearchParams(location.search).has("revision");
+const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+const params = new URLSearchParams(location.search);
+const internal = local && params.has("revision");
+const compareOriginal = local && params.has("sinParallax");
 document.documentElement.classList.toggle("internal", internal);
 const seconds = new Intl.NumberFormat("es", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 const formatTime = (ms) => `${seconds.format(ms / 1000)} s`;
@@ -75,25 +81,55 @@ async function setup() {
   canvas.width = width;
   canvas.height = height;
   const reveal = internal ? null : createHearthReveal(config.hearthReveal);
+  const depth = !internal && !compareOriginal && config.hearthDepth ? createHearthDepth(config.hearthDepth) : null;
+  const flow = depth && config.bonfire ? createDotFlow(config.bonfire) : null;
+  const mapDepth = depth && createHearthDepth(config.hearthDepth);
+  let flowOwner;
+  const fire = flow ? createFireContact() : null;
+  const audio = ui["bonfire-audio"];
+  audio.hidden = internal || compareOriginal;
+  const updateAudio = audio.hidden ? null : setupBonfireAudio(audio, config);
   if (reveal) {
     // Los controles HTML y las velas comparten el puntero con el dibujo.
     const visual = ui.stage;
-    visual.addEventListener("pointermove", event => {
-      if (!reveal.enabled) return;
-      if (event.pointerType !== "mouse" || reducedMotion.matches) {
+    function point(event) {
+      const state = clock.snapshot();
+      const reading = state.scene.id === "archivos" && !state.transition && flow;
+      if (!reveal.enabled && !(reading && !state.inventory)) return;
+      const touch = event.pointerType !== "mouse" && flow && event.isPrimary;
+      if ((!touch && event.pointerType !== "mouse") || reducedMotion.matches) {
         reveal.reset();
         return;
       }
-      const target = visual.hasAttribute("data-shrine") ? ui["shrine-map"] : canvas;
+      const target = reading ? ui.reader : visual.hasAttribute("data-shrine") ? ui["shrine-map"] : canvas;
       const bounds = target.getBoundingClientRect();
       if (event.clientX < bounds.left || event.clientX > bounds.right ||
-          event.clientY < bounds.top || event.clientY > bounds.bottom || ui["open-inventory"].contains(event.target)) {
+          event.clientY < bounds.top || event.clientY > bounds.bottom || event.target.closest(".stage-actions")) {
         reveal.leave();
+        flow?.leave();
+        fire?.leave();
         return;
       }
-      reveal.move((event.clientX - bounds.left) * width / bounds.width,
-        (event.clientY - bounds.top) * height / bounds.height);
+      const x = (event.clientX - bounds.left) * width / bounds.width;
+      const y = (event.clientY - bounds.top) * height / bounds.height;
+      fire?.move(x, y, event.type === "pointerdown");
+      if (flow) {
+        if ((state.transition && !state.manual) || state.inventory || state.zoneTitle || ui.travel.open || ui.contact.open) return;
+        flow.move(x, y, touch);
+        if (!touch) (state.consultation ? mapDepth : depth).move(x, y, state);
+      } else if (!touch) reveal.move(x, y);
+    }
+    visual.addEventListener("pointermove", point);
+    visual.addEventListener("pointerdown", point);
+    visual.addEventListener("pointerup", event => {
+      if (event.pointerType !== "mouse") endGesture();
     });
+    function endGesture() {
+      flow?.leave();
+      fire?.leave();
+    }
+    for (const type of ["pointerleave", "pointercancel"]) visual.addEventListener(type, endGesture);
+    for (const type of ["blur", "resize"]) window.addEventListener(type, endGesture);
     visual.addEventListener("pointerleave", reveal.leave);
     visual.addEventListener("pointercancel", reveal.reset);
     window.addEventListener("blur", reveal.leave);
@@ -136,12 +172,8 @@ async function setup() {
   ui.inventory.style.setProperty("--dialog-duration", `${timings.inventory.duration}s`);
   ui.contact.style.setProperty("--dialog-duration", `${timings.contact.duration}s`);
   ui["item-detail"].style.setProperty("--dialog-duration", `${timings.detail.duration}s`);
-  position(ui["about-hotspot"], .50, .84);
-  position(ui["shrine-cv"], .50, .37);
-  position(ui["shrine-candles"], .50, .758);
   ui.stage.style.setProperty("--shrine-hover", `${config.shrine.hover}s`);
   ui.stage.style.setProperty("--shrine-sparks", `${config.shrine.sparks}s`);
-  position(ui["contact-hotspot"], .50, .76);
   for (const [index, label] of [...ui["forge-labels"].children].entries()) {
     position(label, index < 3 ? .18 : .82, [.34, .50, .66][index % 3]);
   }
@@ -174,7 +206,7 @@ async function setup() {
   let focusLightsOnEntry = false;
   setupReader(ui);
 
-  function renderLayers(state) {
+  function renderLayers(state, pose) {
     const { scene, transition, elapsed, zoneTitle } = state;
     const source = scene.id;
     const destination = transition?.to.id;
@@ -208,16 +240,27 @@ async function setup() {
     ui["about-panel"].hidden = !aboutOpen || opacity === 0 || Boolean(state.consultation);
     ui["about-panel"].style.opacity = opacity;
     const frontal = source === "santuario" && !transition && !state.consultation;
+    function anchor(id, x, y, plane) {
+      position(ui[id], x + (plane?.x ?? 0) / width, y + (plane?.y ?? 0) / height);
+    }
+    if (frontal) {
+      anchor("shrine-cv", .50, .37, pose?.columns);
+      anchor("shrine-candles", .50, .758, pose?.ground);
+      anchor("about-hotspot", .50, .84, pose?.ground);
+    }
     for (const id of ["shrine-cv", "shrine-candles", "about-hotspot"]) ui[id].hidden = !frontal;
     ui["about-hotspot"].setAttribute("aria-expanded", String(aboutOpen));
     ui["contact-hotspot"].hidden = source !== "contacto" || Boolean(transition);
+    if (!ui["contact-hotspot"].hidden) anchor("contact-hotspot", .50, .76, pose?.ground);
     ui["fire-hotspot"].hidden = !["hoguera", "hoguera-archivos"].includes(source) || Boolean(transition);
     if (!ui["fire-hotspot"].hidden) {
       const inArchives = source === "hoguera-archivos";
-      position(ui["fire-hotspot"], inArchives ? .48 : .42, inArchives ? .70 : .69);
+      anchor("fire-hotspot", inArchives ? .48 : .42, inArchives ? .70 : .69, pose?.ground);
     }
 
     const forgeLabels = ui["forge-labels"];
+    forgeLabels.style.transform = pose && source === "herreria"
+      ? `translate(${pose.columns.x * 100 / width}%, ${pose.columns.y * 100 / height}%)` : "";
     const forgeReveal = id === "T02" ? curves[config.easing.impact](interval(time, timings.T02.reveal)) : 0;
     const returningToForge = id === "reverse" && destination === "herreria";
     forgeLabels.hidden = source !== "herreria" && !returningToForge && forgeReveal === 0;
@@ -247,12 +290,38 @@ async function setup() {
     ui.workspace.toggleAttribute("data-monochrome", monochrome);
     ui.inventory.toggleAttribute("data-hearth", !internal && scene.id === "hoguera" && !transition);
     const color = reveal?.frame(state, reducedMotion.matches || ui.travel.open || ui.contact.open, artwork, performance.now());
-    if ((resized || !state.consultation || !wasConsulting) && (scene.id !== "archivos" || transition)) {
-      drawScene(canvas, { ...state, reducedMotion: reducedMotion.matches, nativeGrid: !internal, monochrome, reveal: color }, config, displayWidth);
+    const pose = depth?.frame(state, artwork, reducedMotion.matches);
+    const map = state.consultation;
+    const enhanced = flow && !reducedMotion.matches;
+    const onMap = map && map.progress === 1 && !map.returning;
+    const owner = onMap ? "velas" : artwork;
+    const interactive = enhanced && artwork === scene.id && !state.zoneTitle && !ui.travel.open && !ui.contact.open
+      && (!map || onMap) && (!transition || (artwork !== "archivos" && elapsed < timings[transition.id].black[0] * 1000));
+    const changedScene = owner !== flowOwner;
+    if (!interactive || changedScene) flow?.reset();
+    flowOwner = owner;
+    const currentFlow = interactive ? flow : null;
+    const mapPose = mapDepth?.frame(state, map ? scene.id : null, reducedMotion.matches);
+    if (currentFlow && !inventory) {
+      const target = onMap ? ui["shrine-map"] : artwork === "archivos" ? ui.reader : null;
+      const clockTime = map?.time ?? (artwork === "santuario" ? performance.now() : elapsed);
+      currentFlow.frame(clockTime, Boolean(transition && !state.manual), target?.clientWidth || displayWidth, target?.clientHeight);
     }
-    renderLayers(state);
+    const canTouch = !transition && !inventory && !state.zoneTitle && !reducedMotion.matches
+      && !ui.travel.open && !ui.contact.open && (!map || (map.progress === 1 && !map.returning));
+    const contact = fire?.begin(canTouch ? (map ? "velas" : scene.id) : null, map?.time ?? elapsed);
+    if ((resized || !state.consultation || !wasConsulting) && (scene.id !== "archivos" || transition)) {
+      drawScene(canvas, { ...state, reducedMotion: reducedMotion.matches, nativeGrid: !internal, monochrome,
+        reveal: enhanced ? null : color, pose, flow: map ? null : currentFlow,
+        fire: map ? null : contact, atmosphere: enhanced && artwork === "hoguera" ? config.bonfire : null }, config, displayWidth);
+    }
+    updateAudio?.(state);
+    renderLayers(state, pose);
+    const reading = currentFlow && artwork === "archivos";
+    ui["reader-dots"].hidden = !reading;
+    if (reading && !inventory) drawReaderDepth(ui["reader-dots"], pose, currentFlow, resized || changedScene);
     if (state.consultation) {
-      shrine.render(state.consultation.progress, state.consultation.time, config.shrine, reducedMotion.matches, monochrome, color);
+      shrine.render(map.progress, map.time, config.shrine, reducedMotion.matches, monochrome, color, contact, mapPose, currentFlow);
       if (focusLightsOnEntry && state.consultation.progress === 1 && !inventory) {
         focusLightsOnEntry = false;
         if (document.activeElement === ui.stage) ui["shrine-map"].querySelector("button")?.focus({ preventScroll: true });
@@ -319,7 +388,7 @@ async function setup() {
 
   function update(state) {
     render(state);
-    const animateFrame = state.running || (state.manual && reveal?.fading());
+    const animateFrame = state.running || (state.manual && !state.inventory && (flow?.settling() || reveal?.fading()));
     if (animateFrame && !animationId) animationId = requestAnimationFrame(animate);
     if (!animateFrame && animationId) {
       cancelAnimationFrame(animationId);
@@ -384,7 +453,7 @@ async function setup() {
   });
   ui["about-hotspot"].addEventListener("click", () => {
     aboutOpen = !aboutOpen;
-    renderLayers(clock.snapshot());
+    render(clock.snapshot());
   });
 
   document.addEventListener("keydown", (event) => {

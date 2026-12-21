@@ -17,6 +17,22 @@
     "standing": 4.1,
     "guardian": 5.3
   },
+  "hearthDepth": {
+    "arches": { "x": -7, "y": -3 },
+    "columns": { "x": 17, "y": 8 },
+    "ground": { "x": 43, "y": 20 },
+    "rocks": { "x": 126, "y": 58 }
+  },
+  "bonfire": {
+    "radius": 180,
+    "displacement": 52,
+    "hoverEase": 0.26,
+    "hoverStepMs": 33,
+    "ashDelayMs": 66,
+    "sparkRate": 0.012,
+    "mist": 0.065,
+    "light": 0.14
+  },
   "hearthReveal": {
     "radius": 325.33,
     "feather": 0.48,

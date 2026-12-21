@@ -93,9 +93,25 @@ export function vignette(ctx, strength = 0.64) {
   rect(ctx, gradient, 0, 0, W, H);
 }
 
+// Proyección de las losas entre el apoyo de la figura y la primera fila.
+// La transformación permite consultar el color de cada punto en el original.
+export function groundProjection({ ground, rocks }, anchorY) {
+  const dx = (rocks.x - ground.x) / (H - anchorY);
+  const dy = (rocks.y - ground.y) / (H - anchorY);
+  return { dx, dy, x: ground.x - anchorY * dx, y: ground.y - anchorY * dy };
+}
+
+export function pavingPlane(ctx, paint, pose, anchorY) {
+  const { dx, dy, x, y } = groundProjection(pose, anchorY);
+  ctx.save();
+  ctx.transform(1, 0, dx, 1 + dy, x, y);
+  background(ctx, paint, 192);
+  ctx.restore();
+}
+
 const backgrounds = new WeakMap();
 
-export function background(ctx, paint) {
+export function background(ctx, paint, margin = 0) {
   // Keep the architecture and paving off the per-frame drawing path.
   const doc = ctx.canvas?.ownerDocument;
   if (!doc) {
@@ -106,12 +122,14 @@ export function background(ctx, paint) {
   const rasters = backgrounds.get(doc);
   if (!rasters.has(paint)) {
     const raster = doc.createElement("canvas");
-    raster.width = W;
-    raster.height = H;
-    paint(raster.getContext("2d"));
+    raster.width = W + 2 * margin;
+    raster.height = H + 2 * margin;
+    const surface = raster.getContext("2d");
+    surface.translate(margin, margin);
+    paint(surface);
     rasters.set(paint, raster);
   }
-  ctx.drawImage(rasters.get(paint), 0, 0);
+  ctx.drawImage(rasters.get(paint), -margin, -margin);
 }
 
 export function arch(ctx, x, spring, width, height, floor, wall, rim, edge) {
@@ -158,9 +176,10 @@ export function steps(ctx, x, y, width, count, rise, side, lip) {
   }
 }
 
-export function floor(ctx, y, top, bottom, grout, seed) {
+export function floor(ctx, y, top, bottom, grout, seed, extraRow = 0) {
   backdrop(ctx, top, bottom, y, H - y);
   const rows = [0, .057, .137, .246, .385, .562, .772, 1];
+  if (extraRow) rows.push(1 + extraRow / (H - y));
   for (let row = 0; row < rows.length - 1; row += 1) {
     const a = rows[row];
     const b = rows[row + 1];

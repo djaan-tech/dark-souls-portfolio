@@ -2,6 +2,7 @@ import { W, H, TAU, clamp, mix, smooth, random, line, rect, backdrop, softLight,
 import { fires, strike, hearth, hearthTitle, shrine, shop, sparks, contact, readerBackdrop } from "./motion-scenes.mjs";
 import { dotPainter } from "./ascii-dots.mjs";
 import { revealLighting } from "./hearth-reveal.mjs";
+import { applyDotFlow } from "./surface-flow.mjs";
 
 const easing = {
   linear: (t) => t,
@@ -49,8 +50,9 @@ function forgeLoop(ctx, time, clip, layers, opacity = 1) {
   const burst = (phase - clip.loopImpact) / clip.impactDecay;
   if (burst >= 0 && burst < 1) {
     layers.flash = (1 - burst) ** 3;
-    softLight(ctx, strike.x, strike.y, 98, 76, "#e29c5a", .66 * (1 - burst) ** 3);
-    layers.fireSparks = display => sparks(display, burst, 32, 217, .88, 233, opacity, layers.referencePalette);
+    const impact = layers.impact ?? strike;
+    softLight(ctx, impact.x, impact.y, 98, 76, "#e29c5a", .66 * (1 - burst) ** 3);
+    layers.fireSparks = display => sparks(display, burst, 32, 217, .88, 233, opacity, layers.referencePalette, impact);
   }
 }
 
@@ -282,6 +284,9 @@ export function drawScene(canvas, state, config, displayWidth) {
   const layers = painter ? { displayWidth, breathing: state.reducedMotion ? null : config.breathing } : null;
   if (layers) {
     layers.referencePalette = state.monochrome;
+    layers.pose = state.pose;
+    layers.fire = state.fire;
+    layers.atmosphere = state.atmosphere;
     layers.title = (id, opacity, x = 0, y = 0) => {
       const alpha = opacity * (state.headingOpacity ?? 1);
       if (alpha > 0) layers.titleFrame = { id, opacity: alpha, x, y };
@@ -329,18 +334,21 @@ export function drawScene(canvas, state, config, displayWidth) {
     display.save();
     display.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     const lit = state.monochrome && (artwork === "santuario" || artwork === "herreria");
-    painter.paint(display, artwork, layers.liftAt, state.reveal, lit, layers.fireOffset);
+    const flow = state.flow;
+    const surface = Boolean(flow && (lit || artwork === "contacto"));
+    painter.paint(display, artwork, layers.liftAt, state.reveal, lit, layers.fireOffset, surface ? null : flow, state.pose, surface);
     layers.figures?.(display);
     layers.signal?.(display);
     const title = layers.titleFrame;
     if (title) {
       display.save();
       display.translate(title.x, title.y);
-      hearthTitle(display, title.id, title.opacity);
+      hearthTitle(display, title.id, title.opacity, Boolean(flow));
       display.restore();
     }
     if (lit) layers.reflections?.(display);
-    if (state.monochrome) revealLighting(display, state.reveal);
+    if (surface) applyDotFlow(display, flow);
+    else if (state.monochrome && !flow) revealLighting(display, state.reveal);
     // Solo las chispas de las hogueras y los golpes cruzan la capa gris.
     if (layers.fireSparks) {
       display.save();
@@ -348,9 +356,13 @@ export function drawScene(canvas, state, config, displayWidth) {
       layers.fireSparks(display);
       display.restore();
     }
+    layers.fire?.draw(display);
     if (layers.embers) {
       const { scene: source, clip, cameraY, opacity } = layers.embers;
-      airborneEmbers(display, fires[source], time, clip, cameraY, opacity, true, state.monochrome);
+      const fire = fires[source];
+      const shift = layers.pose?.ground;
+      const origin = shift ? { x: fire.x + shift.x, y: fire.y + shift.y } : fire;
+      airborneEmbers(display, origin, time, clip, cameraY, opacity, true, state.monochrome);
     }
     display.restore();
   } else if (state.monochrome) {

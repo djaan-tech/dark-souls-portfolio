@@ -1,6 +1,7 @@
 import { W, H, TAU, mix, clamp, random, background, reflection } from "./motion-primitives.mjs";
 import { revealLighting } from "./hearth-reveal.mjs";
 import { dotColumns, pixelGrid, shrineMaterials } from "./ascii-dots.mjs";
+import { applyDotFlow } from "./surface-flow.mjs";
 
 const { flagstone, bronze, brass } = shrineMaterials;
 const review = {
@@ -83,15 +84,20 @@ function floorGrain(ctx) {
   ctx.restore();
 }
 
-function drawDais(ctx, palette = review) {
+function drawPaving(ctx, palette) {
   ctx.save();
-  ctx.fillStyle = "#000";
-  ctx.fillRect(0, 0, W, H);
   ctx.translate(W / 2, H / 2);
   ctx.rotate(-.105);
   ctx.beginPath();
   paving(ctx, 188, 64, .94, palette);
+  ctx.restore();
+}
 
+function drawPlatform(ctx, palette) {
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.rotate(-.105);
+  ctx.beginPath();
   // The raised lip occludes the paving. Only the front half shows its thickness.
   ctx.ellipse(0, 18, 535, 278, 0, 0, TAU);
   ink(ctx, "#000");
@@ -146,12 +152,23 @@ function drawDais(ctx, palette = review) {
     ink(ctx, review.rim, .42);
   }
   ctx.restore();
+}
+
+function drawShade(ctx) {
   const shade = ctx.createRadialGradient(W / 2, H / 2, 236, W / 2, H / 2, 705);
   shade.addColorStop(0, "transparent");
   shade.addColorStop(.64, "#0004");
   shade.addColorStop(1, "#000");
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, W, H);
+}
+
+function drawDais(ctx, palette = review) {
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, H);
+  drawPaving(ctx, palette);
+  drawPlatform(ctx, palette);
+  drawShade(ctx);
 }
 
 function drawThread(ctx, a, b, t, palette) {
@@ -168,10 +185,10 @@ function drawThread(ctx, a, b, t, palette) {
   ink(ctx, "#fff0c1");
 }
 
-function drawLight(ctx, node, seconds, sparkTime, palette) {
-  const { x, y, seed, intensity, record } = node;
+function drawLight(ctx, node, seconds, sparkTime, palette, fire) {
+  const { x, y, baseY = y, seed, intensity, record } = node;
   const [low, color, hot] = tones[record.categoria];
-  const size = .82 + y / H * .38;
+  const size = .82 + baseY / H * .38;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size, size);
@@ -200,6 +217,7 @@ function drawLight(ctx, node, seconds, sparkTime, palette) {
     const cx = wick * 14, phase = seed * 3 + wick * 5 + seconds * 4.2;
     const base = wick ? -5 : -11;
     const height = (wick ? 15 : 27) * (1 + intensity * .34 + Math.sin(phase) * .11 + Math.sin(phase * 2.2) * .06);
+    fire?.flame(x + cx * size, y + (base - height / 2) * size, 10 * size, (height / 2 + 5) * size);
     for (let py = base; py < 8; py += 4) {
       dot(ctx, cx - 2, py, 1.72);
       dot(ctx, cx + 2, py, 1.33);
@@ -231,26 +249,44 @@ function drawLight(ctx, node, seconds, sparkTime, palette) {
 }
 
 const daisCache = new WeakMap();
-function nativeDais(ctx) {
+function drawNativeLayer(ctx, paint, { x, y }, margin = 0) {
   const { width, height, ownerDocument } = ctx.canvas;
-  let dais = daisCache.get(ctx.canvas);
-  if (!dais || dais.width !== width || dais.height !== height) {
-    dais = ownerDocument.createElement("canvas");
-    dais.width = width;
-    dais.height = height;
-    const stone = dais.getContext("2d");
-    stone.scale(width / W, height / H);
-    drawDais(stone, sanctuary);
-    daisCache.set(ctx.canvas, dais);
+  const padX = Math.ceil(margin * width / W);
+  const padY = Math.ceil(margin * height / H);
+  let cache = daisCache.get(ctx.canvas);
+  if (!cache || cache.width !== width || cache.height !== height) {
+    cache = { width, height, layers: new Map() };
+    daisCache.set(ctx.canvas, cache);
   }
-  return dais;
+  let raster = cache.layers.get(paint);
+  if (!raster) {
+    raster = ownerDocument.createElement("canvas");
+    raster.width = width + 2 * padX;
+    raster.height = height + 2 * padY;
+    const stone = raster.getContext("2d");
+    stone.setTransform(width / W, 0, 0, height / H, padX, padY);
+    paint(stone, sanctuary);
+    cache.layers.set(paint, raster);
+  }
+  ctx.drawImage(raster, x - padX * W / width, y - padY * H / height,
+    raster.width * W / width, raster.height * H / height);
 }
 
-export function drawLights(ctx, nodes, connections, seconds, sparkPeriod, lit, reveal) {
+const origin = { x: 0, y: 0 };
+
+export function drawLights(ctx, nodes, connections, seconds, sparkPeriod, lit, reveal, fire, pose, flow) {
   const palette = lit ? sanctuary : review;
   const sparkTime = seconds / sparkPeriod;
-  if (lit) ctx.drawImage(nativeDais(ctx), 0, 0, W, H);
-  else background(ctx, drawDais);
+  const pavingOffset = pose?.columns ?? origin;
+  const platformOffset = pose?.ground ?? origin;
+  if (!lit) background(ctx, drawDais);
+  else if (pavingOffset.x || pavingOffset.y || platformOffset.x || platformOffset.y) {
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, W, H);
+    drawNativeLayer(ctx, drawPaving, pavingOffset, 32);
+    drawNativeLayer(ctx, drawPlatform, platformOffset);
+    drawShade(ctx);
+  } else drawNativeLayer(ctx, drawDais, origin);
   ctx.save();
   ctx.beginPath();
   for (const [from, to] of connections) {
@@ -258,7 +294,7 @@ export function drawLights(ctx, nodes, connections, seconds, sparkPeriod, lit, r
     if (a && b) drawThread(ctx, a, b, sparkTime, palette);
   }
   for (const node of nodes.values()) {
-    drawLight(ctx, node, seconds, sparkTime, palette);
+    drawLight(ctx, node, seconds, sparkTime, palette, fire);
     if (lit) {
       const { x, y, seed, record, intensity } = node;
       const flicker = .57 + .09 * Math.sin(seconds * 4.2 + seed * 3) + .25 * intensity;
@@ -267,5 +303,7 @@ export function drawLights(ctx, nodes, connections, seconds, sparkPeriod, lit, r
     }
   }
   ctx.restore();
-  if (lit) revealLighting(ctx, reveal);
+  if (flow) applyDotFlow(ctx, flow);
+  else if (lit) revealLighting(ctx, reveal);
+  fire?.draw(ctx);
 }

@@ -12,8 +12,34 @@ TIMINGS = CONFIG["transitions"]
 
 
 def verify_hearth_layers(page):
-    """Las dos capas de puntos de la Hoguera comparten trama y solo cambia el color."""
+    """Compara el desplazamiento de puntos con el revelado circular de referencia."""
     page.goto("http://127.0.0.1:8000/prototype/")
+    expect(page.locator("#bonfire-audio")).to_be_visible()
+    hotspot = page.locator("#fire-hotspot")
+    bounds = page.locator("#scene-canvas").bounding_box()
+    def probe(x, y):
+        page.mouse.move(bounds["x"] + x * bounds["width"], bounds["y"] + y * bounds["height"])
+
+    # El muro queda fuera de las brasas permanentes, incluso con paralaje.
+    wall = """active => {
+        const c = document.querySelector('#scene-canvas');
+        const pixels = c.getContext('2d').getImageData(.06*c.width, .3*c.height, .13*c.width, .23*c.height).data;
+        let colored = 0;
+        for (let i=0; i<pixels.length; i+=4) if (pixels[i]-pixels[i+2]>10) colored++;
+        return active ? colored > 12 : colored === 0;
+    }"""
+    probe(.125, .42)
+    page.wait_for_function(wall, arg=True, timeout=4000)
+    expect(hotspot).to_be_visible()
+    assert hotspot.evaluate("el => parseFloat(el.style.getPropertyValue('--x')) > 42")
+    page.hover("#open-inventory")
+    page.wait_for_function(wall, arg=False, timeout=4000)
+    page.emulate_media(reduced_motion="reduce")
+    probe(.125, .42)
+    page.wait_for_function("document.querySelector('#fire-hotspot').style.getPropertyValue('--x') === '42%'")
+    page.wait_for_function(wall, arg=False, timeout=4000)
+    page.emulate_media(reduced_motion="no-preference")
+    page.goto("http://127.0.0.1:8000/prototype/?sinParallax")
     canvas = page.locator("#scene-canvas")
     expect(page.locator("#open-inventory")).to_be_enabled()
     bounds = canvas.bounding_box()
@@ -145,11 +171,11 @@ def verify(page):
             }""", box), f"Falta luz en el decorado de Herrería: {name}"
 
     def check_inventory_corner():
-        button = page.locator("#stage > #open-inventory")
+        button = page.locator("#stage #open-inventory")
         expect(button).to_have_accessible_name("Inventario")
         assert button.evaluate("""button => {
             const rect = button.getBoundingClientRect();
-            const stage = button.parentElement.getBoundingClientRect();
+            const stage = button.closest("#stage").getBoundingClientRect();
             const top = rect.top - stage.top;
             const right = stage.right - rect.right;
             const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);

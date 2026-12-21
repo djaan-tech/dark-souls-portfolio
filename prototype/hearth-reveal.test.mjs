@@ -2,12 +2,311 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { clips, scenes } from "./clock.mjs";
-import { createHearthReveal } from "./hearth-reveal.mjs";
+import { createHearthDepth, createHearthReveal } from "./hearth-reveal.mjs";
+import { createDotFlow } from "./bonfire-flow.mjs";
+import { createFireContact } from "./fire-contact.mjs";
 import { hearthDotColor, pixelGrid } from "./ascii-dots.mjs";
+import { random, groundProjection, H } from "./motion-primitives.mjs";
+import { fires, floorOffset } from "./motion-scenes.mjs";
 import { visibleScene } from "./motion.mjs";
 
-const { hearthReveal, transitions } = JSON.parse(readFileSync(new URL("../config/timeline.json", import.meta.url), "utf8"));
+const { bonfire, hearthDepth, hearthReveal, transitions } = JSON.parse(readFileSync(new URL("../config/timeline.json", import.meta.url), "utf8"));
 const home = { mode: "route", scene: { id: "hoguera" }, elapsed: 0 };
+
+test("el empuje conserva la interpolación de Tailor’d y el color se apaga al salir", () => {
+  const flow = createDotFlow(bonfire);
+  flow.grid(10, 10);
+  flow.move(640, 360);
+  flow.frame(0);
+  const a = { ...flow.sample(3, 730, 360) };
+  const p = random(85) * 2 - 1;
+  const delta = 52 * .25 * (.7 + .6 * Math.abs(p)) * .26;
+  assert.ok(Math.abs(a.x - 730 - delta) < 1e-5);
+  assert.ok(Math.abs(a.y - 360 - delta * p * .6) < 1e-5);
+  flow.frame(16);
+  assert.deepEqual(flow.sample(3, 730, 360), a);
+  flow.leave();
+  flow.frame(33);
+  const b = flow.sample(3, 730, 360);
+  assert.equal(b.x, a.x);
+  assert.equal(b.y, a.y);
+  assert.ok(b.color < a.color);
+  flow.frame(66);
+  assert.equal(flow.sample(3, 730, 360).x, a.x);
+  flow.frame(99);
+  assert.ok(flow.sample(3, 730, 360).x < a.x);
+  for (let t = 132; t <= 990; t += 33) {
+    flow.frame(t);
+    flow.sample(3, 730, 360);
+  }
+  assert.equal(flow.sample(3, 730, 360), null);
+});
+
+test("la ceniza vuelve por trayectorias distintas y encaja sin rebotar", () => {
+  const flow = createDotFlow(bonfire);
+  flow.grid(10, 10);
+  const positions = () => Array.from({ length: 60 }, (_, i) => {
+    const dot = flow.sample(i, 650, 360);
+    return dot ? [dot.x - 650, dot.y - 360] : [0, 0];
+  });
+  flow.move(640, 360);
+  let previous;
+  for (let frame = 0; frame < 20; frame++) {
+    flow.frame(frame * 33);
+    previous = positions();
+  }
+  flow.move(1000, 360);
+  for (let frame = 20; frame < 45; frame++) {
+    flow.frame(frame * 33);
+    const current = positions();
+    const turns = new Set();
+    current.forEach(([x, y], i) => {
+      const [u, v] = previous[i];
+      assert.ok(Math.hypot(x, y) <= Math.hypot(u, v));
+      if (frame === 22) {
+        assert.ok(Math.hypot(x, y) > .74 * Math.hypot(u, v));
+        turns.add(Math.sign(u * y - v * x));
+      }
+    });
+    if (frame === 22) assert.ok(turns.has(-1) && turns.has(1));
+    previous = current;
+  }
+  assert.ok(previous.every(([x, y]) => x === 0 && y === 0));
+});
+
+test("cada punto responde a su distancia al cursor sin umbrales de velocidad", () => {
+  function approach(start) {
+    const flow = createDotFlow(bonfire);
+    flow.grid(10, 10);
+    flow.move(start, 360);
+    flow.frame(0);
+    flow.move(640, 360);
+    flow.frame(33);
+    return { ...flow.sample(3, 680, 360) };
+  }
+  assert.deepEqual(approach(635), approach(180));
+  assert.deepEqual(approach(180), approach(1100));
+});
+
+test("el color aparece gradualmente al permanecer sobre la misma zona", () => {
+  const flow = createDotFlow(bonfire);
+  flow.grid(10, 10);
+  flow.move(640, 360);
+  let previous = 0;
+  for (let frame = 0; frame < 20; frame++) {
+    flow.frame(frame * 33);
+    const color = flow.sample(1, 675, 360).color;
+    if (!frame) assert.ok(color < .1);
+    assert.ok(color >= previous);
+    previous = color;
+  }
+  assert.equal(previous, 1);
+});
+
+test("el fuego responde al cruce y al toque, sin repetir en reposo ni pasar a otra escena", () => {
+  const fire = createFireContact();
+  let dots;
+  const ctx = { save() {}, restore() {}, beginPath() {}, arc() { dots++; }, fill() {} };
+  function draw(time, scene = "santuario") {
+    dots = 0;
+    fire.begin(scene, time);
+    fire.flame(100, 200, 7, 9);
+    fire.draw(ctx);
+    return dots;
+  }
+  draw(0);
+  fire.move(40, 200);
+  fire.move(160, 200);
+  assert.equal(draw(50), 7);
+  assert.equal(draw(800), 0);
+  fire.move(100, 200);
+  assert.equal(draw(830), 7);
+  draw(1500);
+  fire.move(101, 200);
+  assert.equal(draw(1510), 0);
+  fire.move(101, 200, true);
+  assert.equal(draw(1520), 7);
+  assert.equal(draw(1530, "herreria"), 0);
+});
+
+test("el radio se mide en píxeles de pantalla y el centro conserva la trama de color", () => {
+  const flow = createDotFlow(bonfire);
+  flow.grid(100, 60);
+  flow.move(640, 360);
+  for (let frame = 0; frame < 20; frame++) {
+    flow.frame(frame * 33, false, 640);
+    flow.sample(1, 640, 360);
+    flow.sample(2, 840, 360);
+  }
+  assert.equal(flow.sample(1, 640, 360).color, 1);
+  assert.ok(flow.sample(2, 840, 360).color > 0);
+  assert.equal(flow.sample(3, 1000, 360), null);
+});
+
+test("un gesto rápido no pinta las celdas que se saltó el puntero", () => {
+  const flow = createDotFlow(bonfire);
+  flow.grid(100, 60);
+  flow.move(100, 360);
+  flow.frame(0);
+  flow.move(1100, 360);
+  flow.frame(33);
+  assert.equal(flow.sample(42, 600, 360), null);
+  assert.ok(flow.sample(43, 1070, 360).x < 1070);
+});
+
+test("solo una pequeña fracción de los puntos se enciende y el destello se apaga en reposo", () => {
+  const flow = createDotFlow(bonfire);
+  flow.grid(100, 60);
+  flow.move(640, 360);
+  const count = () => {
+    let n = 0;
+    for (let i = 0; i < 6000; i++) if (flow.sample(i, 650, 360).spark > 0) n++;
+    return n;
+  };
+  flow.frame(0);
+  const lit = count();
+  assert.ok(lit > 0 && lit < 6000 * .025);
+  flow.frame(500);
+  assert.equal(count(), 0);
+});
+
+test("un toque breve revela el color y T01 recoge los puntos sin extender la apertura", () => {
+  const flow = createDotFlow(bonfire);
+  flow.grid(200, 100);
+  flow.move(640, 360, true);
+  flow.leave();
+  flow.frame(4200);
+  const before = { ...flow.sample(15, 675, 360) };
+  assert.ok(before.color > 0);
+  flow.frame(0, true);
+  assert.deepEqual(flow.sample(15, 675, 360), before);
+  assert.equal(flow.sample(16, 538, 497), null);
+  for (let t = 33; t <= 990; t += 33) {
+    flow.frame(t, true);
+    flow.sample(15, 675, 360);
+  }
+  assert.equal(flow.sample(15, 675, 360), null);
+  flow.reset();
+  assert.equal(flow.sample(15, 675, 360), null);
+});
+
+test("la perspectiva usa el último evento, sin inercia, y conserva el encuadre central", () => {
+  const depth = createHearthDepth(hearthDepth);
+  const frame = () => depth.frame(home, "hoguera", false);
+  assert.equal(frame(), null);
+  depth.move(0, 0, home);
+  const left = frame();
+  assert.deepEqual(left, hearthDepth);
+  assert.ok(left.arches.x < left.columns.x && left.columns.x < left.ground.x && left.ground.x < left.rocks.x);
+  depth.move(1280, 720, home);
+  const right = frame();
+  for (const [plane, { x, y }] of Object.entries(left)) {
+    assert.deepEqual(right[plane], { x: -x, y: -y });
+  }
+  assert.equal(frame(), right);
+  depth.move(640, 360, home);
+  assert.equal(frame(), null);
+});
+
+test("el suelo une las columnas, la llama y el asiento sin deslizar sus apoyos", () => {
+  const depth = createHearthDepth(hearthDepth);
+  assert.deepEqual(floorOffset(null, 587), { x: 0, y: 0 });
+  for (const x of [0, 320, 960, 1280]) {
+    for (const y of [0, 720]) {
+      depth.move(x, y, home);
+      const pose = depth.frame(home, "hoguera", false);
+      assert.deepEqual(floorOffset(pose, 405), pose.columns);
+      assert.deepEqual(floorOffset(pose, fires.hoguera.y), pose.ground);
+      const seat = floorOffset(pose, 587);
+      const front = floorOffset(pose, 720);
+      for (const axis of ["x", "y"]) {
+        assert.ok(pose.arches[axis] * pose.columns[axis] < 0);
+        const offsets = [pose.columns, pose.ground, seat, front, pose.rocks].map(p => Math.abs(p[axis]));
+        assert.ok(offsets.slice(1).every((value, i) => value > offsets[i]));
+      }
+    }
+  }
+});
+
+test("Inventario y las salidas congelan el plano de origen hasta el cambio de escena", () => {
+  const depth = createHearthDepth(hearthDepth);
+  depth.move(320, 180, home);
+  const pose = depth.frame(home, "hoguera", false);
+  for (const state of [{ ...home, inventory: true }, ...["T01", "T05"].map(id => ({ ...home, transition: { id } }))]) {
+    depth.move(900, 600, home);
+    depth.move(1100, 700, state);
+    assert.equal(depth.frame(state, "hoguera", false), pose);
+  }
+  assert.equal(depth.frame(home, "santuario", false), null);
+  assert.equal(depth.frame(home, "hoguera", false), null);
+});
+
+test("el movimiento reducido, los rótulos y el cambio de escena no heredan desplazamiento", () => {
+  const depth = createHearthDepth(hearthDepth);
+  depth.move(0, 0, home);
+  assert.equal(depth.frame(home, "hoguera", true), null);
+  depth.move(0, 0, { ...home, zoneTitle: "Santuario" });
+  depth.move(0, 0, { ...home, scene: { id: "hoguera-archivos" } });
+  assert.equal(depth.frame(home, "hoguera", false), null);
+});
+
+test("cada escena tiene perspectiva propia y el inventario conserva su encuadre", () => {
+  const depth = createHearthDepth(hearthDepth);
+  for (const scene of scenes) {
+    const state = { ...home, scene };
+    assert.equal(depth.frame(state, scene.id, false), null);
+    depth.move(0, 0, state);
+    const pose = depth.frame(state, scene.id, false);
+    assert.deepEqual(pose, hearthDepth);
+    depth.move(960, 600, state);
+    assert.equal(depth.frame({ ...state, inventory: true }, scene.id, false), pose);
+    assert.equal(depth.frame(state, scene.id, false), pose);
+  }
+});
+
+test("las losas siguen el punto de apoyo de cada escena y alcanzan el primer plano", () => {
+  const depth = createHearthDepth(hearthDepth);
+  for (const [x, y] of [[0, 0], [1280, 720], [320, 540]]) {
+    depth.move(x, y, home);
+    const pose = depth.frame(home, home.scene.id, false);
+    for (const anchor of [605, 560, 547, fires["hoguera-archivos"].y]) {
+      const projection = groundProjection(pose, anchor);
+      for (const [row, plane] of [[anchor, pose.ground], [H, pose.rocks]]) {
+        assert.ok(Math.abs(projection.x + projection.dx * row - plane.x) < 1e-8);
+        assert.ok(Math.abs(projection.y + projection.dy * row - plane.y) < 1e-8);
+      }
+      const bottom = (H - projection.y) / (1 + projection.dy);
+      assert.ok(bottom < H + 192);
+      assert.ok(Math.abs(projection.x + projection.dx * bottom) < 192);
+    }
+  }
+});
+
+test("el radio se mide en píxeles de pantalla también en el mapa y el lector", () => {
+  const flow = createDotFlow(bonfire);
+  flow.grid(2, 1);
+  flow.move(640, 360);
+  flow.frame(10, false, 1158, 901);
+  const horizontal = flow.sample(0, 640 + 90 * 1280 / 1158, 360).color;
+  const vertical = flow.sample(1, 640, 360 + 90 * 720 / 901).color;
+  assert.ok(horizontal > 0);
+  assert.equal(vertical, horizontal);
+  flow.reset();
+  assert.equal(flow.sample(1, 640, 360), null);
+});
+
+test("un gesto nuevo reactiva la ceniza aunque la rueda lleve tiempo detenida", () => {
+  const flow = createDotFlow(bonfire);
+  flow.frame(10);
+  flow.move(640, 360);
+  flow.frame(5000);
+  assert.ok(flow.settling());
+  flow.frame(6400);
+  assert.ok(!flow.settling());
+  flow.leave();
+  flow.frame(9000);
+  assert.ok(flow.settling());
+});
 
 test("la trama pública mantiene un paso entero y centrado a distintas escalas", () => {
   for (const [w, h, desired] of [[1158, 651, 224], [1448, 814, 224], [1920, 1080, 256], [780, 439, 112]]) {

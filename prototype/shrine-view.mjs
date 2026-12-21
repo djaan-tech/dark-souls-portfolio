@@ -73,6 +73,7 @@ export function createShrineView({ layer, info, canvas, hitos, onReturn }) {
   let hovered = null, focused = null, selected = null, previousTime = null;
   // Keep the text in place while the lower edge rolls back up.
   let detail = null, opening = 0;
+  let offsetX = 0, offsetY = 0;
   const nodes = new Map();
   function setOpening(value) {
     opening = value;
@@ -125,11 +126,29 @@ export function createShrineView({ layer, info, canvas, hitos, onReturn }) {
       }
       showInfo();
     });
-    nodes.set(record.id, { x: x * W, y: y * H, seed, record, button, intensity: 0 });
+    const baseX = x * W, baseY = y * H;
+    nodes.set(record.id, { baseX, baseY, x: baseX, y: baseY, seed, record, button, intensity: 0 });
     layer.append(button);
   }
   showInfo();
-  function render(progress, elapsedMs, timings, reducedMotion, monochrome, color) {
+  function moveLights(dx, dy) {
+    if (dx === offsetX && dy === offsetY) return;
+    offsetX = dx;
+    offsetY = dy;
+    for (const node of nodes.values()) {
+      node.x = node.baseX + dx;
+      node.y = node.baseY + dy;
+      node.button.style.left = `${node.x / W * 100}%`;
+      node.button.style.top = `${node.y / H * 100}%`;
+    }
+  }
+  function snapLayer(offset) {
+    return {
+      x: Math.round(offset.x * image.width / W) * W / image.width,
+      y: Math.round(offset.y * image.height / H) * H / image.height,
+    };
+  }
+  function render(progress, elapsedMs, timings, reducedMotion, monochrome, color, contact, pose, flow) {
     const move = smooth(clamp(progress));
     const [start, dark, reveal, end] = timings.blackoutProgress;
     const settle = 1 - smooth(clamp((progress - reveal) / (1 - reveal)));
@@ -180,7 +199,12 @@ export function createShrineView({ layer, info, canvas, hitos, onReturn }) {
         ctx.setTransform(w / W, 0, 0, h / H, 0, 0);
       }
     }
-    drawLights(ctx, nodes, connections, elapsedMs / 1000, timings.sparks, monochrome, color);
+    // Keep the cached stone on the physical pixel grid and move the hotspots by the same amount.
+    const mapPose = monochrome && !reducedMotion && pose
+      ? { columns: snapLayer(pose.columns), ground: snapLayer(pose.ground) }
+      : null;
+    moveLights(mapPose?.ground.x ?? 0, mapPose?.ground.y ?? 0);
+    drawLights(ctx, nodes, connections, elapsedMs / 1000, timings.sparks, monochrome, color, contact, mapPose, flow);
   }
   function reset() {
     embers.hidden = true;
@@ -197,6 +221,7 @@ export function createShrineView({ layer, info, canvas, hitos, onReturn }) {
     focused = null;
     selected = null;
     previousTime = null;
+    moveLights(0, 0);
     for (const node of nodes.values()) node.intensity = 0;
     showInfo();
   }

@@ -60,16 +60,23 @@ function litMaterial(scene, level, r, g, b, x, y) {
 const luminance = (r, g, b) => .30 * r + .59 * g + .11 * b;
 const dotLight = [...stone, ...fire].map(hex =>
   luminance(...[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))));
+const greyDots = dotLight.map(value => `rgb(${Math.round(value)} ${Math.round(value)} ${Math.round(value)})`);
 
 // Recupera el croma de los materiales apagados de frame1 sin saturar las llamas.
-export function hearthDotColor(index, r, g, b, target = dotLight[index]) {
+export function hearthDotColor(index, r, g, b, target = dotLight[index], saturation = 1, group = false) {
   const light = Math.max(1, luminance(r, g, b));
   const high = Math.max(r, g, b), low = Math.min(r, g, b);
   // Limita el exceso de naranja de las superficies bañadas por el fuego.
   const warm = clamp(((r - b) / light - .58) / .42);
   const boost = 1 + Math.max(0, target / light - 1) * (1 - .76 * warm);
   const gain = Math.min(3, boost, (255 - target) / (high - light || 1), target / (light - low || 1));
-  const tint = channel => Math.round(target + (channel - light) * gain);
+  // El rastro produce miles de tonos casi idénticos. Agrupar el croma
+  // permite reutilizar trazados sin mover ni redimensionar los puntos.
+  const tint = channel => {
+    const delta = (channel - light) * gain * saturation;
+    if (!group) return Math.round(target + delta);
+    return Math.max(0, Math.min(255, Math.round(target) + Math.round(delta / 6) * 6));
+  };
   return `rgb(${tint(r)},${tint(g)},${tint(b)})`;
 }
 
@@ -127,14 +134,17 @@ function createPainter(canvas) {
     return ink;
   }
 
-  function paint(ctx, scene, liftAt, reveal, lit = false, offset) {
+  function paint(ctx, scene, liftAt, reveal, lit = false, offset, flow, pose, surface = false) {
     const { width, height } = sample;
+    flow?.grid(width, height);
     const pixels = ink.getImageData(0, 0, width, height).data;
     const dx = grid ? grid.pitch * W / canvas.width : W / width;
     const dy = grid ? grid.pitch * H / canvas.height : H / height;
     const x0 = grid ? grid.x * W / canvas.width : dx / 2;
     const y0 = grid ? grid.y * H / canvas.height : dy / 2;
     const paths = new Map();
+    const moving = [];
+    const sparks = [];
     const fine = fineGrid.has(scene);
     const palette = [...(fine ? shrineStone : stone), ...fire];
     const dotRadii = fine ? shrineRadii : radii;
@@ -163,9 +173,35 @@ function createPainter(canvas) {
         const shade = level + (warm ? 6 : 0);
         const cy = liftAt ? y - liftAt(x, y) : y;
         let inkColor = palette[shade];
-        if (lit) {
+        if (flow) {
+          const point = flow.sample(index / 4, x, cy);
+          if (point) {
+            // La capa de color permanece en su sitio. El punto gris se
+            // aparta conservando su diámetro y su propio nivel de luz.
+            const amount = point.color;
+            const opacity = Math.round(8 * (1 - amount));
+            const ash = Math.round(opacity * (1 - .84 * point.scatter));
+            const group = ash * greyDots.length + shade;
+            if (point.spark > .09) {
+              const stage = Math.round(5 * point.spark);
+              sparks[stage] ??= new Path2D();
+              addDot(sparks[stage], point.x, point.y, Math.max(radius, dx * .23));
+            } else if (ash) {
+              moving[group] ??= new Path2D();
+              addDot(moving[group], point.x, point.y, radius * (1 - .32 * point.scatter));
+            }
+            // Un barrido rápido deja solo la ceniza, sin duplicar la retícula fija.
+            if (!amount) continue;
+            const light = dotLight[shade] * amount;
+            if (scene === "hoguera-archivos" && !warm) {
+              const [r, g, b] = archiveTint(canvas.ownerDocument, x - (offset?.x ?? 0), cy - (offset?.y ?? 0), pose);
+              const heat = clamp((red - blue) / 72);
+              inkColor = hearthDotColor(shade, r + 38 * heat, g + 9 * heat, b - 8 * heat, light, amount, true);
+            } else inkColor = hearthDotColor(shade, red, green, blue, light, amount, true);
+          } else inkColor = greyDots[shade];
+        } else if (lit) {
           inkColor = litMaterial(scene, level, red, green, blue, x, cy);
-        } else if (reveal && (x - reveal.x) ** 2 + (cy - reveal.y) ** 2 <= (reveal.radius + radius + 1) ** 2) {
+        } else if (surface || (reveal && (x - reveal.x) ** 2 + (cy - reveal.y) ** 2 <= (reveal.radius + radius + 1) ** 2)) {
           if (scene === "hoguera-archivos" && !warm) {
             // Sigue la cámara de T07 en las coordenadas del dibujo original.
             const u = (col + .5) * W / width - (offset?.x ?? 0);
@@ -184,6 +220,20 @@ function createPainter(canvas) {
     for (const [color, dots] of paths) {
       ctx.fillStyle = color;
       ctx.fill(dots);
+    }
+    if (moving.length || sparks.length) {
+      ctx.save();
+      moving.forEach((dots, group) => {
+        ctx.globalAlpha = Math.floor(group / greyDots.length) / 8;
+        ctx.fillStyle = greyDots[group % greyDots.length];
+        ctx.fill(dots);
+      });
+      sparks.forEach((dots, stage) => {
+        ctx.globalAlpha = .32 + .13 * stage;
+        ctx.fillStyle = stage > 2 ? "#ffcd85" : "#df803d";
+        ctx.fill(dots);
+      });
+      ctx.restore();
     }
   }
 

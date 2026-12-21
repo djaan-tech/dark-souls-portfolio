@@ -23,6 +23,17 @@ html:not(.internal) .viewer .stage:is([data-reading="true"], [data-shrine]) {
   aspect-ratio: auto;
 }
 html:not(.internal) .scene-visual { max-width: var(--frame-width); }
+#reader-dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: .11;
+  mask-image: linear-gradient(90deg, #000, #0009 36%, #0009 68%, #000);
+}
+.reader-shell { position: relative; }
+#reader-dots:not([hidden]) + .reader-shell .reader-sidebar { background: #09090970; }
 /* Evita una segunda interpolación al centrar un lienzo de altura impar. */
 html:not(.internal) .stage:not([data-shrine], [data-reading="true"]) .scene-visual {
   top: 0;
@@ -55,11 +66,31 @@ html:not(.internal) .stage:not([data-shrine], [data-reading="true"]) .scene-visu
 @media (prefers-reduced-motion: no-preference) {
   #inventory[data-hearth] .sign-icon { transition: filter .2s ease-out, opacity .2s ease-out; }
 }
-html:not(.internal) #stage #open-inventory {
+html:not(.internal) .stage-actions {
   position: fixed;
+  z-index: 11;
+  display: flex;
+  gap: .45rem;
   top: max(var(--corner), env(safe-area-inset-top));
   right: max(var(--corner), env(safe-area-inset-right));
 }
+html:not(.internal) #stage #open-inventory { position: relative; inset: auto; }
+#bonfire-audio:not([hidden]) {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 2.75rem;
+  color: #ccc;
+  border-color: #555;
+  background: #141414ed;
+}
+#bonfire-audio:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  color: #ffda98;
+  border-color: #ad8651;
+  background: #241d15;
+}
+#bonfire-audio[aria-pressed="true"] .audio-off,
+#bonfire-audio[aria-pressed="false"] .audio-on { display: none; }
 html:not(.internal) .scene-caption {
   position: absolute;
   width: 1px;

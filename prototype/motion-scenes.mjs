@@ -277,17 +277,17 @@ function plane(ctx, paint, shift, margin = 32) {
   ctx.restore();
 }
 
-function shrineVault(ctx) {
+function shrineBackdrop(ctx) {
   backdrop(ctx, "#15171b", "#1a1b1e");
   softLight(ctx, 640, 76, 630, 290, "#34383c", .26);
   poly(ctx, "#20252d", 0, 0, 341, 69, 410, 172, 287, 448, 0, 526);
   poly(ctx, "#20242b", 1280, 0, 939, 69, 870, 172, 993, 448, 1280, 526);
+}
+
+function shrineVault(ctx) {
   arch(ctx, 640, 208, 538, 231, 455, "#101216", "#3b3e43", "#666a70");
   arch(ctx, 640, 274, 389, 227, 473, "#101216", "#2f3237", "#55595e");
   arch(ctx, 640, 301, 320, 178, 473, "#121418", "#282b30", "#4b4d51");
-}
-
-function shrineThrones(ctx, colored) {
   for (const side of [-1, 1]) {
     ctx.save();
     ctx.translate(640, 0);
@@ -303,6 +303,9 @@ function shrineThrones(ctx, colored) {
     column(ctx, 567, 171, 521, 73, "#3e454e", "#252b32");
     ctx.restore();
   }
+}
+
+function shrineThrones(ctx, colored = false) {
   arch(ctx, 640, 484, 156, 80, 597, "#11161b", "#393b3e", "#575557");
   arch(ctx, 640, 483, 98, 66, 595, "#17171c", "#292c30", "#4b4547");
   // The main throne and the two ranks of stepped platforms below it.
@@ -328,29 +331,13 @@ function shrineThrones(ctx, colored) {
   }
 }
 
-function shrineFloor(ctx) {
-  rect(ctx, "#22252e", -192, 576, W + 384, H - 576 + 96);
-  floor(ctx, 576, "#343840", "#22252e", "#22252b", 182, 96);
-}
-
-function shrineArchitecture(ctx, colored = false) {
-  shrineVault(ctx);
-  shrineThrones(ctx, colored);
-  floor(ctx, 576, "#343840", "#22252e", "#22252b", 182);
-  steps(ctx, 640, 556, 122, 7, 11, "#272a31", "#4c4a4a");
-  vignette(ctx, .58);
-}
-
-const coloredShrine = ctx => shrineArchitecture(ctx, true);
 const coloredThrones = ctx => shrineThrones(ctx, true);
+const shrineFloorY = 576;
+const shrineMarkY = 605;
 
-function depthShrine(ctx, pose) {
-  backdrop(ctx, "#15171b", "#1a1b1e");
-  plane(ctx, shrineVault, pose.arches, 12);
-  plane(ctx, coloredThrones, pose.columns);
-  pavingPlane(ctx, shrineFloor, pose, 605);
-  steps(ctx, 640 + pose.ground.x, 556 + pose.ground.y, 122, 7, 11, "#272a31", "#4c4a4a");
-  vignette(ctx, .58);
+function shrineFloor(ctx) {
+  rect(ctx, "#22252e", -192, shrineFloorY, W + 384, H - shrineFloorY + 96);
+  floor(ctx, shrineFloorY, "#343840", "#22252e", "#22252b", 182, 96);
 }
 
 const shrineCandles = [
@@ -359,17 +346,15 @@ const shrineCandles = [
   [65, 504, 24, 201], [1018, 504, 23, 220], [607, 553, 13, 73], [355, 493, 6, 38], [887, 493, 6, 38],
 ];
 
-function candleReflections(ctx, time, skyHeight, pose) {
+function candleReflections(ctx, time, skyHeight, shift) {
   for (const [x, y, , span] of shrineCandles) {
-    const shift = (y === 553 ? pose?.ground : pose?.columns) ?? still;
     const flicker = .38 + .13 * Math.sin(time * 4 + x) + .08 * Math.sin(time * 7.3 + y);
     reflection(ctx, x + shift.x + span / 2, y + shift.y + skyHeight - 4, span * .68 + 32, 63, "#ffb56d", flicker);
   }
 }
 
-function candles(ctx, time, rows, fire, pose) {
-  for (const [baseX, baseY, count, span] of rows) {
-    const shift = (baseY === 553 ? pose?.ground : pose?.columns) ?? still;
+function candles(ctx, time, shift, fire) {
+  for (const [baseX, baseY, count, span] of shrineCandles) {
     const x = baseX + shift.x, y = baseY + shift.y;
     softLight(ctx, x + span / 2, y + 3, 10 + span * .62, 18, "#cc9361", .26);
     for (let i = 0; i < count; i += 1) {
@@ -415,31 +400,43 @@ function groundMark(ctx, x, y, opacity, time) {
 
 export function shrine(ctx, time, { knightX = 363, message = 1, layers, skyHeight = 0, visibility = () => 1 } = {}) {
   const pose = layers?.pose;
-  const ground = pose?.ground ?? still, near = pose?.rocks ?? still;
-  if (pose) depthShrine(ctx, pose);
-  else background(ctx, layers?.referencePalette ? coloredShrine : shrineArchitecture);
-  candles(ctx, time, shrineCandles, layers?.fire, pose);
-  const x = 900 + ground.x, y = 575 + ground.y;
-  knightX += ground.x;
-  const knightY = 572 + ground.y;
+  const structure = pose?.columns ?? still;
+  const mark = pose?.ground ?? still;
+  const near = pose?.rocks ?? still;
+  background(ctx, shrineBackdrop);
+  plane(ctx, shrineVault, pose?.arches ?? still, 12);
+  plane(ctx, layers?.referencePalette ? coloredThrones : shrineThrones, structure);
+  const projection = pavingPlane(ctx, shrineFloor, pose, shrineMarkY);
+  steps(ctx, 640 + structure.x, 556 + structure.y, 122, 7, 11, "#272a31", "#4c4a4a");
+  vignette(ctx, .58);
+  candles(ctx, time, structure, layers?.fire);
+
+  // Los pies siguen la misma fila de losas. Las figuras permanecen verticales.
+  const feet = shrineFloorY + 2;
+  const dx = projection.x + feet * projection.dx;
+  const x = 900 + dx, y = feet + projection.y + feet * projection.dy;
+  knightX += dx;
   softLight(ctx, x, y, 74, 14, "#030407", .8);
   drawShrineFigure(ctx, guardian.shadow, x, y);
-  softLight(ctx, knightX, knightY, 77, 12, "#030406", .85);
-  drawShrineFigure(ctx, standingKnight.shadow, knightX, knightY);
+  softLight(ctx, knightX, y, 77, 12, "#030406", .85);
+  drawShrineFigure(ctx, standingKnight.shadow, knightX, y);
   function figures(display) {
     guardian.dots(display, x, y + skyHeight, visibility, breath(time, layers?.breathing?.guardian), layers?.referencePalette);
-    standingKnight.dots(display, knightX, knightY + skyHeight, visibility, breath(time, layers?.breathing?.standing), layers?.referencePalette);
+    standingKnight.dots(display, knightX, y + skyHeight, visibility, breath(time, layers?.breathing?.standing), layers?.referencePalette);
   }
   if (layers) {
     layers.figures = figures;
-    layers.reflections = display => candleReflections(display, time, skyHeight, pose);
+    layers.reflections = display => candleReflections(display, time, skyHeight, structure);
   } else figures(ctx);
-  groundMark(ctx, 640 + ground.x, 605 + ground.y, message, time);
+  groundMark(ctx, 640 + mark.x, shrineMarkY + mark.y, message, time);
   motes(ctx, time, 46, 167, "#d5b890", 640 + near.x, 669 + near.y, 1320, 660, .27);
 }
 
+// La cámara puede descubrir un poco de muro y suelo fuera del encuadre.
+const shopMargin = 64;
+
 function shopVault(ctx) {
-  rect(ctx, "#070708", 0, 0, W, H);
+  rect(ctx, "#070708", -shopMargin, -shopMargin, W + 2 * shopMargin, H + 2 * shopMargin);
   // Mortar catches the light near the arch and disappears behind the signs.
   for (let row = 0; row < 11; row++) {
     for (let brick = 0; brick < 14; brick++) {
@@ -451,8 +448,13 @@ function shopVault(ctx) {
   }
   arch(ctx, 643, 269, 548, 286, 508, "#080809", "#353538", "#9d9da0");
   arch(ctx, 643, 269, 520, 269, 508, "#09090b", "#18181b", "#78787b");
+}
+
+// Los dos arcos del fondo se ven por el hueco del arco principal.
+// Sus patas se prolongan por detrás del suelo al mover la cámara.
+function shopArches(ctx) {
   for (const x of [480, 808]) {
-    arch(ctx, x, 312, 247, 173, 508, "#0b0b0d", "#313135", "#78787a");
+    arch(ctx, x, 312, 247, 173, 528, "#0b0b0d", "#313135", "#78787a");
   }
 }
 
@@ -486,19 +488,15 @@ function shopFloor(ctx, margin = 0) {
   }
 }
 
-const extendedShopFloor = ctx => shopFloor(ctx, 192);
-const shopTools = ctx => forgeDecor(ctx, true);
-
-function shopArchitecture(ctx, colored = false) {
-  shopVault(ctx);
+function shopFront(ctx, colored = false) {
   shopColumns(ctx);
-  shopFloor(ctx);
-  vignette(ctx, .9);
+  shopFloor(ctx, shopMargin);
+  vignette(ctx, .9, shopMargin);
   forgeDecor(ctx, colored);
 }
 
 // El caché de fondos usa la identidad del dibujo. El visor conserva sus grises.
-const coloredShop = ctx => shopArchitecture(ctx, true);
+const coloredShopFront = ctx => shopFront(ctx, true);
 
 export function sparks(ctx, t, count, speed, spread, seed = 233, opacity = 1, illuminate = false, origin = strike) {
   if (t < 0 || t >= 1) return;
@@ -524,21 +522,23 @@ export function sparks(ctx, t, count, speed, spread, seed = 233, opacity = 1, il
 }
 
 export function shop(ctx, time, lift, layers, { introImpact, radius, opacity = 1 } = {}) {
-  const pose = layers.pose;
-  const wall = pose?.columns ?? still, ground = pose?.ground ?? still;
-  const impact = layers.impact = { x: strike.x + ground.x, y: strike.y + ground.y };
+  // El taller sigue el desplazamiento de la inscripción de Contacto.
+  // Los carteles se mantienen fijos sobre el encuadre en el HTML.
+  const camera = layers.pose?.ground ?? still;
+  const impact = layers.impact = { x: strike.x + camera.x, y: strike.y + camera.y };
   if (introImpact === undefined) {
     ctx.imageSmoothingQuality = "medium";
-    if (pose) {
-      rect(ctx, "#070708", 0, 0, W, H);
-      plane(ctx, shopVault, pose.arches, 12);
-      plane(ctx, shopColumns, wall);
-      pavingPlane(ctx, extendedShopFloor, pose, 560);
-      vignette(ctx, .9);
-      plane(ctx, shopTools, ground, 56);
-    } else background(ctx, layers.referencePalette ? coloredShop : shopArchitecture);
     ctx.save();
-    ctx.translate(wall.x, wall.y);
+    ctx.translate(camera.x, camera.y);
+    background(ctx, shopVault, shopMargin);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(366, 0, 549, 508);
+    ctx.clip();
+    const rear = layers.pose?.columns ?? still;
+    plane(ctx, shopArches, { x: rear.x - camera.x, y: rear.y - camera.y });
+    ctx.restore();
+    background(ctx, layers.referencePalette ? coloredShopFront : shopFront, shopMargin);
     wallCrest(ctx, layers.displayWidth, layers.referencePalette);
     if (layers.referencePalette) {
       softLight(ctx, 837, 315, 214, 267, "#897b69", .23);
@@ -546,10 +546,7 @@ export function shop(ctx, time, lift, layers, { introImpact, radius, opacity = 1
     }
     softLight(ctx, 452, 463, 149, 133, "#a6502a", .42);
     flame(ctx, 453, 464, time + 1, .57, .87);
-    layers.fire?.flame(453 + wall.x, 444 + wall.y, 22, 26);
-    ctx.restore();
-    ctx.save();
-    ctx.translate(ground.x, ground.y);
+    layers.fire?.flame(453 + camera.x, 444 + camera.y, 22, 26);
     softLight(ctx, strike.x, strike.y + 105, 238, 53, "#878787", .23);
     motes(ctx, time, 43, 62, "#dd7b3d", 499, 554, 509, 403, .42);
     // Let the outline read against the stone joints behind the moving arm.
@@ -568,8 +565,8 @@ export function shop(ctx, time, lift, layers, { introImpact, radius, opacity = 1
   }, impact);
   layers.reflections = display => {
     const flicker = .59 + .13 * Math.sin(time * 4.7) + .07 * Math.sin(time * 9.3);
-    reflection(display, 451 + wall.x, 443 + wall.y, 266, 218, "#ff8748", flicker);
-    reflection(display, 813 + wall.x, 251 + wall.y, 250, 346, "#dbc4a4", .24);
+    reflection(display, 451 + camera.x, 443 + camera.y, 266, 218, "#ff8748", flicker);
+    reflection(display, 813 + camera.x, 251 + camera.y, 250, 346, "#dbc4a4", .24);
     if (layers.flash) reflection(display, impact.x, impact.y, 267, 213, "#ffca62", layers.flash);
   };
 }
@@ -603,7 +600,6 @@ function contactGround(ctx) {
     }
   }
   softLight(ctx, 640, 547, 248, 71, "#000", 1);
-  vignette(ctx, .94);
 }
 
 // Compact, oblique strokes drawn in a finer grid than the surrounding stone.
@@ -676,8 +672,9 @@ export function contact(ctx, time, reveal, layers, opacity = 1) {
   ctx.imageSmoothingQuality = "medium";
   const pose = layers.pose;
   const ground = pose?.ground ?? still;
-  if (pose) pavingPlane(ctx, contactGround, pose, 547);
-  else background(ctx, contactGround, 192);
+  pavingPlane(ctx, contactGround, pose, 547);
+  // El oscurecimiento cubre el encuadre incluso al descubrir losas laterales.
+  vignette(ctx, .94);
   ctx.translate(ground.x, ground.y);
   softLight(ctx, 640, 555, 215, 54, "#c4400b", light * pulse * .6);
   for (let i = 0; i < inscription.length; i++) {

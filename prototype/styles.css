@@ -106,7 +106,7 @@ kbd { color: var(--muted); font: 600 .68rem ui-monospace, monospace; padding: .1
   color: #e2d6c3; text-shadow: 0 1px 3px #000;
   font: normal clamp(.62rem, 1.55vw, 1.16rem)/1.12 Georgia, serif; text-align: center;
   letter-spacing: .035em;
-  pointer-events: auto; transition: transform 110ms ease, color 110ms ease;
+  pointer-events: auto; transition: color 110ms ease;
 }
 .forge-label::before, .forge-label::after {
   content: "";
@@ -130,7 +130,6 @@ kbd { color: var(--muted); font: 600 .68rem ui-monospace, monospace; padding: .1
 /* A filter on the whole label would cut off its backdrop blur on hover. */
 .forge-label:is(:hover, :focus-visible) {
   --edge: #a99579;
-  transform: translate(-50%, -50%) scale(1.08);
   color: #fff891;
   z-index: 1;
 }

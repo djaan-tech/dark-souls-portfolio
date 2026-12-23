@@ -245,7 +245,7 @@ async function setup() {
     }
     if (frontal) {
       anchor("shrine-cv", .50, .37, pose?.columns);
-      anchor("shrine-candles", .50, .758, pose?.ground);
+      anchor("shrine-candles", .50, .758, pose?.columns);
       anchor("about-hotspot", .50, .84, pose?.ground);
     }
     for (const id of ["shrine-cv", "shrine-candles", "about-hotspot"]) ui[id].hidden = !frontal;
@@ -259,8 +259,6 @@ async function setup() {
     }
 
     const forgeLabels = ui["forge-labels"];
-    forgeLabels.style.transform = pose && source === "herreria"
-      ? `translate(${pose.columns.x * 100 / width}%, ${pose.columns.y * 100 / height}%)` : "";
     const forgeReveal = id === "T02" ? curves[config.easing.impact](interval(time, timings.T02.reveal)) : 0;
     const returningToForge = id === "reverse" && destination === "herreria";
     forgeLabels.hidden = source !== "herreria" && !returningToForge && forgeReveal === 0;

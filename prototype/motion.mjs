@@ -280,7 +280,9 @@ export function drawScene(canvas, state, config, displayWidth) {
   const time = elapsed / 1000;
   const artwork = visibleScene(state, config.transitions);
   const painter = artwork === "archivos" ? null : dotPainter(canvas);
-  const ctx = painter ? painter.begin(displayWidth, artwork, state.nativeGrid) : display;
+  const tracking = state.nativeGrid && artwork === "hoguera-archivos"
+    ? { shift: state.pose?.columns, limit: config.hearthDepth.columns } : null;
+  const ctx = painter ? painter.begin(displayWidth, artwork, state.nativeGrid, tracking) : display;
   const layers = painter ? { displayWidth, breathing: state.reducedMotion ? null : config.breathing } : null;
   if (layers) {
     layers.referencePalette = state.monochrome;
@@ -293,7 +295,7 @@ export function drawScene(canvas, state, config, displayWidth) {
     };
   }
   ctx.save();
-  ctx.setTransform(ctx.canvas.width / W, 0, 0, ctx.canvas.height / H, 0, 0);
+  if (!painter) ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
   black(ctx);
   if (!transition) {
     sceneAt(ctx, scene.id, time, config, layers);

@@ -86,11 +86,11 @@ export function backdrop(ctx, colorTop, colorBottom, y = 0, height = H) {
   rect(ctx, gradient, 0, y, W, height);
 }
 
-export function vignette(ctx, strength = 0.64) {
+export function vignette(ctx, strength = 0.64, margin = 0) {
   const gradient = ctx.createRadialGradient(W / 2, H * .48, H * .27, W / 2, H * .48, W * .58);
   gradient.addColorStop(0, "transparent");
   gradient.addColorStop(1, `rgba(0,0,0,${strength})`);
-  rect(ctx, gradient, 0, 0, W, H);
+  rect(ctx, gradient, -margin, -margin, W + 2 * margin, H + 2 * margin);
 }
 
 // Proyección de las losas entre el apoyo de la figura y la primera fila.
@@ -102,11 +102,13 @@ export function groundProjection({ ground, rocks }, anchorY) {
 }
 
 export function pavingPlane(ctx, paint, pose, anchorY) {
-  const { dx, dy, x, y } = groundProjection(pose, anchorY);
+  const projection = pose ? groundProjection(pose, anchorY) : { dx: 0, dy: 0, x: 0, y: 0 };
+  const { dx, dy, x, y } = projection;
   ctx.save();
   ctx.transform(1, 0, dx, 1 + dy, x, y);
   background(ctx, paint, 192);
   ctx.restore();
+  return projection;
 }
 
 const backgrounds = new WeakMap();

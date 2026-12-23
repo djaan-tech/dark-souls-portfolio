@@ -1,5 +1,29 @@
 # Registro de revisiones
 
+## Santuario y Contacto · Cámara y laterales · 23 de diciembre de 2026
+
+Daniel amplió el paralaje del Santuario tomando la primera hoguera como referencia. Las columnas acompañan a los arcos. Los tronos, las plataformas y los escalones se desplazan a otra profundidad, junto con las velas, sus reflejos y las zonas de interacción. Las velas centrales permanecen sobre su escalón. El caballero y la Guardiana comparten con sus sombras el desplazamiento de la fila de losas que pisan. La marca sigue su propia fila del suelo.
+
+En Contacto el sombreado se aplica al encuadre después de proyectar las losas. Así las zonas descubiertas por la cámara reciben el mismo tratamiento a izquierda y derecha. Se revisaron las dos escenas en Chromium a 1158 × 901 y escala 1.
+
+## Santuario, Grandes Archivos y Herrería · 23 de diciembre de 2026
+
+Daniel señaló cuatro ajustes. En el Santuario solo se desplazan los arcos de fondo. Las velas, sus reflejos y la zona que abre Trayectoria mantienen la posición. El caballero y la Guardiana comparten la línea de apoyo del suelo. En la Herrería, los dos arcos interiores se desplazan más despacio que la cámara, detrás de los pilares. El arco principal permanece unido al muro y a las armas. Los seis carteles siguen fijos en pantalla.
+
+En Grandes Archivos los lomos estrechos cambiaban de brillo al cruzar la trama de puntos. El muestreo ahora acompaña a los estantes. En 33 posiciones de cámara con la animación detenida, la diferencia entre el mínimo y el máximo del canal verde medio de una franja de libros de la izquierda pasó de 7,72 a 0,25 sobre 255.
+
+Se comprobó en Chromium a 1158 × 901 y escala 1. Se añadieron pruebas de movimiento de los arcos, estabilidad del primer plano y brillo de los libros. La revisión de móvil queda para el final del proyecto.
+
+## Herrería · Carteles fijos · 23 de diciembre de 2026
+
+Daniel pidió mantener los textos en pantalla y tomar como referencia el movimiento del mensaje final. La cámara aplica al taller el mismo desplazamiento que a la inscripción de Contacto. Los seis carteles mantienen su posición y tamaño. El texto y los bordes se iluminan al pasar el ratón o recibir el foco.
+
+## Herrería · Cámara y armas · 23 de diciembre de 2026
+
+Daniel pidió fijar las armas al muro. El espadón seguía al suelo, el escudo a las columnas y los arcos se desplazaban en sentido contrario. La Herrería comparte ahora un único desplazamiento de cámara entre el decorado, los carteles, el herrero y el punto de impacto. El sombreado cubre el margen que descubre la cámara. Se conservan el color al pasar el puntero y la ceniza.
+
+En Chromium a 1158 × 901 y escala 1 se comprobaron el centro y las dos esquinas opuestas. La prueba de cámara compensa la traslación y compara el decorado píxel a píxel en el mismo instante. También se verificaron los tres impactos de entrada, los seis carteles y la salida hacia Contacto. Queda pendiente la valoración visual de Daniel.
+
 ## Inventario · Trama ASCII dots · 21 de diciembre de 2026
 
 Daniel pidió conservar la distribución y trasladar el acabado de las escenas a los iconos, los marcos y el fondo. Los iconos usan la retícula de píxeles de las escenas, con un paso más fino para las miniaturas. La selección y la pieza ampliada conservan el color. Los arcos del fondo se dibujan con tres tamaños de punto. Las líneas de los paneles y la cuadrícula son punteadas.

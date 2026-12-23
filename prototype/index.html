@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <title>Daniel Jan · Diseño e Ingeniería Informática</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./styles.css?v=inventario-1">
+  <link rel="stylesheet" href="./styles.css?v=herreria-3">
   <link rel="stylesheet" href="./inventory.css?v=puntos-1">
   <link rel="stylesheet" href="./shrine.css">
   <link rel="stylesheet" href="./shrine-hotspots.css">
@@ -16,7 +16,7 @@
   {
     "imports": {
       "./clock.mjs": "./clock.mjs?v=archivos-2",
-      "./motion.mjs": "./motion.mjs?v=recorrido-1",
+      "./motion.mjs": "./motion.mjs?v=arcos-1",
       "./surface-flow.mjs": "./surface-flow.mjs?v=recorrido-1",
       "./reader-depth.mjs": "./reader-depth.mjs?v=recorrido-1",
       "./bonfire-audio.mjs": "./bonfire-audio.mjs?v=flow-1",
@@ -25,10 +25,10 @@
       "./hearth-reveal.mjs": "./hearth-reveal.mjs?v=recorrido-1",
       "./panels.mjs": "./panels.mjs?v=puntos-1",
       "./inventory-dots.mjs": "./inventory-dots.mjs?v=puntos-1",
-      "./motion-primitives.mjs": "./motion-primitives.mjs?v=recorrido-1",
-      "./motion-scenes.mjs": "./motion-scenes.mjs?v=recorrido-1",
+      "./motion-primitives.mjs": "./motion-primitives.mjs?v=camara-1",
+      "./motion-scenes.mjs": "./motion-scenes.mjs?v=camara-1",
       "./dark-sign.mjs": "./dark-sign.mjs?v=archivos-2",
-      "./ascii-dots.mjs": "./ascii-dots.mjs?v=recorrido-1",
+      "./ascii-dots.mjs": "./ascii-dots.mjs?v=arcos-1",
       "./shrine-dots.mjs": "./shrine-dots.mjs?v=recorrido-1",
       "./motion-figures.mjs": "./motion-figures.mjs?v=archivos-2",
       "./forge-decor.mjs": "./forge-decor.mjs?v=archivos-2",
@@ -39,7 +39,7 @@
   }
   </script>
   <script type="module">
-    import("./app.mjs?v=recorrido-1").catch(error => {
+    import("./app.mjs?v=camara-1").catch(error => {
       console.error(error);
       document.getElementById("load-status").textContent =
         "No se pudo cargar el visor. Recarga la página para volver a intentarlo.";

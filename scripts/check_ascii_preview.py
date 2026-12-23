@@ -114,11 +114,132 @@ def verify_hearth_layers(page):
     page.keyboard.press("Escape")
 
 
+def verify_parallax(page):
+    """Comprueba los planos de cámara y los márgenes que descubre el ratón."""
+    assert page.evaluate("""async ({hearthDepth, viewport}) => {
+        const {shop, shrine, strike, contact} = await import("./motion-scenes.mjs");
+        const {createHearthDepth} = await import("./hearth-reveal.mjs");
+        const depth = createHearthDepth(hearthDepth);
+        const state = {scene: {id: "herreria"}};
+        const canvas = document.createElement("canvas");
+        canvas.width = innerWidth;
+        canvas.height = innerHeight;
+        const ctx = canvas.getContext("2d", {willReadFrequently: true});
+        const {width, height} = viewport;
+        const corners = [[0, 0], [width, height]];
+        function frame(x, y, plane = "ground") {
+            depth.move(x, y, state);
+            const pose = depth.frame(state, state.scene.id, false);
+            let camera = pose?.[plane] ?? {x: 0, y: 0};
+            if (pose && plane === "feet") {
+                const t = (578 - 605) / (height - 605);
+                camera = {x: pose.ground.x + t * (pose.rocks.x - pose.ground.x),
+                          y: pose.ground.y + t * (pose.rocks.y - pose.ground.y)};
+            }
+            const layers = {pose, displayWidth: innerWidth, referencePalette: true};
+            ctx.resetTransform();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.scale(canvas.width / viewport.width, canvas.height / viewport.height);
+            ctx.translate(-camera.x, -camera.y);
+            if (state.scene.id === "herreria") {
+                shop(ctx, 1, 0, layers);
+                if (layers.impact.x !== strike.x + camera.x || layers.impact.y !== strike.y + camera.y)
+                    throw new Error("El golpe se separa del yunque");
+            } else if (state.scene.id === "santuario") {
+                shrine(ctx, 1, {layers});
+                layers.figures(ctx);
+            } else {
+                contact(ctx, 1, 1, layers);
+            }
+            return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        }
+        const center = frame(width / 2, height / 2);
+        for (const [x, y] of corners) {
+            const edge = frame(x, y);
+            let changed = 0;
+            for (let i = 0; i < edge.length; i += 4) {
+                if (edge[i+1] === center[i+1]) continue;
+                const u = (i / 4 % canvas.width) * width / canvas.width;
+                const v = Math.floor(i / 4 / canvas.width) * height / canvas.height;
+                if (u < 360 || u > 920 || v > 510) throw new Error("Se desplaza el muro del taller");
+                if (v < 250) changed++;
+            }
+            if (changed < 100) throw new Error("Arcos inmóviles en Herrería");
+        }
+
+        // Al descontar la cámara de cada plano deben coincidir sus detalles.
+        state.scene.id = "santuario";
+        const front = frame(width / 2, height / 2);
+        const sx = canvas.width / width, sy = canvas.height / height;
+        for (const [x, y] of corners) {
+            for (const [plane, regions] of [
+                ["arches", [[450, 55, 380, 100], [200, 206, 80, 135]]],
+                ["columns", [[95, 486, 140, 32], [600, 530, 90, 32]]],
+                ["feet", [[314, 548, 97, 30], [851, 548, 97, 30]]],
+            ]) {
+                const edge = frame(x, y, plane);
+                for (const [u, v, w, h] of regions) {
+                    let delta = 0;
+                    for (let j = Math.floor(v*sy); j < (v+h)*sy; j++) {
+                        for (let i = Math.floor(u*sx); i < (u+w)*sx; i++) {
+                            const k = 4 * (j * canvas.width + i) + 1;
+                            delta += Math.abs(front[k] - edge[k]);
+                        }
+                    }
+                    if (delta > 4*w*h*sx*sy) throw new Error("Desajuste en " + [plane, u, v, delta]);
+                }
+            }
+        }
+        state.scene.id = "contacto";
+        for (const [x, y] of corners) {
+            frame(x, y, null);
+            for (const u of [0, width - 58]) {
+                const pixels = ctx.getImageData(u*sx, 540*sy, 58*sx, 180*sy).data;
+                for (let i = 1; i < pixels.length; i += 4) {
+                    if (pixels[i] > 26) throw new Error("Lateral iluminado en Contacto");
+                }
+            }
+        }
+        return true;
+    }""", CONFIG)
+
+
+def verify_shelf_light(page):
+    """Sigue los mismos lomos durante un barrido de cámara a tiempo fijo."""
+    levels = page.evaluate("""async config => {
+        const {drawScene} = await import("./motion.mjs");
+        const {createHearthDepth} = await import("./hearth-reveal.mjs");
+        const depth = createHearthDepth(config.hearthDepth);
+        const {width, height} = config.viewport;
+        const canvas = document.createElement("canvas");
+        canvas.width = innerWidth;
+        canvas.height = Math.round(innerWidth * height / width);
+        const ctx = canvas.getContext("2d", {willReadFrequently: true});
+        const scale = canvas.width / width;
+        const state = {scene: {id: "hoguera-archivos"}, elapsed: 840, nativeGrid: true,
+            monochrome: true, flow: {grid() {}, sample() { return null; }}};
+        return Array.from({length: 17}, (_, i) => {
+            depth.move(width * i / 16, height * i / 16, state);
+            state.pose = depth.frame(state, state.scene.id, false);
+            drawScene(canvas, state, config, canvas.width);
+            const {x, y} = state.pose?.columns ?? {x: 0, y: 0};
+            const pixels = ctx.getImageData(Math.round((185 + x) * scale),
+                Math.round((270 + y) * scale), 140 * scale, 45 * scale).data;
+            let sum = 0;
+            for (let j = 1; j < pixels.length; j += 4) sum += pixels[j];
+            return 4 * sum / pixels.length;
+        });
+    }""", CONFIG)
+    assert min(levels) > 0 and max(levels) < min(levels) * 1.25, levels
+
+
 def verify(page):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(URL)
     page.click("#mode-review")
+    verify_parallax(page)
+    verify_shelf_light(page)
     canvas = page.locator("#scene-canvas")
     # Al abrir Revisión cambia la anchura del lienzo. Espera al ResizeObserver
     # que ajusta la trama antes de comparar el primer clip con su destino.
@@ -246,10 +367,12 @@ def verify(page):
     expect(labels).to_have_count(6)
     page.mouse.move(0, 0)
     page.locator("#open-inventory").focus()
-    for label in labels.all():
+    positions = [label.bounding_box() for label in labels.all()]
+    for label, position in zip(labels.all(), positions):
         page.keyboard.press("Tab")
         expect(label).to_be_focused()
         expect(label).to_have_css("color", "rgb(255, 248, 145)")
+        assert label.bounding_box() == position, "El foco desplaza o amplía el cartel"
         assert label.evaluate("el => getComputedStyle(el, '::before').backdropFilter.includes('blur(')")
     assert not dark(614, 156, 42, 54), "No se ve el martillo en alto"
     for cycle in range(3):

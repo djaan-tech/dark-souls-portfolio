@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 ### Changed
+- Santuario · Los arcos y las columnas se mueven juntos. Los tronos, los escalones y las velas comparten un segundo plano. Los pies y las sombras siguen la perspectiva de las losas.
+- Contacto · El sombreado de los laterales cubre el encuadre completo al mover la cámara.
+- Grandes Archivos · La trama de puntos acompaña a las estanterías para evitar cambios bruscos de brillo al mover el ratón.
+- Herrería · Los seis carteles permanecen fijos mientras la cámara sigue el movimiento de la inscripción de Contacto. Las armas se mantienen pegadas a la pared y los dos arcos del fondo se desplazan más despacio.
 - Inventario · Los iconos se dibujan con puntos de diámetro variable. Los marcos, los separadores y los arcos del fondo siguen la misma estética sin cambiar la distribución.
 - Inventario · Las cinco categorías usan iconos originales. La cuadrícula de objetos, la vista previa en puntos y el estado del personaje comparten pantalla. Q y E cambian la categoría y Enter abre la ficha desde la pestaña activa o la selección.
 - Recorrido · El paralaje y la ceniza de la primera Hoguera llegan al Santuario, Trayectoria, Herrería, Contacto y Grandes Archivos. El lector conserva el texto fijo sobre un fondo interactivo tenue.

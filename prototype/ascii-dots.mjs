@@ -122,14 +122,29 @@ function createPainter(canvas) {
   const sample = canvas.ownerDocument.createElement("canvas");
   const ink = sample.getContext("2d", { alpha: false, willReadFrequently: true });
   let grid;
-  function begin(displayWidth, scene, nativeGrid) {
+  function begin(displayWidth, scene, nativeGrid, tracking) {
     const desired = dotColumns(displayWidth, scene);
     grid = nativeGrid ? pixelGrid(canvas.width, canvas.height, desired) : null;
     const columns = grid?.columns ?? desired;
     const rows = grid?.rows ?? Math.round(columns * H / W);
-    if (sample.width !== columns || sample.height !== rows) {
-      sample.width = columns;
-      sample.height = rows;
+    // Los lomos estrechos deben caer siempre en las mismas celdas. Compensamos
+    // el movimiento al muestrear y desplazamos la trama ya iluminada al pintar.
+    const padX = tracking ? Math.ceil(tracking.limit.x * columns / W) + 1 : 0;
+    const padY = tracking ? Math.ceil(tracking.limit.y * rows / H) + 1 : 0;
+    const width = columns + 2 * padX, height = rows + 2 * padY;
+    if (sample.width !== width || sample.height !== height) {
+      sample.width = width;
+      sample.height = height;
+    }
+    ink.setTransform(columns / W, 0, 0, rows / H, padX, padY);
+    if (tracking) {
+      const { x = 0, y = 0 } = tracking.shift ?? {};
+      ink.clearRect(-padX * W / columns, -padY * H / rows, width * W / columns, height * H / rows);
+      ink.translate(-x, -y);
+      grid.x += Math.round(x * canvas.width / W) - padX * grid.pitch;
+      grid.y += Math.round(y * canvas.height / H) - padY * grid.pitch;
+      grid.originX = x - padX * W / columns;
+      grid.originY = y - padY * H / rows;
     }
     return ink;
   }
@@ -142,6 +157,11 @@ function createPainter(canvas) {
     const dy = grid ? grid.pitch * H / canvas.height : H / height;
     const x0 = grid ? grid.x * W / canvas.width : dx / 2;
     const y0 = grid ? grid.y * H / canvas.height : dy / 2;
+    const materialX = (grid?.originX ?? 0) - (offset?.x ?? 0);
+    const materialY = (grid?.originY ?? 0) - (offset?.y ?? 0);
+    const binding = (col, row) => archiveTint(canvas.ownerDocument,
+      materialX + (col + .5) * W / (grid?.columns ?? width),
+      materialY + (row + .5) * H / (grid?.rows ?? height), pose);
     const paths = new Map();
     const moving = [];
     const sparks = [];
@@ -194,7 +214,7 @@ function createPainter(canvas) {
             if (!amount) continue;
             const light = dotLight[shade] * amount;
             if (scene === "hoguera-archivos" && !warm) {
-              const [r, g, b] = archiveTint(canvas.ownerDocument, x - (offset?.x ?? 0), cy - (offset?.y ?? 0), pose);
+              const [r, g, b] = binding(col, row);
               const heat = clamp((red - blue) / 72);
               inkColor = hearthDotColor(shade, r + 38 * heat, g + 9 * heat, b - 8 * heat, light, amount, true);
             } else inkColor = hearthDotColor(shade, red, green, blue, light, amount, true);
@@ -204,9 +224,7 @@ function createPainter(canvas) {
         } else if (surface || (reveal && (x - reveal.x) ** 2 + (cy - reveal.y) ** 2 <= (reveal.radius + radius + 1) ** 2)) {
           if (scene === "hoguera-archivos" && !warm) {
             // Sigue la cámara de T07 en las coordenadas del dibujo original.
-            const u = (col + .5) * W / width - (offset?.x ?? 0);
-            const v = (row + .5) * H / height - (offset?.y ?? 0);
-            const [r, g, b] = archiveTint(canvas.ownerDocument, u, v);
+            const [r, g, b] = binding(col, row);
             const heat = clamp((red - blue) / 72);
             inkColor = hearthDotColor(shade, r + 38 * heat, g + 9 * heat, b - 8 * heat);
           } else {

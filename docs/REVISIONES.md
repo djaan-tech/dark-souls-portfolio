@@ -1,5 +1,23 @@
 # Registro de revisiones
 
+## Herrería · Hueco del arco derecho · 23 de diciembre de 2026
+
+Daniel señaló los puntos que aparecían a la derecha del herrero. Se redujo la luz de fondo bajo el umbral de la trama y se despejó la zona de polvo flotante. Se mantienen los destellos del golpe y el contorno del arco.
+
+## Hierro y luz frontal · 23 de diciembre de 2026
+
+Daniel pidió retirar el azul del hierro en la Herrería y llevar los haces de Grandes Archivos al primer plano. El espadón y las herramientas, la cabeza del martillo y el yunque usan tonos plateados. Se conservan el latón de la empuñadura y el reflejo del hierro caliente. En la biblioteca, la luz entra por encima de la cámara y alcanza las losas delante de la hoguera. La entrada de los haces permanece fija y su reflejo sigue la perspectiva del suelo.
+
+Se revisaron las dos escenas en Chromium a 1158 × 901 y escala 1, con el ratón sobre el metal y la cámara de Grandes Archivos en el centro y en dos esquinas opuestas.
+
+## Partículas, iluminación y profundidad · 23 de diciembre de 2026
+
+Daniel pidió una revisión del ambiente en la rama `feature/detalles`, creada desde `0016467`. Las hogueras proyectan luz sobre el suelo y desprenden brasas con estelas cortas. En el Santuario entra luz por la bóveda y cada grupo de velas ilumina su apoyo. En la Herrería el reflejo del yunque responde a los golpes. El polvo desciende entre los estantes de Grandes Archivos. En Contacto la bruma se concentra sobre las losas. Los diálogos y el lector suavizan el fondo sin desenfocar los textos. Se mantiene la distribución del inventario.
+
+El desenfoque se aplica antes de las figuras superpuestas, los rótulos y las chispas. El reloj del recorrido controla la deriva del polvo y la bruma. Con movimiento reducido se omiten el polvo y las estelas nuevas, se fija la bruma y se conserva la animación anterior de las llamas.
+
+Se comprobó en Chromium a 1158 × 901 y escala 1 el recorrido, las siete velas, el viaje, el lector, los diálogos, la pausa del inventario, la reanudación y el cambio de preferencia de movimiento. Una prueba reproduce la cortina manual de T02 a los 280 ms y comprueba que la franja oculta quede negra. Pasaron 44 pruebas Node, 8 Python y la validación del proyecto. Quedan pendientes la valoración de Daniel y la revisión móvil final.
+
 ## Santuario y Contacto · Cámara y laterales · 23 de diciembre de 2026
 
 Daniel amplió el paralaje del Santuario tomando la primera hoguera como referencia. Las columnas acompañan a los arcos. Los tronos, las plataformas y los escalones se desplazan a otra profundidad, junto con las velas, sus reflejos y las zonas de interacción. Las velas centrales permanecen sobre su escalón. El caballero y la Guardiana comparten con sus sombras el desplazamiento de la fila de losas que pisan. La marca sigue su propia fila del suelo.

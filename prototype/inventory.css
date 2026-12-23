@@ -84,7 +84,10 @@
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  background: var(--panel);
+  background:
+    radial-gradient(ellipse 45% 45% at 12% 0, #c4853712, transparent),
+    radial-gradient(ellipse 50% 65% at 100% 100%, #7987ac0d, transparent),
+    var(--panel);
   border: 1px dotted #79756d;
   margin-block: 4px;
 }
@@ -296,7 +299,9 @@
   place-items: center;
   width: 100%;
   height: clamp(8rem, 16vw, 13rem);
-  background: radial-gradient(ellipse closest-side, #86602b20, transparent);
+  background:
+    radial-gradient(ellipse 42% 13% at 50% 87%, #ffbd6330, transparent),
+    radial-gradient(ellipse 48% 65% at 50% 48%, #bf7a3033, transparent);
 }
 .inv-plate::before, .item-grid button::before {
   content: "";
@@ -311,7 +316,7 @@
   box-shadow: 0 3px 6px #000c;
 }
 .inv-plate::before { width: min(80%, 10rem); bottom: 7%; }
-.inv-plate svg { filter: drop-shadow(0 0 5px #eedfc221); }
+.inv-plate svg { filter: drop-shadow(0 1px 3px #000) drop-shadow(0 0 9px #edba662e); }
 .item-grid button[aria-current="true"] svg { filter: brightness(1.1); }
 .inv-name svg, .inv-emblem { filter: grayscale(.85) brightness(1.2); }
 .inv-name:hover svg, .inv-emblem:hover { filter: brightness(1.2); }

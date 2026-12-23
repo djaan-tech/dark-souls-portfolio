@@ -1,4 +1,4 @@
-import { W, H, TAU, mix, clamp, random, background, reflection } from "./motion-primitives.mjs";
+import { W, H, TAU, mix, clamp, random, background, reflection, softLight } from "./motion-primitives.mjs";
 import { revealLighting } from "./hearth-reveal.mjs";
 import { dotColumns, pixelGrid, shrineMaterials } from "./ascii-dots.mjs";
 import { applyDotFlow } from "./surface-flow.mjs";
@@ -185,7 +185,7 @@ function drawThread(ctx, a, b, t, palette) {
   ink(ctx, "#fff0c1");
 }
 
-function drawLight(ctx, node, seconds, sparkTime, palette, fire) {
+function drawLight(ctx, node, seconds, sparkTime, palette, fire, reduced) {
   const { x, y, baseY = y, seed, intensity, record } = node;
   const [low, color, hot] = tones[record.categoria];
   const size = .82 + baseY / H * .38;
@@ -194,7 +194,13 @@ function drawLight(ctx, node, seconds, sparkTime, palette, fire) {
   ctx.scale(size, size);
   ctx.ellipse(0, 6, 39, 15, 0, 0, TAU);
   ink(ctx, "#000");
-  // A falloff of fine coloured dots around the flame, without a solid glow.
+  if (palette === sanctuary) {
+    const glow = .18 + (reduced ? 0 : .025 * Math.sin(seconds * 4.2 + seed * 3)) + .17 * intensity;
+    softLight(ctx, 0, -18, 58, 65, color, glow);
+    softLight(ctx, 0, -15, 23, 30, hot, glow);
+    softLight(ctx, 0, 19, 85, 15, color, glow * .7);
+  }
+  // Motas de luz alrededor de la llama.
   for (let i = 0; i < 265; i++) {
     const key = seed * 301 + i;
     const a = random(key) * TAU;
@@ -242,7 +248,8 @@ function drawLight(ctx, node, seconds, sparkTime, palette, fire) {
   for (let i = 0; i < 14; i++) {
     const age = (sparkTime * (.78 + .41 * random(i)) + i / 14 + seed * .17) % 1;
     const dx = (random(i + seed * 23) - .5) * 38 + 6 * Math.sin(seed + i + age * 5);
-    dot(ctx, dx, -13 - age * (42 + intensity * 12), 1.8 * (1 - age * .8));
+    if (reduced || palette === review) dot(ctx, dx, -13 - age * (42 + intensity * 12), 1.8 * (1 - age * .8));
+    else dot(ctx, dx, -13 - age * (42 + intensity * 23), (1.85 + .48 * intensity) * (1 - age ** 2));
   }
   ink(ctx, color, .78);
   ctx.restore();
@@ -274,7 +281,7 @@ function drawNativeLayer(ctx, paint, { x, y }, margin = 0) {
 
 const origin = { x: 0, y: 0 };
 
-export function drawLights(ctx, nodes, connections, seconds, sparkPeriod, lit, reveal, fire, pose, flow) {
+export function drawLights(ctx, nodes, connections, seconds, sparkPeriod, lit, reveal, fire, pose, flow, reduced = false) {
   const palette = lit ? sanctuary : review;
   const sparkTime = seconds / sparkPeriod;
   const pavingOffset = pose?.columns ?? origin;
@@ -294,7 +301,7 @@ export function drawLights(ctx, nodes, connections, seconds, sparkPeriod, lit, r
     if (a && b) drawThread(ctx, a, b, sparkTime, palette);
   }
   for (const node of nodes.values()) {
-    drawLight(ctx, node, seconds, sparkTime, palette, fire);
+    drawLight(ctx, node, seconds, sparkTime, palette, fire, reduced);
     if (lit) {
       const { x, y, seed, record, intensity } = node;
       const flicker = .57 + .09 * Math.sin(seconds * 4.2 + seed * 3) + .25 * intensity;

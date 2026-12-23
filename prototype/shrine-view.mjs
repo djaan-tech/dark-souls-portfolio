@@ -204,7 +204,7 @@ export function createShrineView({ layer, info, canvas, hitos, onReturn }) {
       ? { columns: snapLayer(pose.columns), ground: snapLayer(pose.ground) }
       : null;
     moveLights(mapPose?.ground.x ?? 0, mapPose?.ground.y ?? 0);
-    drawLights(ctx, nodes, connections, elapsedMs / 1000, timings.sparks, monochrome, color, contact, mapPose, flow);
+    drawLights(ctx, nodes, connections, elapsedMs / 1000, timings.sparks, monochrome, color, contact, mapPose, flow, reducedMotion);
   }
   function reset() {
     embers.hidden = true;

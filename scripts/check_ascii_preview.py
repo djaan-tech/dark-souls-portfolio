@@ -204,6 +204,41 @@ def verify_parallax(page):
     }""", CONFIG)
 
 
+def verify_atmosphere(page):
+    """La atmósfera sigue el reloj y desaparece con la cortina manual."""
+    result = page.evaluate("""async config => {
+        const {drawScene} = await import("./motion.mjs");
+        const canvas = document.createElement("canvas");
+        canvas.width = innerWidth;
+        canvas.height = Math.round(innerWidth * config.viewport.height / config.viewport.width);
+        const ctx = canvas.getContext("2d", {willReadFrequently: true});
+        const state = {scene: {id: "santuario"}, elapsed: 280, nativeGrid: true,
+            monochrome: true, ambience: true};
+        function frame() {
+            drawScene(canvas, state, config, canvas.width);
+            return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        }
+        const first = frame();
+        state.elapsed += 200;
+        const moved = frame();
+        state.elapsed -= 200;
+        const replay = frame();
+        state.ambience = false;
+        const plain = frame();
+        state.ambience = true;
+        state.transition = {id: "T02", to: {id: "herreria"}, sourceElapsed: 500};
+        const wipe = frame();
+        const lower = 4 * canvas.width * Math.floor(.76 * canvas.height);
+        return {
+            visible: first.some((n, i) => n !== plain[i]),
+            moving: first.some((n, i) => n !== moved[i]),
+            repeatable: first.every((n, i) => n === replay[i]),
+            blackout: wipe.subarray(lower).every((n, i) => i % 4 === 3 || n === 0),
+        };
+    }""", CONFIG)
+    assert all(result.values()), result
+
+
 def verify_shelf_light(page):
     """Sigue los mismos lomos durante un barrido de cámara a tiempo fijo."""
     levels = page.evaluate("""async config => {
@@ -240,6 +275,7 @@ def verify(page):
     page.click("#mode-review")
     verify_parallax(page)
     verify_shelf_light(page)
+    verify_atmosphere(page)
     canvas = page.locator("#scene-canvas")
     # Al abrir Revisión cambia la anchura del lienzo. Espera al ResizeObserver
     # que ajusta la trama antes de comparar el primer clip con su destino.

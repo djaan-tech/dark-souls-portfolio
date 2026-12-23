@@ -7,39 +7,40 @@
   <title>Daniel Jan · Diseño e Ingeniería Informática</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./styles.css?v=herreria-3">
-  <link rel="stylesheet" href="./inventory.css?v=puntos-1">
+  <link rel="stylesheet" href="./inventory.css?v=detalles-1">
   <link rel="stylesheet" href="./shrine.css">
   <link rel="stylesheet" href="./shrine-hotspots.css">
-  <link rel="stylesheet" href="./immersive.css?v=recorrido-1">
+  <link rel="stylesheet" href="./immersive.css?v=detalles-1">
   <!-- La versión de la página no invalida por sí sola los módulos importados. -->
   <script type="importmap">
   {
     "imports": {
+      "./atmosphere.mjs": "./atmosphere.mjs?v=detalles-2",
       "./clock.mjs": "./clock.mjs?v=archivos-2",
-      "./motion.mjs": "./motion.mjs?v=arcos-1",
+      "./motion.mjs": "./motion.mjs?v=detalles-1",
       "./surface-flow.mjs": "./surface-flow.mjs?v=recorrido-1",
       "./reader-depth.mjs": "./reader-depth.mjs?v=recorrido-1",
       "./bonfire-audio.mjs": "./bonfire-audio.mjs?v=flow-1",
       "./bonfire-flow.mjs": "./bonfire-flow.mjs?v=recorrido-1",
-      "./shrine-view.mjs": "./shrine-view.mjs?v=recorrido-1",
+      "./shrine-view.mjs": "./shrine-view.mjs?v=detalles-1",
       "./hearth-reveal.mjs": "./hearth-reveal.mjs?v=recorrido-1",
       "./panels.mjs": "./panels.mjs?v=puntos-1",
       "./inventory-dots.mjs": "./inventory-dots.mjs?v=puntos-1",
       "./motion-primitives.mjs": "./motion-primitives.mjs?v=camara-1",
-      "./motion-scenes.mjs": "./motion-scenes.mjs?v=camara-1",
+      "./motion-scenes.mjs": "./motion-scenes.mjs?v=detalles-2",
       "./dark-sign.mjs": "./dark-sign.mjs?v=archivos-2",
-      "./ascii-dots.mjs": "./ascii-dots.mjs?v=arcos-1",
-      "./shrine-dots.mjs": "./shrine-dots.mjs?v=recorrido-1",
+      "./ascii-dots.mjs": "./ascii-dots.mjs?v=plata-1",
+      "./shrine-dots.mjs": "./shrine-dots.mjs?v=detalles-1",
       "./motion-figures.mjs": "./motion-figures.mjs?v=archivos-2",
       "./forge-decor.mjs": "./forge-decor.mjs?v=archivos-2",
       "./archive-hall.mjs": "./archive-hall.mjs?v=recorrido-1",
-      "./smith.mjs": "./smith.mjs?v=archivos-2",
+      "./smith.mjs": "./smith.mjs?v=plata-1",
       "./smith-points.mjs": "./smith-points.mjs?v=archivos-2"
     }
   }
   </script>
   <script type="module">
-    import("./app.mjs?v=camara-1").catch(error => {
+    import("./app.mjs?v=detalles-1").catch(error => {
       console.error(error);
       document.getElementById("load-status").textContent =
         "No se pudo cargar el visor. Recarga la página para volver a intentarlo.";

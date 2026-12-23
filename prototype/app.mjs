@@ -309,7 +309,7 @@ async function setup() {
       && !ui.travel.open && !ui.contact.open && (!map || (map.progress === 1 && !map.returning));
     const contact = fire?.begin(canTouch ? (map ? "velas" : scene.id) : null, map?.time ?? elapsed);
     if ((resized || !state.consultation || !wasConsulting) && (scene.id !== "archivos" || transition)) {
-      drawScene(canvas, { ...state, reducedMotion: reducedMotion.matches, nativeGrid: !internal, monochrome,
+      drawScene(canvas, { ...state, reducedMotion: reducedMotion.matches, nativeGrid: !internal, monochrome, ambience: Boolean(depth),
         reveal: enhanced ? null : color, pose, flow: map ? null : currentFlow,
         fire: map ? null : contact, atmosphere: enhanced && artwork === "hoguera" ? config.bonfire : null }, config, displayWidth);
     }

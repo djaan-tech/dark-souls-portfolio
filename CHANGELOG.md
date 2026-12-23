@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 ### Changed
+- Herrería · Se despeja el hueco oscuro a la derecha del herrero.
+- Herrería y Grandes Archivos · El hierro tiene un acabado plateado con reflejos cálidos. Los haces de la biblioteca entran desde el primer plano e iluminan las losas frente a la hoguera.
+- Recorrido · Los fondos se desenfocan gradualmente con la distancia. Se añaden haces de luz, bruma baja, partículas de distinta profundidad y reflejos en las hogueras, las velas, el yunque y la señal de Contacto.
+- Interfaz · Los diálogos desenfocan la escena, el inventario ilumina las piezas seleccionadas y el lector atenúa los estantes detrás del texto.
 - Santuario · Los arcos y las columnas se mueven juntos. Los tronos, los escalones y las velas comparten un segundo plano. Los pies y las sombras siguen la perspectiva de las losas.
 - Contacto · El sombreado de los laterales cubre el encuadre completo al mover la cámara.
 - Grandes Archivos · La trama de puntos acompaña a las estanterías para evitar cambios bruscos de brillo al mover el ratón.

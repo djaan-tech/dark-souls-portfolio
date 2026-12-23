@@ -1,5 +1,6 @@
 import { W, H, TAU, clamp, mix, smooth, random, line, rect, backdrop, softLight, sparkDot } from "./motion-primitives.mjs";
 import { fires, strike, hearth, hearthTitle, shrine, shop, sparks, contact, readerBackdrop } from "./motion-scenes.mjs";
+import { drawAtmosphere } from "./atmosphere.mjs";
 import { dotPainter } from "./ascii-dots.mjs";
 import { revealLighting } from "./hearth-reveal.mjs";
 import { applyDotFlow } from "./surface-flow.mjs";
@@ -179,6 +180,7 @@ function shrineToForge(ctx, sourceTime, time, clip, curves, layers) {
     shrine(ctx, sourceTime + time, {
       layers, visibility: y => clamp((edge + feather - y) / feather),
     });
+    if (layers) layers.air.wipe = { edge, feather };
     coverBottom(ctx, edge, feather);
     return;
   }
@@ -287,6 +289,7 @@ export function drawScene(canvas, state, config, displayWidth) {
   if (layers) {
     layers.referencePalette = state.monochrome;
     layers.pose = state.pose;
+    layers.trails = state.ambience && !state.reducedMotion;
     layers.fire = state.fire;
     layers.atmosphere = state.atmosphere;
     layers.title = (id, opacity, x = 0, y = 0) => {
@@ -339,6 +342,7 @@ export function drawScene(canvas, state, config, displayWidth) {
     const flow = state.flow;
     const surface = Boolean(flow && (lit || artwork === "contacto"));
     painter.paint(display, artwork, layers.liftAt, state.reveal, lit, layers.fireOffset, surface ? null : flow, state.pose, surface);
+    if (state.ambience) drawAtmosphere(display, artwork, layers, state.reducedMotion);
     layers.figures?.(display);
     layers.signal?.(display);
     const title = layers.titleFrame;

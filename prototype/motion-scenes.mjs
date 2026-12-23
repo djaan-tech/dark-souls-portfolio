@@ -181,7 +181,7 @@ function flame(ctx, x, y, time, scale, heat) {
   softLight(ctx, x, y, width * 1.38, height * .25, "#ffaf59", .4);
 }
 
-export function motes(ctx, time, count, seed, color, x, y, width, height, intensity = 1, dots = false) {
+export function motes(ctx, time, count, seed, color, x, y, width, height, intensity = 1, dots = false, trails = false) {
   ctx.save();
   for (let i = 0; i < count; i += 1) {
     const life = 3.5 + 6 * random(seed + i + 55);
@@ -195,7 +195,13 @@ export function motes(ctx, time, count, seed, color, x, y, width, height, intens
     if (dots) {
       // Las chispas se extinguen antes de cruzar el subtítulo.
       ctx.globalAlpha = Math.sqrt(light) * intensity * clamp((yy - 196) / 72);
-      sparkDot(ctx, xx, yy, .65 + size * .78, color, true, i % 4 === 1);
+      const radius = (.65 + size * .78) * (trails ? 1.18 - .44 * phase : 1);
+      const drift = trails ? Math.sin(i * 3 + phase * 14) * phase * 12 : 0;
+      sparkDot(ctx, xx + drift, yy, radius, color, true, i % 4 === 1);
+      if (trails && i % 5 === 0) {
+        ctx.globalAlpha *= .48;
+        sparkDot(ctx, xx + drift - Math.cos(phase * 5 + i) * 1.7, yy + radius * 2, radius * .53, color, true, false);
+      }
     } else {
       ctx.globalAlpha = clamp(light * intensity);
       line(ctx, color, size, xx, yy, xx + .7 + phase * 1.2, yy - size * 2);
@@ -214,6 +220,7 @@ export function hearth(ctx, scene, time, heat = 1, titleOpacity = 1, layers, opa
   const dx = pose?.ground.x ?? 0, dy = pose?.ground.y ?? 0;
   const { scale } = fires[scene];
   const x = fires[scene].x + dx, y = fires[scene].y + dy;
+  if (layers) layers.air = { time, opacity, hearth: { x, y, scale, heat } };
   if (library) ctx.imageSmoothingQuality = "medium";
   const atmosphere = !library && layers?.atmosphere;
   if (library && pose) depthShelves(ctx, pose);
@@ -242,8 +249,9 @@ export function hearth(ctx, scene, time, heat = 1, titleOpacity = 1, layers, opa
   flame(ctx, x, y, time, scale, heat);
   layers?.fire?.flame(x, y - 40 * scale, 37 * scale, 49 * scale);
   if (layers?.referencePalette) {
-    // Conserva las trayectorias originales sin duplicarlas en la trama gris.
-    layers.fireSparks = display => motes(display, time, 76, 134, "#f5a85d", x, y + 17, 510, 458, opacity, true);
+    const trails = layers.trails;
+    layers.fireSparks = display => motes(display, time, trails ? 94 : 76, 134,
+      "#f5a85d", x, y + 17, 510, 458, opacity, true, trails);
   } else {
     motes(ctx, time, 76, 134, "#f5a85d", x, y + 17, 510, 458, .56 + (heat - 1) * .22);
   }
@@ -425,6 +433,7 @@ export function shrine(ctx, time, { knightX = 363, message = 1, layers, skyHeigh
     standingKnight.dots(display, knightX, y + skyHeight, visibility, breath(time, layers?.breathing?.standing), layers?.referencePalette);
   }
   if (layers) {
+    layers.air = { time, opacity: visibility(0), skyHeight, candles: shrineCandles, message };
     layers.figures = figures;
     layers.reflections = display => candleReflections(display, time, skyHeight, structure);
   } else figures(ctx);
@@ -527,6 +536,7 @@ export function shop(ctx, time, lift, layers, { introImpact, radius, opacity = 1
   const camera = layers.pose?.ground ?? still;
   const impact = layers.impact = { x: strike.x + camera.x, y: strike.y + camera.y };
   if (introImpact === undefined) {
+    layers.air = { time, opacity, radius };
     ctx.imageSmoothingQuality = "medium";
     ctx.save();
     ctx.translate(camera.x, camera.y);
@@ -541,7 +551,8 @@ export function shop(ctx, time, lift, layers, { introImpact, radius, opacity = 1
     background(ctx, layers.referencePalette ? coloredShopFront : shopFront, shopMargin);
     wallCrest(ctx, layers.displayWidth, layers.referencePalette);
     if (layers.referencePalette) {
-      softLight(ctx, 837, 315, 214, 267, "#897b69", .23);
+      // Mantener el hueco del arco por debajo del umbral de la trama.
+      softLight(ctx, 837, 315, 214, 267, "#897b69", .09);
       softLight(ctx, 466, 434, 206, 173, "#ed6724", .24 + .018 * Math.sin(time * 5.3));
     }
     softLight(ctx, 452, 463, 149, 133, "#a6502a", .42);
@@ -667,6 +678,7 @@ export function contact(ctx, time, reveal, layers, opacity = 1) {
   if (reveal <= 0) return;
   const pulse = .85 + Math.sin(time * 2.55) * .12 + Math.sin(time * 4.1) * .03;
   const light = clamp((reveal - .17) / .83);
+  layers.air = { time, opacity: opacity * light };
   ctx.save();
   ctx.globalAlpha *= clamp(reveal * 2.4);
   ctx.imageSmoothingQuality = "medium";

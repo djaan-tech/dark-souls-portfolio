@@ -13,7 +13,7 @@ const fineGrid = new Set(["santuario", "herreria", "contacto"]);
 // tienen margen para distinguir acero, piedra, tapicería y fuego.
 const slate = ["#3b414e", "#505a6c", "#6a778d", "#8c9caf", "#b3c2cf", "#dbe4eb"];
 const flagstone = ["#433e38", "#60594f", "#82786b", "#aca091", "#cfc3b1", "#efe6d6"];
-const iron = ["#3c475f", "#536988", "#708ab1", "#8baed9", "#b4d6ef", "#e3f7ff"];
+const iron = ["#434343", "#656565", "#898989", "#b1b1b0", "#d9d9d7", "#fcfcfa"];
 const brick = ["#513744", "#805053", "#a86a60", "#c48b75", "#dda58a", "#f7c5a1"];
 const velvet = ["#643747", "#874057", "#a45563", "#bb6d71", "#d99388", "#ffd0ab"];
 const ash = ["#42424d", "#615f67", "#817f87", "#9f9ba1", "#c0bcbf", "#e9e3e0"];

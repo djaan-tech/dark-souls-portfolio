@@ -41,7 +41,7 @@ html:not(.internal) .stage:not([data-shrine], [data-reading="true"]) .scene-visu
   left: 0;
   transform: none;
 }
-[data-monochrome] :is(#open-inventory, .hotspot, #route-controls, #zone-title, #shrine-info, #about-panel, #reader) {
+[data-monochrome] :is(#open-inventory, .hotspot, #route-controls, #zone-title, #shrine-info, #reader) {
   filter: grayscale(1);
 }
 /* Mantener el desenfoque del decorado detrás de los carteles. */
@@ -76,22 +76,33 @@ html:not(.internal) .stage-actions {
   right: max(var(--corner), env(safe-area-inset-right));
 }
 html:not(.internal) #stage #open-inventory { position: relative; inset: auto; }
-#bonfire-audio:not([hidden]) {
+.stage-actions .sound-toggle:not([hidden]) {
   display: grid;
   place-items: center;
   padding: 0;
   width: 2.75rem;
   color: #ccc;
   border-color: #555;
-  background: #141414ed;
+  --button-fill: #141414ed;
+  background: var(--button-fill);
 }
-#bonfire-audio:is(:hover, :focus-visible, [aria-pressed="true"]) {
+.stage-actions .sound-toggle:is(:hover, :focus-visible, [aria-pressed="true"]) {
   color: #ffda98;
   border-color: #ad8651;
-  background: #241d15;
+  --button-fill: #241d15;
 }
-#bonfire-audio[aria-pressed="true"] .audio-off,
-#bonfire-audio[aria-pressed="false"] .audio-on { display: none; }
+.stage-actions .sound-toggle[aria-pressed="true"] .audio-off,
+.stage-actions .sound-toggle[aria-pressed="false"] .audio-on { display: none; }
+/* El lector comparte la cabecera con los dos botones de audio y el inventario. */
+@media (width > 44rem) {
+  html:not(.internal) .note-path { padding-right: 15rem; }
+}
+@media (width <= 44rem) {
+  html:not(.internal) #reader-heading { padding-right: 15rem; }
+}
+@media (width < 25rem) {
+  html:not(.internal) #reader-heading { padding: var(--reader-header) .75rem .5rem; }
+}
 html:not(.internal) .scene-caption {
   position: absolute;
   width: 1px;

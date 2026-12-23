@@ -1,4 +1,4 @@
-import { W, H, TAU, random, mix, clamp, poly, line, rect, backdrop, softLight, reflection, vignette, background, arch, column, steps, floor, stone, sparkDot, pavingPlane } from "./motion-primitives.mjs";
+import { W, H, TAU, random, mix, clamp, poly, line, rect, backdrop, softLight, reflection, vignette, background, arch, column, steps, floor, stone, sparkDot, pavingPlane, groundProjection } from "./motion-primitives.mjs";
 import { seatedKnight, standingKnight, guardian, drawShrineFigure } from "./motion-figures.mjs";
 import { smith } from "./smith.mjs";
 import { forgeDecor, wallCrest } from "./forge-decor.mjs";
@@ -342,6 +342,14 @@ function shrineThrones(ctx, colored = false) {
 const coloredThrones = ctx => shrineThrones(ctx, true);
 const shrineFloorY = 576;
 const shrineMarkY = 605;
+const feet = shrineFloorY + 2;
+
+// El dibujo y los controles de conversación siguen la misma fila de losas.
+export function shrineFeetOffset(pose, projection) {
+  if (!pose) return still;
+  const plane = projection ?? groundProjection(pose, shrineMarkY);
+  return { x: plane.x + feet * plane.dx, y: plane.y + feet * plane.dy };
+}
 
 function shrineFloor(ctx) {
   rect(ctx, "#22252e", -192, shrineFloorY, W + 384, H - shrineFloorY + 96);
@@ -420,9 +428,8 @@ export function shrine(ctx, time, { knightX = 363, message = 1, layers, skyHeigh
   candles(ctx, time, structure, layers?.fire);
 
   // Los pies siguen la misma fila de losas. Las figuras permanecen verticales.
-  const feet = shrineFloorY + 2;
-  const dx = projection.x + feet * projection.dx;
-  const x = 900 + dx, y = feet + projection.y + feet * projection.dy;
+  const { x: dx, y: dy } = shrineFeetOffset(pose, projection);
+  const x = 900 + dx, y = feet + dy;
   knightX += dx;
   softLight(ctx, x, y, 74, 14, "#030407", .8);
   drawShrineFigure(ctx, guardian.shadow, x, y);

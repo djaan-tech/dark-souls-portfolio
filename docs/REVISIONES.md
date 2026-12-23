@@ -1,5 +1,41 @@
 # Registro de revisiones
 
+## El relato de la hoguera y la luz de los mensajes · 23 de diciembre de 2026
+
+El caballero de la primera hoguera relata el origen del fuego y el despertar de la ceniza. El texto es original y se inspira en los prólogos de [Dark Souls](https://en.wikiquote.org/wiki/Dark_Souls) y [Dark Souls III](https://darksouls3.wikidot.com/prologue). La rueda sobre el personaje o su bocadillo, el teclado y el botón de lectura permiten recorrer la historia sin avanzar de escena.
+
+La ilustración de Sobre mí interpreta el alma dorada de la referencia con tres tamaños de punto. Las iluminaciones de los bocadillos, las fichas y los controles siguen la retícula de cuatro píxeles del inventario.
+
+## Conversaciones y alma de jefe · 23 de diciembre de 2026
+
+Los tres personajes hablan al pulsarlos o activarlos con el teclado. El primero cuenta el sacrificio de Gwyn. El segundo explica la motivación del portfolio y la Guardiana reflexiona sobre la huella de su autor. Son textos originales. Los bocadillos siguen la cámara y se cierran con Esc, con otra pulsación o al cambiar de escena. La marca de Sobre mí lleva una ilustración propia en tonos dorados, inspirada en la referencia de Daniel.
+
+## Mensajes del Santuario y disciplinas de la Herrería · 23 de diciembre de 2026
+
+Daniel facilitó dos referencias de Dark Souls III. La marca del suelo abre tres páginas con un sello de brasas propio. La biografía parte de los datos de trayectoria del CV. Las fichas de las seis disciplinas usan iconos de puntos, texto pautado y ejemplos del recorrido. Los botones y las flechas horizontales cambian de página. Esc devuelve el foco y la tecla I conserva la ficha al consultar el inventario.
+
+Las frases de la Guardiana y del herrero son adaptaciones breves al español de sus diálogos. Las descripciones de los objetos se han escrito para el portfolio. El pie muestra la posición de lectura en lugar de simular valoraciones.
+
+## Ráfaga de fuego y golpe de yunque · 23 de diciembre de 2026
+
+Daniel aportó «gregorquendel-designed-fire-winds-swoosh-04-116788.mp3» y «freesound_community-anvil-hit-2-14845.mp3». La llamarada de 1,65 s combina el soplo inicial y la parte grave de la ráfaga con el fuego anterior. Para el tercer impacto de T02 se recortaron unos 447 ms previos al golpe del yunque y se mezcló la grabación con el martillo sintetizado. Los dos primeros golpes y el bucle conservan el sonido anterior. Las dos mezclas se guardan en WAV mono PCM de 16 bits a 32 kHz.
+
+## Acentos de la hoguera y la Herrería · 23 de diciembre de 2026
+
+La llamarada gana 4,6 dB al pulsar la hoguera y al iniciar el ascenso. El tercer golpe de entrada gana 3 dB al revelarse el herrero. Se conservan las muestras, los tiempos y el volumen del resto de la mezcla.
+
+## Fuego grabado y llegada a cada zona · 23 de diciembre de 2026
+
+Daniel pidió una hoguera más suave y realista y un aviso de llegada en el estilo de la música de fondo. Las brasas y la llamarada proceden del archivo «ronkoster2023-fireplace-with-crackling-sounds-2-min-rk-178392.mp3» facilitado por Daniel. Se han atenuado los extremos del espectro y los picos del crepitar. El bucle dura 72 segundos con un cruce de dos segundos entre los extremos.
+
+El acorde de llegada es una composición original de 2,85 segundos con un ataque grave y resonancias afinadas con la música de fondo. Se tomó como referencia [Dark Souls New Area Sound](https://www.myinstants.com/es/instant/dark-souls-new-area-sound/). Suena una sola vez al aparecer cada título de zona en T05 y T06. Los tres archivos WAV son mono, PCM de 16 bits a 22 050 Hz y se cargan localmente al activar los efectos. La música y los golpes del martillo mantienen sus controles y niveles.
+
+## Música, hogueras y yunque · 23 de diciembre de 2026
+
+Daniel pidió incorporar «Firelink Shrine - 16-bit Ambient», separar el control de música y mejorar los efectos. En la copia local, la nota musical inicia o pausa la pista aportada por Daniel. Se reproduce en bucle al 27 % y continúa entre escenas. No se carga hasta pulsar el botón. El altavoz permite activar solo los efectos y conserva la preferencia tras un nuevo gesto. Al abrir el inventario o dejar la pestaña se interrumpe el audio y al volver se respetan las selecciones.
+
+Se sustituye el viento periódico por un fondo grave con chasquidos irregulares en las dos hogueras. Al pulsar «Viajar» o iniciar el ascenso se oye una llamarada. La entrada de la Herrería y los golpes en bucle siguen los tiempos de T02. Los efectos se generan en local con Web Audio. La pista queda en la copia de trabajo, pendiente de verificar permisos antes de cualquier publicación.
+
 ## Herrería · Hueco del arco derecho · 23 de diciembre de 2026
 
 Daniel señaló los puntos que aparecían a la derecha del herrero. Se redujo la luz de fondo bajo el umbral de la trama y se despejó la zona de polvo flotante. Se mantienen los destellos del golpe y el contorno del arco.

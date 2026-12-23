@@ -1,6 +1,7 @@
+import { hammerSamples, sampleRate } from "./sound-effects.mjs";
+
 const preferenceKey = "portfolio.bonfire-audio";
-const clamp = (value) => Math.max(0, Math.min(1, value));
-const progress = (time, [start, end]) => clamp((time - start) / Math.max(end - start, 0.001));
+const isFire = id => id === "hoguera" || id === "hoguera-archivos";
 
 function readPreference() {
   try { return window.localStorage.getItem(preferenceKey) === "on"; }
@@ -9,193 +10,236 @@ function readPreference() {
 
 function savePreference(enabled) {
   try { window.localStorage.setItem(preferenceKey, enabled ? "on" : "off"); }
-  catch { /* The toggle still works for this page. */ }
+  catch { /* El botón sigue operativo en esta página. */ }
 }
 
-function createNoise(context) {
-  const length = context.sampleRate * 6;
-  const buffer = context.createBuffer(2, length, context.sampleRate);
-  const wind = buffer.getChannelData(0);
-  const fire = buffer.getChannelData(1);
-  let ember = 0;
-  const emberDecay = Math.exp(-1 / (context.sampleRate * 0.003));
-  for (let i = 0; i < length; i++) {
-    const phase = i / length * 2 * Math.PI;
-    const gust = 0.63 + 0.24 * Math.sin(phase * 2) + 0.13 * Math.sin(phase * 5 + 0.8);
-    wind[i] = (Math.random() * 2 - 1) * gust;
-    if (Math.random() < 23 / context.sampleRate) ember = 0.24 + Math.random() * 0.64;
-    fire[i] = (Math.random() * 2 - 1) * (0.18 + ember);
-    ember *= emberDecay;
-  }
-  return buffer;
-}
-
-function createGraph(context, buffer) {
-  const master = context.createGain();
-  master.gain.value = 0;
-  master.connect(context.destination);
-
-  const source = context.createBufferSource();
-  source.buffer = buffer;
-  source.loop = true;
-  const split = context.createChannelSplitter(2);
-  source.connect(split);
-  const branches = [[0, 315, 0.42, 0.38], [1, 1500, 0.66, 0.56], [0, 720, 0.55, 0]];
-  const gains = branches.map(([channel, frequency, q, volume]) => {
-    const filter = context.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.value = frequency;
-    filter.Q.value = q;
-    const gain = context.createGain();
-    gain.gain.value = volume;
-    split.connect(filter, channel);
-    filter.connect(gain).connect(master);
-    return gain.gain;
-  });
-  source.start();
-  const [wind, fire, flare] = gains;
-  return {
-    master: master.gain, wind, fire, flare,
-    stop() {
-      source.stop();
-      source.disconnect();
-      split.disconnect();
-      master.disconnect();
-    },
+// Usar el mismo instante que forgeImpact y forgeLoop, incluso durante la salida.
+export function createCueTracker(timings) {
+  const { impactTimes, loopImpact, loopPeriod } = timings.T02;
+  let previous;
+  return ({ scene, transition, elapsed, zoneTitle }) => {
+    const time = elapsed / 1000;
+    // El reloj solo muestra el rótulo al llegar por viaje, nunca al cambiar de nota.
+    if (zoneTitle) {
+      const arriving = previous !== zoneTitle && time < timings.zoneTitle.fadeIn[1];
+      previous = zoneTitle;
+      if (arriving) return { sound: "arrival", level: 1 };
+      return;
+    }
+    const id = transition?.id;
+    const flare = id === "T01" || id === "T07";
+    let sound = flare ? "flare" : "hammer";
+    let key, age, level = 1;
+    if (id === "T02") {
+      const index = impactTimes.findLastIndex(at => at <= time);
+      if (index >= 0) {
+        key = "intro" + index;
+        age = time - impactTimes[index];
+        // La mezcla con el yunque grabado solo suena al revelar al herrero.
+        if (index === 2) sound = "reveal";
+        level = [.65, .825, 1.42][index];
+      }
+    } else if (scene.id === "herreria" && (!id || time < timings[id].fadeOut[1])) {
+      const since = time + (transition?.sourceElapsed ?? 0) / 1000 - loopImpact;
+      const index = Math.floor(since / loopPeriod);
+      if (index >= 0) {
+        key = "loop" + index;
+        age = since - index * loopPeriod;
+        if (id) level = 1 - time / timings[id].fadeOut[1];
+      }
+    } else if (flare) {
+      age = time - timings[id].ignition[0];
+      if (age >= 0) key = id;
+    }
+    // Un fotograma lento aún puede mostrar las chispas. No recuperar golpes ya apagados.
+    const lifetime = flare ? timings[id].burst[1] : timings.T02.impactDecay;
+    const fresh = key && previous !== key && age < lifetime;
+    previous = key;
+    if (fresh) return { sound, level };
   };
 }
 
-function setLevel(parameter, value, now, smoothing) {
-  parameter.cancelScheduledValues(now);
-  parameter.setTargetAtTime(value, now, smoothing);
-}
-
-export function setupBonfireAudio(button, config) {
-  const AudioContext = window.AudioContext ?? window.webkitAudioContext;
-  if (!button) return () => {};
-  button.setAttribute("aria-label", "Audio ambiental");
-  if (!AudioContext) {
-    button.disabled = true;
-    button.setAttribute("aria-pressed", "false");
-    button.title = "Audio ambiental no disponible";
-    return () => {};
-  }
-
-  let wanted = readPreference(), authorized = false, pageActive = true;
-  let activationAttempt = 0;
-  let context, buffer, graph, releaseTimer;
-  let state;
-  const timing = config.transitions.T01;
-  const flarePeak = (timing.burst[0] + timing.burst[1]) / 2;
-
-  function showState() {
-    const enabled = authorized && wanted && context?.state === "running";
-    button.setAttribute("aria-pressed", String(enabled));
-    button.title = enabled ? "Silenciar audio ambiental" : "Activar audio ambiental";
-  }
-
-  function stopGraph() {
-    window.clearTimeout(releaseTimer);
-    releaseTimer = undefined;
-    graph?.stop();
-    graph = undefined;
-  }
-
-  function releaseGraph() {
-    if (!graph || releaseTimer !== undefined) return;
-    setLevel(graph.master, 0, context.currentTime, 0.035);
-    releaseTimer = window.setTimeout(stopGraph, 240);
-  }
-
-  function updateGraph() {
-    if (!pageActive || document.hidden) {
-      stopGraph();
-      return;
+function createEffects(context) {
+  async function load(file) {
+    try {
+      const response = await fetch(new URL("./audio/" + file, import.meta.url));
+      if (!response.ok) throw new Error(response.statusText);
+      return await context.decodeAudioData(await response.arrayBuffer());
+    } catch (error) {
+      console.warn("No se pudo cargar el sonido " + file, error);
+      return null;
     }
-    const route = state?.mode === "route" && state.running && !state.inventory;
-    const hearth = route && !state.transition && state.scene.id === "hoguera";
-    const entering = route && state.transition?.id === "T01";
-    const time = entering ? state.elapsed / 1000 : 0;
-    const leaving = entering && time < timing.fadeOut[1];
-    if (!authorized || !wanted || context?.state !== "running" || (!hearth && !leaving)) {
-      releaseGraph();
-      return;
-    }
+  }
 
-    if (!graph) {
-      try {
-        buffer ??= createNoise(context);
-        graph = createGraph(context, buffer);
-      } catch {
-        authorized = false;
-        showState();
+  const samples = hammerSamples();
+  const hammer = context.createBuffer(1, samples.length, sampleRate);
+  hammer.copyToChannel(samples, 0);
+  const sounds = {
+    hammer: Promise.resolve(hammer),
+    reveal: load("tercer-golpe.wav").then(buffer => buffer ?? hammer),
+    flare: load("llamarada.wav?v=sonidos-4"),
+    arrival: load("llegada.wav"),
+    embers: load("brasas.wav"),
+  };
+  const volumes = { hammer: .39, reveal: .39, flare: .33, arrival: .19, embers: .065 };
+  const voices = new Set();
+  let fire, lastLevel = 0;
+
+  function play(sound, level = 1) {
+    const source = context.createBufferSource();
+    source.loop = sound === "embers";
+    const gain = context.createGain();
+    gain.gain.value = source.loop ? 0 : level * volumes[sound];
+    if (sound === "hammer" || sound === "flare") source.playbackRate.value = .98 + Math.random() * .04;
+    const voice = { source, gain: gain.gain };
+    voices.add(voice);
+    const requested = context.currentTime;
+    sounds[sound].then(buffer => {
+      // Si se cierra la escena mientras se decodifica, descartar el sonido pendiente.
+      if (!voices.has(voice)) return;
+      if (!buffer || (!source.loop && context.currentTime - requested > .3)) {
+        voices.delete(voice);
         return;
       }
-    }
-    window.clearTimeout(releaseTimer);
-    releaseTimer = undefined;
-    const now = context.currentTime;
-    const fade = leaving ? 1 - progress(time, timing.fadeOut) : 1;
-    const lift = leaving ? progress(time, [timing.ignition[0], flarePeak]) *
-      (1 - progress(time, [flarePeak, timing.rise[1]])) : 0;
-    setLevel(graph.master, 0.68, now, 0.055);
-    setLevel(graph.wind, fade * (0.36 + lift * 0.19), now, 0.025);
-    setLevel(graph.fire, fade * (0.49 - lift * 0.20), now, 0.025);
-    setLevel(graph.flare, fade * lift * 0.70, now, 0.017);
+      source.buffer = buffer;
+      source.connect(gain).connect(context.destination);
+      source.onended = () => voices.delete(voice);
+      source.start();
+    });
+    return voice;
   }
 
-  function synchronize() {
-    showState();
-    updateGraph();
+  function stop(voice) {
+    voices.delete(voice);
+    if (!voice.source.buffer) return;
+    voice.gain.setTargetAtTime(0, context.currentTime, .012);
+    voice.source.stop(context.currentTime + .08);
+  }
+
+  function hearth(level) {
+    if (level === lastLevel) return;
+    lastLevel = level;
+    if (level > 0) {
+      fire ??= play("embers");
+      fire.gain.setTargetAtTime(volumes.embers * level, context.currentTime, .085);
+    } else if (fire) {
+      stop(fire);
+      fire = null;
+    }
+  }
+
+  function silence() {
+    hearth(0);
+    for (const voice of voices) stop(voice);
+  }
+  return { play, hearth, silence };
+}
+
+export function setupAudio(ui, { transitions }) {
+  const button = ui["bonfire-audio"];
+  const music = ui["music-audio"];
+  const track = ui["background-music"];
+  const AudioContext = window.AudioContext ?? window.webkitAudioContext;
+  const cueAt = createCueTracker(transitions);
+  let context, effects, state;
+  let justReturned = false, wanted = readPreference(), playing = false, pageActive = true;
+  track.volume = .27;
+  button.disabled = !AudioContext;
+
+  function visible() {
+    return pageActive && !document.hidden && !state?.inventory;
+  }
+
+  function showState() {
+    const enabled = wanted && context?.state === "running";
+    button.setAttribute("aria-pressed", String(enabled));
+    button.title = !AudioContext ? "Efectos no disponibles" : enabled ? "Silenciar efectos" : "Activar efectos";
+    music.setAttribute("aria-pressed", String(playing));
+    music.title = playing ? "Pausar música" : "Activar música";
+  }
+
+  function updateEffects(cue) {
+    if (!effects || !wanted || !visible() || context.state !== "running" || !state?.running) return;
+    const { scene, transition, elapsed } = state;
+    let level = isFire(scene.id) ? 1 : 0;
+    if (level && transition) {
+      const [start, end] = transitions[transition.id].fadeOut;
+      level = Math.max(0, Math.min(1, (end - elapsed / 1000) / (end - start)));
+    }
+    effects.hearth(level);
+    if (cue) effects.play(cue.sound, cue.level);
   }
 
   async function activate() {
-    const attempt = ++activationAttempt;
+    if (!AudioContext || !wanted || !visible()) return;
     try {
       if (!context) {
         context = new AudioContext();
-        context.addEventListener("statechange", synchronize);
+        context.addEventListener("statechange", showState);
+        effects = createEffects(context);
       }
       if (context.state !== "running") await context.resume();
-      if (attempt === activationAttempt) authorized = context.state === "running";
+      updateEffects();
     } catch {
-      if (attempt === activationAttempt) authorized = false;
-    } finally {
-      synchronize();
+      wanted = false;
     }
+    showState();
   }
 
-  button.addEventListener("click", (event) => {
-    if (!event.isTrusted) return;
-    if (wanted && authorized) {
-      wanted = false;
-      savePreference(false);
-      synchronize();
-    } else {
-      wanted = true;
-      savePreference(true);
-      void activate();
-    }
+  button.addEventListener("click", () => {
+    wanted = !(wanted && context?.state === "running");
+    savePreference(wanted);
+    if (wanted) void activate();
+    else effects?.silence();
+    showState();
   });
-  function resumeWithGesture(event) {
-    if (!event.isTrusted || !wanted || context?.state === "running" || button.contains(event.target)) return;
-    void activate();
+
+  // Una preferencia guardada necesita un gesto nuevo en cada carga.
+  function unlock(event) {
+    if (event.isTrusted && wanted && context?.state !== "running" &&
+        !button.contains(event.target) && !music.contains(event.target)) void activate();
   }
-  document.addEventListener("click", resumeWithGesture);
-  document.addEventListener("keydown", resumeWithGesture);
-  document.addEventListener("visibilitychange", synchronize);
-  window.addEventListener("pageshow", () => {
-    pageActive = true;
+  document.addEventListener("click", unlock, true);
+  document.addEventListener("keydown", unlock, true);
+  ui["fire-hotspot"].addEventListener("click", () => {
+    if (wanted && visible()) effects?.play("flare");
+  });
+
+  function syncMusic() {
+    if (playing && visible()) {
+      track.play().catch(error => {
+        if (error.name === "AbortError") return;
+        playing = false;
+        showState();
+        music.title = "No se pudo reproducir la música. Reintentar";
+      });
+    } else track.pause();
+    showState();
+  }
+  music.addEventListener("click", () => {
+    playing = !playing;
+    syncMusic();
+  });
+
+  function synchronize() {
+    syncMusic();
+    if (!visible()) effects?.silence();
+    else updateEffects();
+  }
+  document.addEventListener("visibilitychange", () => {
+    justReturned = !document.hidden;
     synchronize();
   });
-  window.addEventListener("pagehide", () => {
-    pageActive = false;
-    stopGraph();
-  });
+  window.addEventListener("pageshow", () => { pageActive = true; synchronize(); });
+  window.addEventListener("pagehide", () => { pageActive = false; synchronize(); });
   showState();
 
   return snapshot => {
+    const changed = state?.inventory !== snapshot.inventory;
     state = snapshot;
-    updateGraph();
+    const cue = cueAt(state);
+    if (changed) synchronize();
+    else updateEffects(justReturned ? undefined : cue);
+    justReturned = false;
   };
 }

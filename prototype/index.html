@@ -6,11 +6,12 @@
   <meta name="color-scheme" content="dark">
   <title>Daniel Jan · Diseño e Ingeniería Informática</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./styles.css?v=herreria-3">
+  <link rel="stylesheet" href="./styles.css?v=marcas-1">
   <link rel="stylesheet" href="./inventory.css?v=detalles-1">
   <link rel="stylesheet" href="./shrine.css">
   <link rel="stylesheet" href="./shrine-hotspots.css">
-  <link rel="stylesheet" href="./immersive.css?v=detalles-1">
+  <link rel="stylesheet" href="./immersive.css?v=marcas-1">
+  <link rel="stylesheet" href="./messages.css?v=ascuas-2">
   <!-- La versión de la página no invalida por sí sola los módulos importados. -->
   <script type="importmap">
   {
@@ -20,14 +21,16 @@
       "./motion.mjs": "./motion.mjs?v=detalles-1",
       "./surface-flow.mjs": "./surface-flow.mjs?v=recorrido-1",
       "./reader-depth.mjs": "./reader-depth.mjs?v=recorrido-1",
-      "./bonfire-audio.mjs": "./bonfire-audio.mjs?v=flow-1",
+      "./bonfire-audio.mjs": "./bonfire-audio.mjs?v=sonidos-4",
+      "./sound-effects.mjs": "./sound-effects.mjs?v=sonidos-2",
       "./bonfire-flow.mjs": "./bonfire-flow.mjs?v=recorrido-1",
       "./shrine-view.mjs": "./shrine-view.mjs?v=detalles-1",
       "./hearth-reveal.mjs": "./hearth-reveal.mjs?v=recorrido-1",
-      "./panels.mjs": "./panels.mjs?v=puntos-1",
-      "./inventory-dots.mjs": "./inventory-dots.mjs?v=puntos-1",
+      "./messages.mjs": "./messages.mjs?v=ascuas-2",
+      "./panels.mjs": "./panels.mjs?v=marcas-2",
+      "./inventory-dots.mjs": "./inventory-dots.mjs?v=marcas-1",
       "./motion-primitives.mjs": "./motion-primitives.mjs?v=camara-1",
-      "./motion-scenes.mjs": "./motion-scenes.mjs?v=detalles-2",
+      "./motion-scenes.mjs": "./motion-scenes.mjs?v=voces-1",
       "./dark-sign.mjs": "./dark-sign.mjs?v=archivos-2",
       "./ascii-dots.mjs": "./ascii-dots.mjs?v=plata-1",
       "./shrine-dots.mjs": "./shrine-dots.mjs?v=detalles-1",
@@ -40,7 +43,7 @@
   }
   </script>
   <script type="module">
-    import("./app.mjs?v=detalles-1").catch(error => {
+    import("./app.mjs?v=ascuas-2").catch(error => {
       console.error(error);
       document.getElementById("load-status").textContent =
         "No se pudo cargar el visor. Recarga la página para volver a intentarlo.";
@@ -63,8 +66,17 @@
     <div class="workspace" id="workspace" hidden>
       <section class="viewer" aria-labelledby="scene-title">
         <div id="stage" class="stage" role="group" aria-label="Recorrido del portfolio" aria-describedby="scene-description" tabindex="0">
+          <audio id="background-music" src="./audio/firelink-shrine-16-bit-ambient.mp3" preload="none" loop></audio>
           <div class="stage-actions">
-            <button id="bonfire-audio" type="button" aria-pressed="false" aria-label="Sonido ambiental" title="Sonido ambiental" hidden>
+            <button id="music-audio" class="sound-toggle" type="button" aria-pressed="false" aria-label="Música de fondo" title="Activar música" hidden>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 17V6l12-3v11M8 10l12-3"/>
+                <g fill="currentColor"><ellipse cx="5" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="15" rx="3" ry="2"/></g>
+                <path class="audio-off" d="M3 3l18 18" stroke="var(--button-fill)" stroke-width="4"/>
+                <path class="audio-off" d="M3 3l18 18"/>
+              </svg>
+            </button>
+            <button id="bonfire-audio" class="sound-toggle" type="button" aria-pressed="false" aria-label="Efectos de sonido" title="Activar efectos" hidden>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 9h4l5-4v14l-5-4H3z"/>
                 <path class="audio-off" d="m16 10 5 5m0-5-5 5"/>
@@ -78,21 +90,51 @@
           <div class="scene-visual">
             <canvas id="scene-canvas" role="img"></canvas>
             <button type="button" class="hotspot" id="fire-hotspot" aria-haspopup="dialog" hidden><span>Viajar</span></button>
+            <button type="button" class="speaker" id="hearth-knight" aria-label="Hablar con el caballero de la hoguera" aria-controls="speech" aria-expanded="false" hidden>Hablar</button>
+            <button type="button" class="speaker" id="shrine-knight" aria-label="Hablar con el caballero del Santuario" aria-controls="speech" aria-expanded="false" hidden>Hablar</button>
+            <button type="button" class="speaker" id="shrine-keeper" aria-label="Hablar con la Guardiana del Fuego" aria-controls="speech" aria-expanded="false" hidden>Hablar</button>
+            <section id="speech" aria-labelledby="speech-name" hidden>
+              <h2 id="speech-name"></h2>
+              <div id="speech-text" role="region" aria-labelledby="speech-name" tabindex="-1"></div>
+              <button type="button" id="speech-more" aria-controls="speech-text" hidden>Seguir leyendo <span aria-hidden="true">↓</span></button>
+              <button type="button" id="speech-close" aria-label="Cerrar diálogo" aria-keyshortcuts="Escape" title="Cerrar (Esc)">×</button>
+            </section>
             <a class="hotspot shrine-target" id="shrine-cv" href="./cv.pdf" download="CV_Daniel_Jan_Lanero_Nazar.pdf" hidden><span>Descargar CV</span></a>
             <button type="button" class="hotspot shrine-target" id="shrine-candles" aria-controls="shrine-map" hidden><span>Trayectoria académica y profesional</span></button>
             <button type="button" class="hotspot" id="about-hotspot" aria-controls="about-panel" aria-expanded="false" hidden><span>Leer marca</span></button>
             <button type="button" class="hotspot" id="contact-hotspot" aria-haspopup="dialog" hidden><span>Invocar contacto</span></button>
-            <div class="forge-labels" id="forge-labels" aria-label="Carteles de la herrería" hidden>
-              <span class="forge-label" tabindex="0">Diseño</span>
-              <span class="forge-label" tabindex="0">Ingeniería</span>
-              <span class="forge-label" tabindex="0">Prototipado</span>
-              <span class="forge-label" tabindex="0">Accesibilidad</span>
-              <span class="forge-label" tabindex="0">Tecnologías</span>
-              <span class="forge-label" tabindex="0">Herramientas</span>
+            <div class="forge-labels" id="forge-labels" role="group" aria-label="Disciplinas de la herrería" hidden>
+              <button type="button" class="forge-label" aria-haspopup="dialog">Diseño</button>
+              <button type="button" class="forge-label" aria-haspopup="dialog">Ingeniería</button>
+              <button type="button" class="forge-label" aria-haspopup="dialog">Prototipado</button>
+              <button type="button" class="forge-label" aria-haspopup="dialog">Accesibilidad</button>
+              <button type="button" class="forge-label" aria-haspopup="dialog">Tecnologías</button>
+              <button type="button" class="forge-label" aria-haspopup="dialog">Herramientas</button>
             </div>
-            <section class="about-panel" id="about-panel" aria-labelledby="about-title" hidden>
-              <h2 id="about-title">About me</h2>
-              <p>Daniel Jan Lanero Nazar. Diseñador gráfico y estudiante de Ingeniería Informática.</p>
+            <section id="about-panel" class="inscription" aria-label="Sobre mí" hidden>
+              <div class="inscription-body">
+                <img src="./boss-soul.svg?v=ascuas-2" width="120" height="168" alt="">
+                <div aria-live="polite" aria-atomic="true">
+                  <article>
+                    <h2 id="about-title">Bienvenido a casa, ser de la ceniza.</h2>
+                    <p>Soy Daniel Jan Lanero Nazar, diseñador gráfico y estudiante de cuarto de Ingeniería Informática en Gimbernat. Aquí he convertido mi CV en un santuario que puedes recorrer.</p>
+                  </article>
+                  <article hidden>
+                    <h2>Del papel a la pantalla</h2>
+                    <p>En Sant Cugat estudié Gráfica Impresa y Gráfica Interactiva. En Barcelona hice prácticas de identidad corporativa en el Estudio Joan Bramona y de diseño web en el Estudio Núria Posa.</p>
+                  </article>
+                  <article hidden>
+                    <h2>Las huellas del camino</h2>
+                    <p>En este portfolio he unido diseño, animación y programación. Mueve el cursor sobre la piedra para descubrir su color. Las velas bajo el arco guardan los siete hitos de mi trayectoria.</p>
+                  </article>
+                  <span class="message-count" id="about-count"></span>
+                </div>
+              </div>
+              <div class="message-actions">
+                <button type="button" id="about-close"><kbd>Esc</kbd> Cerrar</button>
+                <button type="button" id="about-prev"><kbd>←</kbd> Anterior</button>
+                <button type="button" id="about-next"><kbd>→</kbd> Siguiente</button>
+              </div>
             </section>
           </div>
           <div class="reader" id="reader" hidden>
@@ -182,11 +224,31 @@
     </div>
   </main>
 
+  <dialog id="forge-detail" aria-labelledby="forge-title" aria-describedby="forge-copy">
+    <div class="forge-frame">
+      <div aria-live="polite" aria-atomic="true">
+        <header>
+          <svg aria-hidden="true"><use href="./inventory-symbols.svg#technical"/></svg>
+          <h2 id="forge-title"></h2>
+          <span class="message-count" id="forge-count"></span>
+        </header>
+        <div id="forge-copy"></div>
+      </div>
+      <div class="message-actions">
+        <button type="button" data-close-dialog="forge-detail" autofocus><kbd>Esc</kbd> Cerrar</button>
+        <button type="button" id="forge-prev"><kbd>←</kbd> Anterior</button>
+        <button type="button" id="forge-next"><kbd>→</kbd> Siguiente</button>
+        <button type="button" data-open-inventory><kbd>I</kbd> Inventario</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="travel" class="scene-dialog" aria-labelledby="travel-title">
     <div class="dialog-header">
       <h2 id="travel-title">Viajar</h2>
       <button type="button" data-close-dialog="travel" autofocus>Cerrar</button>
     </div>
+    <p class="souls-line">Que las llamas te guíen.</p>
     <div class="travel-zones" role="group" aria-label="Zonas de viaje">
       <button type="button" id="travel-origin" aria-current="location" disabled></button>
       <button type="button" class="primary-button" id="travel-target"></button>
@@ -199,6 +261,7 @@
       <h2 id="contact-title">Contacto</h2>
       <button type="button" data-close-dialog="contact" autofocus>Cerrar</button>
     </div>
+    <p class="souls-line">¡Alabado sea el Sol!</p>
     <ul class="contact-links" aria-label="Correo y redes">
       <li>
         <a href="mailto:djaan.tech@gmail.com">

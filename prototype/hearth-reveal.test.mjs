@@ -7,7 +7,7 @@ import { createDotFlow } from "./bonfire-flow.mjs";
 import { createFireContact } from "./fire-contact.mjs";
 import { hearthDotColor, pixelGrid } from "./ascii-dots.mjs";
 import { random, groundProjection, H } from "./motion-primitives.mjs";
-import { fires, floorOffset } from "./motion-scenes.mjs";
+import { fires, floorOffset, shrineFeetOffset } from "./motion-scenes.mjs";
 import { visibleScene } from "./motion.mjs";
 
 const { bonfire, hearthDepth, hearthReveal, transitions } = JSON.parse(readFileSync(new URL("../config/timeline.json", import.meta.url), "utf8"));
@@ -262,6 +262,16 @@ test("cada escena tiene perspectiva propia y el inventario conserva su encuadre"
     assert.equal(depth.frame({ ...state, inventory: true }, scene.id, false), pose);
     assert.equal(depth.frame(state, scene.id, false), pose);
   }
+});
+
+test("los diálogos del Santuario siguen los pies de ambas figuras con y sin cámara", () => {
+  assert.deepEqual(shrineFeetOffset(null), { x: 0, y: 0 });
+  const pose = { ground: { x: 14, y: 6 }, rocks: { x: 70, y: 30 } };
+  const plane = groundProjection(pose, 605);
+  const position = shrineFeetOffset(pose);
+  assert.deepEqual(position, shrineFeetOffset(pose, plane));
+  assert.equal(position.x, plane.x + 578 * plane.dx);
+  assert.equal(position.y, plane.y + 578 * plane.dy);
 });
 
 test("las losas siguen el punto de apoyo de cada escena y alcanzan el primer plano", () => {

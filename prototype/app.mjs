@@ -1,11 +1,13 @@
 import { createClock, createWheelGesture, scenes } from "./clock.mjs";
 import { drawScene, visibleScene } from "./motion.mjs";
 import { setupPanels, setupReader } from "./panels.mjs";
+import { setupSpeech } from "./messages.mjs";
+import { floorOffset, shrineFeetOffset } from "./motion-scenes.mjs";
 import { createShrineView } from "./shrine-view.mjs";
 import { createHearthDepth, createHearthReveal } from "./hearth-reveal.mjs";
 import { createDotFlow } from "./bonfire-flow.mjs";
 import { createFireContact } from "./fire-contact.mjs";
-import { setupBonfireAudio } from "./bonfire-audio.mjs";
+import { setupAudio } from "./bonfire-audio.mjs";
 import { drawReaderDepth } from "./reader-depth.mjs";
 
 const ui = Object.fromEntries([...document.querySelectorAll("[id]")].map((element) => [element.id, element]));
@@ -22,9 +24,9 @@ const directions = new Map([
 ]);
 const textInputTypes = new Set(["text", "search", "email", "number", "password", "tel", "url"]);
 const sceneHints = {
-  hoguera: "Pulsa la hoguera para viajar o desplaza la rueda para iniciar la secuencia.",
-  santuario: "Pulsa el trono para descargar el CV, las velas del arco central para explorar la trayectoria o la marca del suelo para leer Sobre mí.",
-  herreria: "Pasa el cursor o el foco por los carteles. Continúa hacia la señal.",
+  hoguera: "Habla con el caballero, pulsa la hoguera para viajar o desplaza la rueda para iniciar la secuencia.",
+  santuario: "Habla con el caballero o la Guardiana. Pulsa el trono para descargar el CV, las velas del arco central para explorar la trayectoria o la marca del suelo para leer Sobre mí.",
+  herreria: "Selecciona una disciplina para leer su ficha. Continúa hacia la señal.",
   contacto: "Pulsa la señal de saponita para abrir el contacto.",
   "hoguera-archivos": "Pulsa la hoguera para viajar o avanza para abrir el lector.",
   archivos: "Elige una nota o pulsa «Volver a Grandes Archivos» para regresar a la hoguera.",
@@ -86,9 +88,10 @@ async function setup() {
   const mapDepth = depth && createHearthDepth(config.hearthDepth);
   let flowOwner;
   const fire = flow ? createFireContact() : null;
-  const audio = ui["bonfire-audio"];
-  audio.hidden = internal || compareOriginal;
-  const updateAudio = audio.hidden ? null : setupBonfireAudio(audio, config);
+  const sceneDialogOpen = () => ui.travel.open || ui.contact.open || ui["forge-detail"].open;
+  const hideAudio = internal || compareOriginal;
+  ui["bonfire-audio"].hidden = ui["music-audio"].hidden = hideAudio;
+  const updateAudio = hideAudio ? null : setupAudio(ui, config);
   if (reveal) {
     // Los controles HTML y las velas comparten el puntero con el dibujo.
     const visual = ui.stage;
@@ -104,7 +107,7 @@ async function setup() {
       const target = reading ? ui.reader : visual.hasAttribute("data-shrine") ? ui["shrine-map"] : canvas;
       const bounds = target.getBoundingClientRect();
       if (event.clientX < bounds.left || event.clientX > bounds.right ||
-          event.clientY < bounds.top || event.clientY > bounds.bottom || event.target.closest(".stage-actions")) {
+          event.clientY < bounds.top || event.clientY > bounds.bottom || event.target.closest(".stage-actions, #about-panel, #speech")) {
         reveal.leave();
         flow?.leave();
         fire?.leave();
@@ -114,7 +117,7 @@ async function setup() {
       const y = (event.clientY - bounds.top) * height / bounds.height;
       fire?.move(x, y, event.type === "pointerdown");
       if (flow) {
-        if ((state.transition && !state.manual) || state.inventory || state.zoneTitle || ui.travel.open || ui.contact.open) return;
+        if ((state.transition && !state.manual) || state.inventory || state.zoneTitle || sceneDialogOpen()) return;
         flow.move(x, y, touch);
         if (!touch) (state.consultation ? mapDepth : depth).move(x, y, state);
       } else if (!touch) reveal.move(x, y);
@@ -170,6 +173,7 @@ async function setup() {
   ui.stage.style.setProperty("--viewport-ratio", `${width} / ${height}`);
   ui.workspace.style.setProperty("--frame-width", `${100 * width / height}dvh`);
   ui.inventory.style.setProperty("--dialog-duration", `${timings.inventory.duration}s`);
+  ui["forge-detail"].style.setProperty("--dialog-duration", `${timings.detail.duration}s`);
   ui.contact.style.setProperty("--dialog-duration", `${timings.contact.duration}s`);
   ui["item-detail"].style.setProperty("--dialog-duration", `${timings.detail.duration}s`);
   ui.stage.style.setProperty("--shrine-hover", `${config.shrine.hover}s`);
@@ -194,6 +198,12 @@ async function setup() {
   let animationId = 0;
   let previousScene;
   let aboutOpen = false;
+  const speech = setupSpeech(ui, () => {
+    if (aboutOpen) {
+      aboutOpen = false;
+      render(clock.snapshot());
+    }
+  });
   let wheelConsumed = false;
   let lastWheel = -Infinity;
   const fade = (time, range) => curves[config.easing.fade](interval(time, range));
@@ -239,15 +249,24 @@ async function setup() {
     const opacity = outgoingFade ? 1 - fade(time, outgoingFade) : Number(!transition);
     ui["about-panel"].hidden = !aboutOpen || opacity === 0 || Boolean(state.consultation);
     ui["about-panel"].style.opacity = opacity;
+    ui["about-panel"].inert = Boolean(transition);
     const frontal = source === "santuario" && !transition && !state.consultation;
     function anchor(id, x, y, plane) {
       position(ui[id], x + (plane?.x ?? 0) / width, y + (plane?.y ?? 0) / height);
     }
+    const atFire = source === "hoguera" && !transition && !zoneTitle;
+    ui["hearth-knight"].hidden = !atFire;
+    ui["shrine-knight"].hidden = ui["shrine-keeper"].hidden = !frontal;
+    if (atFire) anchor("hearth-knight", 720 / width, 460 / height, floorOffset(pose, 587));
     if (frontal) {
+      const offset = shrineFeetOffset(pose);
+      anchor("shrine-knight", 363 / width, 496 / height, offset);
+      anchor("shrine-keeper", 900 / width, 496 / height, offset);
       anchor("shrine-cv", .50, .37, pose?.columns);
       anchor("shrine-candles", .50, .758, pose?.columns);
       anchor("about-hotspot", .50, .84, pose?.ground);
     }
+    speech.update();
     for (const id of ["shrine-cv", "shrine-candles", "about-hotspot"]) ui[id].hidden = !frontal;
     ui["about-hotspot"].setAttribute("aria-expanded", String(aboutOpen));
     ui["contact-hotspot"].hidden = source !== "contacto" || Boolean(transition);
@@ -287,13 +306,13 @@ async function setup() {
     const monochrome = !internal && (artwork !== "archivos" || Boolean(transition));
     ui.workspace.toggleAttribute("data-monochrome", monochrome);
     ui.inventory.toggleAttribute("data-hearth", !internal && scene.id === "hoguera" && !transition);
-    const color = reveal?.frame(state, reducedMotion.matches || ui.travel.open || ui.contact.open, artwork, performance.now());
+    const color = reveal?.frame(state, reducedMotion.matches || sceneDialogOpen(), artwork, performance.now());
     const pose = depth?.frame(state, artwork, reducedMotion.matches);
     const map = state.consultation;
     const enhanced = flow && !reducedMotion.matches;
     const onMap = map && map.progress === 1 && !map.returning;
     const owner = onMap ? "velas" : artwork;
-    const interactive = enhanced && artwork === scene.id && !state.zoneTitle && !ui.travel.open && !ui.contact.open
+    const interactive = enhanced && artwork === scene.id && !state.zoneTitle && !sceneDialogOpen()
       && (!map || onMap) && (!transition || (artwork !== "archivos" && elapsed < timings[transition.id].black[0] * 1000));
     const changedScene = owner !== flowOwner;
     if (!interactive || changedScene) flow?.reset();
@@ -306,7 +325,7 @@ async function setup() {
       currentFlow.frame(clockTime, Boolean(transition && !state.manual), target?.clientWidth || displayWidth, target?.clientHeight);
     }
     const canTouch = !transition && !inventory && !state.zoneTitle && !reducedMotion.matches
-      && !ui.travel.open && !ui.contact.open && (!map || (map.progress === 1 && !map.returning));
+      && !sceneDialogOpen() && (!map || (map.progress === 1 && !map.returning));
     const contact = fire?.begin(canTouch ? (map ? "velas" : scene.id) : null, map?.time ?? elapsed);
     if ((resized || !state.consultation || !wasConsulting) && (scene.id !== "archivos" || transition)) {
       drawScene(canvas, { ...state, reducedMotion: reducedMotion.matches, nativeGrid: !internal, monochrome, ambience: Boolean(depth),
@@ -449,10 +468,20 @@ async function setup() {
     if (focusLightsOnEntry) ui.stage.focus({ preventScroll: true });
     act("openShrine");
   });
-  ui["about-hotspot"].addEventListener("click", () => {
+  function toggleAbout() {
+    speech.close();
     aboutOpen = !aboutOpen;
+    if (aboutOpen) panels.showAbout(0);
     render(clock.snapshot());
-  });
+    ui[aboutOpen ? "about-close" : "about-hotspot"].focus({ preventScroll: true });
+  }
+  ui["about-hotspot"].addEventListener("click", toggleAbout);
+  ui["about-close"].addEventListener("click", toggleAbout);
+
+  function readingMessage(target) {
+    const panel = target.closest?.("#speech") ? ui["speech-text"] : target.closest?.("#about-panel");
+    return panel && panel.scrollHeight > panel.clientHeight;
+  }
 
   document.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target)) return;
@@ -462,8 +491,19 @@ async function setup() {
       return;
     }
 
+    if (event.key === "Escape" && !ui.speech.hidden && !document.querySelector("dialog[open]")) {
+      event.preventDefault();
+      speech.close(true);
+      return;
+    }
     const direction = directions.get(event.key);
+    if (direction && readingMessage(event.target)) return;
     const state = clock.snapshot();
+    if (event.key === "Escape" && aboutOpen && !ui["about-panel"].hidden && !document.querySelector("dialog[open]")) {
+      event.preventDefault();
+      toggleAbout();
+      return;
+    }
     if (state.consultation && !document.querySelector("dialog[open]")) {
       if (["Escape", "PageUp", "PageDown"].includes(event.key)) { event.preventDefault(); returnFromLights(); }
       if (direction && ui.stage.contains(event.target)) event.preventDefault();
@@ -500,6 +540,17 @@ async function setup() {
       lockGesture();
       return;
     }
+    // Tras pulsar al caballero, la rueda también lee el relato sin mover el ratón.
+    const story = ui["speech-text"];
+    if (!ui.speech.hidden && story.scrollHeight > story.clientHeight &&
+        (ui.speech.contains(event.target) || event.target.closest?.(".speaker[aria-expanded=true]"))) {
+      if (!story.contains(event.target)) {
+        event.preventDefault();
+        story.scrollTop += event.deltaY * [1, 16, story.clientHeight][event.deltaMode];
+      }
+      return;
+    }
+    if (readingMessage(event.target)) return;
     const current = clock.snapshot();
     if (current.consultation && event.deltaY) {
       event.preventDefault();

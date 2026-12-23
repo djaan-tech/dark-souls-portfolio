@@ -1,3 +1,4 @@
+import { setupMessages } from "./messages.mjs";
 import { drawDarkSign } from "./dark-sign.mjs";
 import { setupInventoryDots } from "./inventory-dots.mjs";
 
@@ -160,6 +161,7 @@ export function setupPanels(ui, { act, lockGesture, formatTime, hitos, samples }
     toggleInventory();
     close(ui.contact);
     close(ui.travel);
+    close(ui["forge-detail"]);
     returnToBonfire();
   });
   ui["travel-target"].addEventListener("click", () => {
@@ -354,6 +356,7 @@ export function setupPanels(ui, { act, lockGesture, formatTime, hitos, samples }
     panel.append(layout);
   }
 
-  setupInventoryDots(inventory, detail);
-  return { toggleInventory, openTravel, openContact: () => open(ui.contact) };
+  const showAbout = setupMessages(ui, open);
+  setupInventoryDots(inventory, detail, ui["forge-detail"]);
+  return { showAbout, toggleInventory, openTravel, openContact: () => open(ui.contact) };
 }

@@ -54,10 +54,10 @@ function printIcon({ image, size, offsets }, id, side, pitch) {
   return canvas.toDataURL();
 }
 
-export function setupInventoryDots(inventory, detail) {
+export function setupInventoryDots(...panels) {
   const sheets = new Map();
   const prints = new Map();
-  const icons = [...inventory.querySelectorAll("svg"), ...detail.querySelectorAll("svg")];
+  const icons = panels.flatMap(panel => [...panel.querySelectorAll("svg")]);
 
   function paint(svg) {
     const use = svg.querySelector("use");

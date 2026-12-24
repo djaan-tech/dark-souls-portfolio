@@ -55,6 +55,6 @@ Las comprobaciones de referencia siguen disponibles con `npm --prefix prototype 
 
 ## Publicación y recursos
 
-El [flujo de GitHub Actions](.github/workflows/ci.yml) valida la rama web. El despliegue de [GitHub Pages](docs/deployment/github-pages.md) requiere activación expresa desde `main`. El material gráfico y sonoro procede del proyecto local. Antes de distribuirlo públicamente hay que revisar permisos de los recursos, datos de contacto y contenido de muestra.
+El [flujo vigente](.github/workflows/ci.yml) comprueba el visor de referencia en las propuestas dirigidas a `main`. Para la web, usa `npm run check`. La [plantilla de GitHub Actions](docs/deployment/ci.yml.example) añade las pruebas web y permite activar [GitHub Pages](docs/deployment/github-pages.md) desde `main`. El material gráfico y sonoro procede del proyecto local. Antes de distribuirlo públicamente hay que revisar permisos de los recursos, datos de contacto y contenido de muestra.
 
 [Arquitectura](docs/architecture/target-architecture.md) · [Migración](docs/migration/migration-roadmap.md) · [Navegación](docs/NAVEGACION.md) · [Criterios visuales](docs/ACEPTACION.md) · [Historial](CHANGELOG.md)

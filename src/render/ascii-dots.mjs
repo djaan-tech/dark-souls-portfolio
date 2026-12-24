@@ -121,7 +121,11 @@ export function dotColumns(displayWidth, scene) {
 function createPainter(canvas) {
   const sample = canvas.ownerDocument.createElement("canvas");
   const ink = sample.getContext("2d", { alpha: false, willReadFrequently: true });
-  let grid;
+  let grid, previous;
+  // En las salas iluminadas cambian las llamas y los personajes, pero casi
+  // toda la piedra permanece fija. Se conserva solo la última trama de fondo.
+  const backing = canvas.ownerDocument.createElement("canvas");
+  const base = backing.getContext("2d", { alpha: false });
   function begin(displayWidth, scene, nativeGrid, tracking) {
     const desired = dotColumns(displayWidth, scene);
     grid = nativeGrid ? pixelGrid(canvas.width, canvas.height, desired) : null;
@@ -168,13 +172,36 @@ function createPainter(canvas) {
     const fine = fineGrid.has(scene);
     const palette = [...(fine ? shrineStone : stone), ...fire];
     const dotRadii = fine ? shrineRadii : radii;
+    const display = ctx;
+    // Con paso >= 4 el borde suavizado no llega a la celda contigua.
+    // El revelado y las figuras se dibujan después sobre el lienzo visible.
+    const cached = grid?.pitch >= 4 && lit && !liftAt && !flow;
+    const packed = cached ? new Uint32Array(pixels.buffer) : null;
+    const last = cached && previous?.scene === scene && previous.pitch === grid.pitch &&
+      backing.width === canvas.width && backing.height === canvas.height ? previous.pixels : null;
+    if (cached) {
+      if (backing.width !== canvas.width) backing.width = canvas.width;
+      if (backing.height !== canvas.height) backing.height = canvas.height;
+      ctx = base;
+      ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    }
+    previous = cached ? { scene, pitch: grid.pitch, pixels: packed } : null;
     ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, W, H);
+    if (!last) ctx.fillRect(0, 0, W, H);
 
     for (let row = 0; row < height; row += 1) {
       const y = y0 + row * dy;
       for (let col = 0; col < width; col += 1) {
-        const index = (row * width + col) * 4;
+        const i = row * width + col;
+        const index = i * 4;
+        if (last) {
+          // El contraste de cada punto también depende de su izquierda y arriba.
+          if (last[i] === packed[i] && (!col || last[i-1] === packed[i-1]) &&
+              (!row || last[i-width] === packed[i-width])) continue;
+          const x = Math.floor(grid.x + col * grid.pitch - grid.pitch / 2);
+          const top = Math.floor(grid.y + row * grid.pitch - grid.pitch / 2);
+          ctx.fillRect(x * W / canvas.width, top * H / canvas.height, dx, dy);
+        }
         const red = pixels[index], green = pixels[index + 1], blue = pixels[index + 2];
         const light = (red * .23 + green * .66 + blue * .11) / 255;
         const warm = red > 100 && red - blue > 30 && red - green > (fine ? 14 : 22);
@@ -238,6 +265,12 @@ function createPainter(canvas) {
     for (const [color, dots] of paths) {
       ctx.fillStyle = color;
       ctx.fill(dots);
+    }
+    if (cached) {
+      display.save();
+      display.resetTransform();
+      display.drawImage(backing, 0, 0);
+      display.restore();
     }
     if (moving.length || sparks.length) {
       ctx.save();

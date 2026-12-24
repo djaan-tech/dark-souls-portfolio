@@ -1,5 +1,6 @@
 import { W, H, clamp, smooth, random, sparkDot } from "../render/motion-primitives.mjs";
 import { drawLights } from "../render/shrine-dots.mjs";
+import { rasterSize } from "../render/resolution.mjs";
 
 // Coordinates on the oblique image, shared by the drawing and its HTML targets.
 const locations = {
@@ -191,8 +192,7 @@ export function createShrineView({ layer, info, canvas, hitos, onReturn }) {
     }
     if (!ctx || image.hidden) return;
     if (monochrome) {
-      const w = Math.round(layer.clientWidth * devicePixelRatio);
-      const h = Math.round(layer.clientHeight * devicePixelRatio);
+      const { width: w, height: h } = rasterSize(layer.clientWidth, layer.clientHeight);
       if (w && h && (image.width !== w || image.height !== h)) {
         image.width = w;
         image.height = h;

@@ -11,6 +11,25 @@ const reviewDuration = config.review.duration * 1000;
 const transitionDuration = (id: keyof typeof config.transitions) =>
   config.transitions[id].duration * 1000;
 
+test("volver de otra pestaña conserva el instante del clip y la pausa del inventario", () => {
+  const clock = createClock(config);
+  clock.dispatch("setMode", 0, "route");
+  clock.dispatch("navigate", 20, 1);
+  clock.tick(820);
+  clock.resumeAt(60000);
+  clock.tick(60016);
+  assert.equal(clock.snapshot().elapsed, 816);
+  assert.equal(clock.snapshot().transition?.id, "T01");
+  clock.dispatch("inventory", 60016, true);
+  clock.resumeAt(90000);
+  clock.tick(91000);
+  assert.equal(clock.snapshot().elapsed, 816);
+  clock.dispatch("inventory", 91000, false);
+  clock.tick(91100);
+  assert.equal(clock.snapshot().elapsed, 916);
+  clock.dispose();
+});
+
 test("cada escena se revisa de forma independiente, con avance manual y reinicio", () => {
   const clock = createClock(config);
   assert.equal(scenes.length, 6);

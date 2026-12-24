@@ -19,6 +19,7 @@ import { createDotFlow } from "../render/bonfire-flow.mjs";
 import { createFireContact } from "../render/fire-contact.mjs";
 import { setupAudio } from "../audio/bonfire-audio";
 import { drawReaderDepth } from "../render/reader-depth.mjs";
+import { rasterSize } from "../render/resolution.mjs";
 
 import config from "../../config/timeline.json";
 import { hitos } from "../../config/trayectoria.json";
@@ -203,28 +204,35 @@ export function startTour(present: (state: ClockState) => void) {
     // La rueda puede detener T02 en cualquier fotograma. Repintar la máscara
     // al mover o retirar el ratón sin hacer avanzar el fundido de la escena.
     function refreshPointer() {
-      if (!animationId && mask.enabled && clock.snapshot().manual) {
+      if (animationId || document.hidden) return;
+      const state = clock.snapshot();
+      if (
+        !state.inventory &&
+        ((mask.enabled && state.manual) ||
+          (state.running && state.scene.id === "archivos"))
+      ) {
         animationId = requestAnimationFrame(animate);
       }
     }
-    for (const type of ["pointermove", "pointerleave", "pointercancel"])
+    for (const type of [
+      "pointermove",
+      "pointerdown",
+      "pointerup",
+      "pointerleave",
+      "pointercancel",
+    ])
       visual.addEventListener(type, refreshPointer);
     window.addEventListener("blur", refreshPointer, { signal });
     window.addEventListener("resize", refreshPointer, { signal });
   }
   let displayWidth = 0;
-  function pixelSize(cssSize: number, measured: number) {
-    const expected = Math.round(cssSize * window.devicePixelRatio);
-    // Algunas vistas emuladas informan el tamaño CSS incluso en pantallas HiDPI.
-    return Math.abs(measured - expected) <= 1 ? measured : expected;
-  }
   const resize = new ResizeObserver(([entry]) => {
     const box = entry.contentRect;
     if (!box.width || !box.height) return;
     // El visor de revisión conserva la resolución de referencia para comparar clips.
-    const pixels = entry.devicePixelContentBoxSize?.[0];
-    const w = internal ? width : pixelSize(box.width, pixels?.inlineSize);
-    const h = internal ? height : pixelSize(box.height, pixels?.blockSize);
+    const { width: w, height: h } = internal
+      ? config.viewport
+      : rasterSize(box.width, box.height);
     if (displayWidth === box.width && canvas.width === w && canvas.height === h)
       return;
     displayWidth = box.width;
@@ -298,10 +306,26 @@ export function startTour(present: (state: ClockState) => void) {
   });
   let wasConsulting = false;
   let focusLightsOnEntry = false;
+  let lastLayers:
+    | { scene: SceneId; pose: Pose; about: boolean; consulting: boolean }
+    | undefined;
 
   function renderLayers(state: ClockState, pose: Pose) {
     const { scene, transition, elapsed, zoneTitle } = state;
     const source = scene.id;
+    // Los bucles de fuego y respiración solo alteran el lienzo. Evitar
+    // invalidar estilos, atributos ARIA y el foco en cada fotograma.
+    const consulting = Boolean(state.consultation);
+    if (!transition && !zoneTitle) {
+      if (
+        lastLayers?.scene === source &&
+        lastLayers.pose === pose &&
+        lastLayers.about === aboutOpen &&
+        lastLayers.consulting === consulting
+      )
+        return;
+      lastLayers = { scene: source, pose, about: aboutOpen, consulting };
+    } else lastLayers = undefined;
     const destination = transition?.to.id;
     const id = transition?.id;
     const time = elapsed / 1000;
@@ -580,11 +604,19 @@ export function startTour(present: (state: ClockState) => void) {
 
   function update(state: ClockState) {
     render(state);
+    // El lector es HTML. La capa de puntos solo necesita fotogramas mientras
+    // se desplaza la cámara o quedan partículas del último gesto.
+    const staticReader =
+      state.scene.id === "archivos" &&
+      !state.transition &&
+      state.mode === "route" &&
+      !flow?.settling();
     const animateFrame =
-      state.running ||
-      (state.manual &&
-        !state.inventory &&
-        (flow?.settling() || reveal?.fading()));
+      !document.hidden &&
+      ((state.running && !staticReader) ||
+        (state.manual &&
+          !state.inventory &&
+          (flow?.settling() || reveal?.fading())));
     if (animateFrame && !animationId)
       animationId = requestAnimationFrame(animate);
     if (!animateFrame && animationId) {
@@ -831,13 +863,30 @@ export function startTour(present: (state: ClockState) => void) {
       if (direction) {
         lockGesture();
         act("navigate", direction, now);
-      } else {
+      } else if (!animationId) {
+        // El próximo fotograma ya incorporará el avance de este gesto.
         update(state);
       }
     },
     { signal, passive: false },
   );
 
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.hidden) {
+        cancelAnimationFrame(animationId);
+        animationId = 0;
+      } else {
+        clock.resumeAt(performance.now());
+        update(clock.snapshot());
+      }
+    },
+    { signal },
+  );
+  reducedMotion.addEventListener("change", () => update(clock.snapshot()), {
+    signal,
+  });
   act("setMode", "route");
   ui.workspace.hidden = false;
   ui["load-status"].hidden = true;

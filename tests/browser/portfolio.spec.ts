@@ -119,6 +119,7 @@ test("Viajar, cambiar de nota, regresar a ambas hogueras", async ({ page }) => {
 test.describe("Móvil", () => {
   test.use({
     viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 3,
     hasTouch: true,
     isMobile: true,
     reducedMotion: "reduce",
@@ -134,6 +135,17 @@ test.describe("Móvil", () => {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(390);
+    await page.locator('[data-close-dialog="travel"]').tap();
+    await page.setViewportSize({ width: 844, height: 390 });
+    const canvas = page.locator("#scene-canvas");
+    await expect
+      .poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.width))
+      .toBeGreaterThan(1000);
+    expect(
+      await canvas.evaluate((c: HTMLCanvasElement) => c.width * c.height),
+    ).toBeLessThan(924000);
+    await page.locator("#fire-hotspot").tap();
+    await expect(page.locator("#travel")).toBeVisible();
   });
 });
 

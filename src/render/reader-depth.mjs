@@ -1,13 +1,14 @@
 import { W, H } from "./motion-primitives.mjs";
 import { depthShelves } from "./archive-hall.mjs";
 import { dotPainter } from "./ascii-dots.mjs";
+import { rasterSize } from "./resolution.mjs";
 
 // Fondo independiente del árbol y del texto desplazable de las notas.
 const frames = new WeakMap();
 export function drawReaderDepth(canvas, pose, flow, resized) {
   const width = canvas.clientWidth, height = canvas.clientHeight;
   if (!width || !height) return;
-  const w = Math.round(width * devicePixelRatio), h = Math.round(height * devicePixelRatio);
+  const { width: w, height: h } = rasterSize(width, height);
   const previous = frames.get(canvas);
   const settling = flow.settling();
   if (!resized && !settling && previous && !previous.settling && previous.pose === pose &&

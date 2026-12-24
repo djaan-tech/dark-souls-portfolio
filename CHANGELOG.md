@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 ### Changed
+- Rendimiento · Las salas iluminadas reutilizan las celdas que no cambian. Las superficies de dibujo limitan la resolución en pantallas densas. El lector en reposo deja de solicitar fotogramas y las secuencias se pausan al ocultar la pestaña.
+- Entrega · La rama principal pasa a ser `feature/web-final`. GitHub Actions valida y despliega la compilación estática en Pages.
 - Web · Vue 3, Vite, TypeScript y GSAP integran las seis escenas del recorrido, el lector, inventario y audio. El trono descarga un TXT vacío. Las pruebas de navegador cubren la aplicación compilada bajo una subruta.
 - Migración · Se fija la referencia local del prototipo en `5fcfb5b` y se documentan las comprobaciones de la Fase 0 en [la auditoría](docs/migration/fase-0.md).
 - Sobre mí · El alma tiene una sola punta curva, menos chispas y un brillo fijo.

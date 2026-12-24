@@ -65,9 +65,9 @@ function paving(ctx, extent, pitch, strength, palette) {
 
 // La elipse sigue la perspectiva de la sala. El grano, igual que en el
 // Santuario frontal, cae siempre en la misma fracción del píxel físico.
-function floorGrain(ctx) {
+function floorGrain(ctx, displayWidth) {
   const { width, height } = ctx.canvas;
-  const grid = pixelGrid(width, height, dotColumns(width / devicePixelRatio, "santuario"));
+  const grid = pixelGrid(width, height, dotColumns(displayWidth, "santuario"));
   ctx.save();
   ctx.beginPath();
   ctx.ellipse(0, 0, 459, 223, 0, 0, TAU);
@@ -93,7 +93,7 @@ function drawPaving(ctx, palette) {
   ctx.restore();
 }
 
-function drawPlatform(ctx, palette) {
+function drawPlatform(ctx, palette, displayWidth) {
   ctx.save();
   ctx.translate(W / 2, H / 2);
   ctx.rotate(-.105);
@@ -143,7 +143,7 @@ function drawPlatform(ctx, palette) {
   }
   ink(ctx, palette.engraving, palette === sanctuary ? .92 : .65);
   if (palette === sanctuary) {
-    floorGrain(ctx);
+    floorGrain(ctx, displayWidth);
   } else {
     for (let i = 0; i < 2200; i++) {
       const a = random(i + 100) * TAU, r = Math.sqrt(random(i - 700));
@@ -163,11 +163,11 @@ function drawShade(ctx) {
   ctx.fillRect(0, 0, W, H);
 }
 
-function drawDais(ctx, palette = review) {
+function drawDais(ctx, palette = review, displayWidth) {
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, W, H);
   drawPaving(ctx, palette);
-  drawPlatform(ctx, palette);
+  drawPlatform(ctx, palette, displayWidth);
   drawShade(ctx);
 }
 
@@ -272,7 +272,7 @@ function drawNativeLayer(ctx, paint, { x, y }, margin = 0) {
     raster.height = height + 2 * padY;
     const stone = raster.getContext("2d");
     stone.setTransform(width / W, 0, 0, height / H, padX, padY);
-    paint(stone, sanctuary);
+    paint(stone, sanctuary, ctx.canvas.clientWidth);
     cache.layers.set(paint, raster);
   }
   ctx.drawImage(raster, x - padX * W / width, y - padY * H / height,

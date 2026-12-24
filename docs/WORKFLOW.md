@@ -1,5 +1,7 @@
 # Workflow profesional
 
+La rama principal y destino de publicación de la web es `feature/web-final`. El procedimiento siguiente describe el diseño preliminar. Sus comandos de creación de ramas y PR en `scripts/repo.py` todavía apuntan a `main` y no se usan para publicar la web. Consultar [el procedimiento vigente](deployment/github-pages.md).
+
 ## Una tarea = una Issue + una rama + una PR
 GitHub es la fuente de verdad. GitHub Flow: main estable, ramas temporales desde main actualizada. Ejemplos: feature/bonfire-intro, feature/global-inventory, fix/descending-camera, docs/update-animation-spec, refactor/scene-controller, test/navigation, chore/tooling. No crear todas por adelantado. Sin rama develop. Un cambio artístico también requiere Issue.
 

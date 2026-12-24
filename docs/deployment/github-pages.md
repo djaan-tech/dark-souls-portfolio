@@ -4,11 +4,11 @@ Con Node 24, ejecutar `npm ci`, `npx playwright install chromium` y `npm run che
 
 ## GitHub Actions
 
-El [flujo vigente](../../.github/workflows/ci.yml) valida la infraestructura y el visor. La [plantilla propuesta](ci.yml.example) incorpora las comprobaciones web y un despliegue desactivado por defecto. Para instalarla, revisar los cambios respecto al flujo vigente y actualizar `.github/workflows/ci.yml` con una credencial autorizada para modificar workflows. Una credencial OAuth necesita el permiso `workflow`.
+La rama predeterminada es `feature/web-final`. El [flujo de CI](../../.github/workflows/ci.yml) comprueba los cambios de esa rama y las propuestas de integración que la tengan como destino. La rama `main` conserva la versión histórica.
 
-El repositorio es privado. Antes de activar la publicación, comprobar la disponibilidad de Pages, la visibilidad del sitio, los permisos de los recursos y los datos de contacto.
+El [sitio](https://djaan-tech.github.io/dark-souls-portfolio/) se publica desde GitHub Actions. Un envío a `feature/web-final` o una ejecución manual desde esa rama puede desplegar la compilación si la variable `PUBLISH_PAGES` vale `true`. Las propuestas de integración no se despliegan. Solo el trabajo de despliegue tiene permisos de escritura en Pages.
 
-Una vez autorizada la publicación, integrar la versión revisada en `main`, elegir GitHub Actions como origen de Pages y definir la variable de repositorio `PUBLISH_PAGES` con valor `true`. Ejecutar CI desde `main`. Solo se sube `dist/` y solo el trabajo de despliegue tiene permiso de escritura en Pages.
+El repositorio y su historial son públicos. En el sitio se sirve el contenido de `dist/`. El flujo comprueba que la descarga de `cv.txt` está vacía y excluye PDF. Para modificar el flujo desde GitHub CLI con OAuth se necesita el permiso `workflow`.
 
 ## Recuperación
 

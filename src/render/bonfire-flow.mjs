@@ -82,6 +82,13 @@ export function createDotFlow({ radius, displacement, hoverEase, hoverStepMs, as
 
   function sample(i, x, y) {
     if (!step) return null;
+    // La mayoría de las celdas están fuera del radio y no tienen estela.
+    // Si vuelven a activarse empiezan desde su posición de reposo.
+    if (!light[i] && !dx[i] && !dy[i]) {
+      if (!active) return null;
+      const u = (x - active.x) * scale, v = (y - active.y) * scaleY;
+      if (u * u + v * v >= radius * radius) return null;
+    }
     if (updated[i] !== step) {
       // Una celda que acaba de reaparecer no hereda un impulso antiguo.
       if (updated[i] + 1 < step) {

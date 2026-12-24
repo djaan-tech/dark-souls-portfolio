@@ -6,7 +6,7 @@
 
 Portfolio interactivo de Daniel Jan Lanero Nazar, desarrollado con Vue 3, TypeScript, Vite, GSAP y Canvas 2D. La hoguera da paso a un recorrido de seis escenas por la trayectoria, las disciplinas, las notas y el contacto del autor.
 
-**[Código de la web](https://github.com/djaan-tech/dark-souls-portfolio/tree/feature/web-final)** · [Diseño preliminar archivado](https://github.com/djaan-tech/dark-souls-portfolio/tree/chore/diseno-preliminar)
+**[Abrir el portfolio](https://djaan-tech.github.io/dark-souls-portfolio/)** · [Código de la web](https://github.com/djaan-tech/dark-souls-portfolio/tree/feature/web-final) · [Diseño preliminar archivado](https://github.com/djaan-tech/dark-souls-portfolio/tree/chore/diseno-preliminar)
 
 ## Ejecutar en local
 
@@ -55,6 +55,6 @@ Las comprobaciones de referencia siguen disponibles con `npm --prefix prototype 
 
 ## Publicación y recursos
 
-El [flujo vigente](.github/workflows/ci.yml) comprueba el visor de referencia en las propuestas dirigidas a `main`. Para la web, usa `npm run check`. La [plantilla de GitHub Actions](docs/deployment/ci.yml.example) añade las pruebas web y permite activar [GitHub Pages](docs/deployment/github-pages.md) desde `main`. El material gráfico y sonoro procede del proyecto local. Antes de distribuirlo públicamente hay que revisar permisos de los recursos, datos de contacto y contenido de muestra.
+El [flujo de GitHub Actions](.github/workflows/ci.yml) comprueba el visor y la web. Solo la rama principal `feature/web-final` puede desplegar `dist/` en [GitHub Pages](docs/deployment/github-pages.md). El material gráfico y sonoro procede del proyecto local.
 
 [Arquitectura](docs/architecture/target-architecture.md) · [Migración](docs/migration/migration-roadmap.md) · [Navegación](docs/NAVEGACION.md) · [Criterios visuales](docs/ACEPTACION.md) · [Historial](CHANGELOG.md)

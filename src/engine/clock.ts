@@ -402,7 +402,13 @@ export function createClock(config: TimelineConfig) {
   function dispose() {
     titleSequence.kill();
   }
-  return { dispatch, snapshot, tick, dispose };
+  function resumeAt(now: number) {
+    // El tiempo con la pestaña oculta no forma parte del clip ni de las velas.
+    if (!Number.isFinite(now) || now < lastTime) return;
+    lastTime = now;
+    anchor();
+  }
+  return { dispatch, snapshot, tick, dispose, resumeAt };
 }
 
 export type Clock = ReturnType<typeof createClock>;

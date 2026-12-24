@@ -1,5 +1,19 @@
 # Registro de revisiones
 
+## Rendimiento y publicación · 24 de diciembre de 2026
+
+La superficie principal, el lector y las velas comparten un límite aproximado de 921 600 píxeles de dibujo y una densidad máxima de 2. Los elementos HTML mantienen su resolución. En el Santuario y la Herrería se conserva una capa de fondo y se repintan los puntos cuando han cambiado el color o los vecinos que determinan el contraste. Al comparar fotogramas acumulados con un repintado completo en Chromium, el resultado coincidió a 780, 1158 y 1280 píxeles de ancho.
+
+Muestras locales de 1,7 segundos en Chromium, con el puntero sobre el escenario. Se midió la frecuencia del navegador antes y después de optimizar el dibujo. Las vistas móviles usan emulación a densidad 3 en el mismo ordenador.
+
+| Vista | Hoguera, fps | Santuario, fps |
+|---|---:|---:|
+| 1440 × 900 | 82 → 78 | 60 → 104 |
+| 390 × 844 | 92 → 103 | 63 → 86 |
+| 844 × 390 | 77 → 100 | 49 → 100 |
+
+La muestra de Hoguera en escritorio bajó ligeramente. Estas muestras cortas no miden el rendimiento sostenido de un dispositivo físico. La publicación autorizada incluye hacer público el repositorio y su historial, mantener `main` como referencia y desplegar desde `feature/web-final`.
+
 ## Fase final web · 24 de diciembre de 2026
 
 El propietario eligió como referencia el recorrido local de `/prototype/` y pidió guardar por separado el diseño preliminar. Se mantiene la composición de puntos y el recorrido. La descarga del trono entrega `cv.txt` vacío en ambas versiones. El PDF local sigue fuera de Git. Se conserva el control del tiempo desde un único reloj y se reutiliza el renderizado Canvas. Véanse las [equivalencias](migration/technology-equivalence.md) y las [comprobaciones](migration/migration-roadmap.md).

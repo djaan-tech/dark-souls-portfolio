@@ -15,8 +15,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 *.log
-.codex-local/
-.codex/
 AGENTS.md
 local-assets/
 references/

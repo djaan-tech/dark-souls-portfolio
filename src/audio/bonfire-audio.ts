@@ -220,10 +220,12 @@ export function setupAudio(
   track.volume = 0.27;
   button.disabled = !Context;
 
-  function visible() {
-    return (
-      !signal.aborted && pageActive && !document.hidden && !state?.inventory
-    );
+  function pageVisible() {
+    return !signal.aborted && pageActive && !document.hidden;
+  }
+
+  function effectsActive() {
+    return pageVisible() && !state?.inventory;
   }
 
   function showState() {
@@ -243,7 +245,7 @@ export function setupAudio(
     if (
       !effects ||
       !wanted ||
-      !visible() ||
+      !effectsActive() ||
       context?.state !== "running" ||
       !state?.running
     )
@@ -259,7 +261,7 @@ export function setupAudio(
   }
 
   async function activate() {
-    if (!Context || !wanted || !visible()) return;
+    if (!Context || !wanted || !effectsActive()) return;
     try {
       if (!context) {
         context = new Context();
@@ -303,13 +305,13 @@ export function setupAudio(
   ui["fire-hotspot"].addEventListener(
     "click",
     () => {
-      if (wanted && visible()) effects?.play("flare");
+      if (wanted && effectsActive()) effects?.play("flare");
     },
     { signal },
   );
 
   function syncMusic() {
-    if (playing && visible()) {
+    if (playing && pageVisible()) {
       track.play().catch((error) => {
         if (signal.aborted || error.name === "AbortError") return;
         playing = false;
@@ -330,7 +332,7 @@ export function setupAudio(
 
   function synchronize() {
     syncMusic();
-    if (!visible()) effects?.silence();
+    if (!effectsActive()) effects?.silence();
     else updateEffects();
   }
   document.addEventListener(
@@ -364,8 +366,8 @@ export function setupAudio(
     const changed = state?.inventory !== snapshot.inventory;
     state = snapshot;
     const cue = cueAt(state);
-    if (changed) synchronize();
-    else updateEffects(justReturned ? undefined : cue);
+    if (changed && snapshot.inventory) effects?.silence();
+    else updateEffects(changed || justReturned ? undefined : cue);
     justReturned = false;
   }
 

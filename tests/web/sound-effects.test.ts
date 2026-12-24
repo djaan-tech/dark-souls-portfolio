@@ -158,7 +158,7 @@ test("el golpe del martillo se apaga sin saturar", () => {
   assert.ok(energy(0) > 10 * energy(0.6));
 });
 
-test("la música requiere un gesto, se pausa con el inventario y se libera al desmontar", ({
+test("la música continúa en el inventario y se pausa al ocultar la página", ({
   onTestFinished,
 }) => {
   class Button extends EventTarget {
@@ -195,7 +195,12 @@ test("la música requiere un gesto, se pausa con el inventario y se libera al de
   assert.equal(track.play.mock.calls.length, 1);
   track.pause.mockClear();
   update({ ...snapshot, inventory: true });
+  assert.equal(track.pause.mock.calls.length, 0);
+  assert.equal(track.play.mock.calls.length, 1);
+  window.dispatchEvent(new Event("pagehide"));
   assert.equal(track.pause.mock.calls.length, 1);
+  window.dispatchEvent(new Event("pageshow"));
+  assert.equal(track.play.mock.calls.length, 2);
   update(snapshot);
   assert.equal(track.play.mock.calls.length, 2);
   update.dispose();

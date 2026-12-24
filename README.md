@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Abre [el portfolio](http://127.0.0.1:5173/). Con la rueda o las flechas, avanza desde la Hoguera hasta el Santuario, la Herrería y Contacto. Pulsa el fuego para viajar a Grandes Archivos y avanza una vez más para abrir el lector. **I** abre el inventario y pausa el recorrido. **Esc** cierra la capa superior. Los controles de música y efectos son independientes.
+Abre [el portfolio](http://127.0.0.1:5173/). Con la rueda o las flechas, avanza desde la Hoguera hasta el Santuario, la Herrería y Contacto. Pulsa el fuego para viajar a Grandes Archivos y avanza una vez más para abrir el lector. **I** abre el inventario y pausa el recorrido. Si la música está activada, continúa sonando. **Esc** cierra la capa superior. Los controles de música y efectos son independientes.
 
 El trono descarga `cv.txt`, un archivo vacío de demostración. La web no necesita el PDF personal. Para inspeccionar las escenas y los ocho clips, abre [Revisión](http://127.0.0.1:5173/?revision) desde localhost y selecciona Revisión.
 
@@ -57,7 +57,3 @@ Usa `npm test` para comprobar el reloj, las transiciones, el renderizado y el au
 El [flujo de GitHub Actions](.github/workflows/ci.yml) valida la web. Solo la rama principal `feature/web-final` puede desplegar `dist/` en [GitHub Pages](docs/deployment/github-pages.md). El material gráfico y sonoro procede del proyecto local.
 
 [Historial de cambios](CHANGELOG.md)
-
-## Uso de IA
-
-Definí la dirección visual, el recorrido y las interacciones del portfolio. Utilicé OpenAI Codex como apoyo para implementar y migrar el código, depurar las animaciones, optimizar el rendimiento, escribir pruebas y preparar la documentación.

@@ -187,3 +187,24 @@ test("Revisión local, seis escenas y ocho clips con pausa y búsqueda", async (
   await page.locator("#play").click();
   await expect(page.locator("#play-label")).toHaveText("Reproducir");
 });
+
+test("El inventario conserva la música activada", async ({ page }) => {
+  const track = page.locator("#background-music");
+  await track.evaluate((audio: HTMLAudioElement) => {
+    audio.play = async () => {
+      audio.dataset.calls += "play ";
+    };
+    audio.pause = () => {
+      audio.dataset.calls += "pause ";
+    };
+    audio.dataset.calls = "";
+  });
+  await page.locator("#music-audio").click();
+  await page.locator("#open-inventory").click();
+  await expect(page.locator("#inventory")).toBeVisible();
+  await page.locator("#close-inventory").click();
+  await expect(page.locator("#inventory")).toBeHidden();
+  await expect(track).toHaveAttribute("data-calls", "play ");
+  await page.locator("#music-audio").click();
+  await expect(track).toHaveAttribute("data-calls", "play pause ");
+});

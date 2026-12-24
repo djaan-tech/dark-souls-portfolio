@@ -6,13 +6,7 @@ export default defineConfig({
   plugins: [vue()],
   server: {
     fs: {
-      deny: [
-        ".env",
-        ".env.*",
-        "**/*.{pem,crt,pdf}",
-        "**/.git/**",
-        "**/.codex*/**",
-      ],
+      deny: [".env", ".env.*", "**/*.{pem,crt,pdf}", "**/.*/**"],
     },
   },
   build: { assetsInlineLimit: 0 },

@@ -1,3 +1,4 @@
+import { symbols } from "./sheets.mjs";
 // Cada ficha describe una decisión que se puede comprobar en este recorrido.
 const disciplines = [
   {
@@ -79,7 +80,7 @@ export function setupMessages(ui, open) {
   const showDiscipline = pager("forge", labels.length, index => {
     const { icon, text } = disciplines[index];
     ui["forge-title"].textContent = labels[index].textContent;
-    detail.querySelector("use").setAttribute("href", "./inventory-symbols.svg#" + icon);
+    detail.querySelector("use").setAttribute("href", symbols + "#" + icon);
     ui["forge-copy"].replaceChildren(...text.map(line => {
       const p = document.createElement("p");
       p.textContent = line;
@@ -133,7 +134,8 @@ export function setupSpeech(ui, onSpeak) {
     }
   }
   story.addEventListener("scroll", updateHint);
-  new ResizeObserver(updateHint).observe(story);
+  const resize = new ResizeObserver(updateHint);
+  resize.observe(story);
   more.addEventListener("click", () => {
     if (atEnd()) story.scrollTop = 0;
     else story.scrollTop += story.clientHeight * .85;
@@ -182,5 +184,5 @@ export function setupSpeech(ui, onSpeak) {
   ui.stage.addEventListener("click", event => {
     if (!event.target.closest(".speaker, #speech, .stage-actions")) close();
   });
-  return { close, update };
+  return { close, update, dispose: () => resize.disconnect() };
 }

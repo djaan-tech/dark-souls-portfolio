@@ -1,14 +1,14 @@
 import { createClock, createWheelGesture, scenes } from "./clock.mjs";
-import { drawScene, visibleScene } from "./motion.mjs";
-import { setupPanels, setupReader } from "./panels.mjs";
-import { setupSpeech } from "./messages.mjs";
-import { floorOffset, shrineFeetOffset } from "./motion-scenes.mjs";
-import { createShrineView } from "./shrine-view.mjs";
-import { createHearthDepth, createHearthReveal } from "./hearth-reveal.mjs";
-import { createDotFlow } from "./bonfire-flow.mjs";
-import { createFireContact } from "./fire-contact.mjs";
+import { drawScene, visibleScene } from "../src/render/motion.mjs";
+import { setupPanels, setupReader } from "../src/ui/panels.mjs";
+import { setupSpeech } from "../src/ui/messages.mjs";
+import { floorOffset, shrineFeetOffset } from "../src/render/motion-scenes.mjs";
+import { createShrineView } from "../src/ui/shrine-view.mjs";
+import { createHearthDepth, createHearthReveal } from "../src/render/hearth-reveal.mjs";
+import { createDotFlow } from "../src/render/bonfire-flow.mjs";
+import { createFireContact } from "../src/render/fire-contact.mjs";
 import { setupAudio } from "./bonfire-audio.mjs";
-import { drawReaderDepth } from "./reader-depth.mjs";
+import { drawReaderDepth } from "../src/render/reader-depth.mjs";
 
 const ui = Object.fromEntries([...document.querySelectorAll("[id]")].map((element) => [element.id, element]));
 const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);

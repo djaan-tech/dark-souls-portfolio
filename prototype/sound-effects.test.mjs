@@ -79,7 +79,7 @@ test("cada rótulo de zona suena una sola vez, incluso si se abre el inventario"
 
 test("el fuego, el tercer golpe y la llegada son PCM de 16 bits con margen para la mezcla", () => {
   for (const name of ["brasas", "llamarada", "tercer-golpe", "llegada"]) {
-    const wav = readFileSync(new URL("./audio/" + name + ".wav", import.meta.url));
+    const wav = readFileSync(new URL("../src/assets/audio/" + name + ".wav", import.meta.url));
     assert.equal(wav.toString("ascii", 0, 4), "RIFF");
     assert.equal(wav.toString("ascii", 8, 12), "WAVE");
     assert.equal(wav.readUInt16LE(20), 1);

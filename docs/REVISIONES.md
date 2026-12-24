@@ -1,5 +1,9 @@
 # Registro de revisiones
 
+## Fase final web · 24 de diciembre de 2026
+
+El propietario eligió como referencia el recorrido local de `/prototype/` y pidió guardar por separado el diseño preliminar. Se mantiene la composición de puntos y el recorrido. La descarga del trono entrega `cv.txt` vacío en ambas versiones. El PDF local sigue fuera de Git. Se conserva el control del tiempo desde un único reloj y se reutiliza el renderizado Canvas. Véanse las [equivalencias](migration/technology-equivalence.md) y las [comprobaciones](migration/migration-roadmap.md).
+
 ## Base local de migración · 24 de diciembre de 2026 · #10
 
 El propietario eligió integrar en local el plan, sonidos y el último ajuste de Sobre mí sobre `main` actualizado. La [auditoría de Fase 0](migration/fase-0.md) registra el resultado. Se conserva la observación del formulario del 10 de diciembre como historial. En la versión actual, Contacto ofrece enlaces de correo, GitHub y LinkedIn. La integración mantiene el código del prototipo y deja pendiente la revisión visual.

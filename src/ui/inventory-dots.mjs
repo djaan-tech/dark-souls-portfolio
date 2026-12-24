@@ -1,4 +1,5 @@
-import { pixelGrid } from "./ascii-dots.mjs";
+import { icons as iconsUrl, symbols } from "./sheets.mjs";
+import { pixelGrid } from "../render/ascii-dots.mjs";
 
 // Muestras de los mismos símbolos que usa <use>. El SVG original se mantiene
 // visible hasta que se ha leído la hoja y también si falla su decodificación.
@@ -55,6 +56,7 @@ function printIcon({ image, size, offsets }, id, side, pitch) {
 }
 
 export function setupInventoryDots(...panels) {
+  let active = true;
   const sheets = new Map();
   const prints = new Map();
   const icons = panels.flatMap(panel => [...panel.querySelectorAll("svg")]);
@@ -62,7 +64,7 @@ export function setupInventoryDots(...panels) {
   function paint(svg) {
     const use = svg.querySelector("use");
     const [file, id] = (use.getAttribute("href") ?? "").split("#");
-    const sheet = sheets.get(file);
+    const sheet = file ? sheets.get(new URL(file, document.baseURI).href) : undefined;
     if (!sheet?.offsets.has(id)) {
       svg.querySelector("image")?.remove();
       use.removeAttribute("opacity");
@@ -94,10 +96,17 @@ export function setupInventoryDots(...panels) {
     resize.observe(svg);
     selection.observe(svg.querySelector("use"), { attributeFilter: ["href"] });
   }
-  for (const file of ["./inventory-icons.svg", "./inventory-symbols.svg"]) {
+  for (const file of [iconsUrl, symbols]) {
     readSheet(file).then(sheet => {
+      if (!active) return;
       sheets.set(file, sheet);
       icons.forEach(paint);
     }).catch(error => console.warn("No se pudo tramar el inventario", error));
   }
+  return () => {
+    active = false;
+    resize.disconnect();
+    selection.disconnect();
+    prints.clear();
+  };
 }

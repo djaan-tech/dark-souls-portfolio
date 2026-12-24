@@ -62,7 +62,7 @@ export function createCueTracker(timings) {
 function createEffects(context) {
   async function load(file) {
     try {
-      const response = await fetch(new URL("./audio/" + file, import.meta.url));
+      const response = await fetch(new URL("../src/assets/audio/" + file, import.meta.url));
       if (!response.ok) throw new Error(response.statusText);
       return await context.decodeAudioData(await response.arrayBuffer());
     } catch (error) {

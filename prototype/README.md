@@ -14,7 +14,7 @@ python -m http.server 8000 --bind 127.0.0.1
 
 En Windows puedes sustituir `python` por `py -3`. Sirve la raíz para que el visor cargue `config/timeline.json`. Usa un navegador moderno. El visor funciona sin instalar paquetes y usa recursos locales.
 
-Para habilitar la descarga en tu copia local, coloca el PDF original del paquete de referencias en `prototype/cv.pdf`. Git excluye este archivo. El enlace del trono es relativo al prototipo.
+El trono descarga el archivo vacío `public/cv.txt`. El PDF privado sigue excluido de Git.
 
 ## Recorrido
 
@@ -49,7 +49,7 @@ El caballero sentado, el caballero de pie y la Guardiana respiran a ritmos disti
 
 ### Consultar el Santuario
 
-En el plano frontal, pasa el cursor o el foco por el **trono superior** para ver «Descargar CV». Púlsalo para descargar el PDF. Las **velas del interior del arco inferior**, justo encima de la marca, abren un mapa de puntos. Cada luz muestra el título y el periodo de un hito al recibir el foco o el puntero. Pulsa una luz para desplegar su descripción bajo el subtítulo y pulsa de nuevo para recogerla. La cortina se pausa con el inventario y se omite con movimiento reducido. El inventario comparte los cuatro estudios y las tres experiencias de `config/trayectoria.json`.
+En el plano frontal, pasa el cursor o el foco por el **trono superior** para ver «Descargar CV». Púlsalo para descargar `cv.txt`. Las **velas del interior del arco inferior**, justo encima de la marca, abren un mapa de puntos. Cada luz muestra el título y el periodo de un hito al recibir el foco o el puntero. Pulsa una luz para desplegar su descripción bajo el subtítulo y pulsa de nuevo para recogerla. La cortina se pausa con el inventario y se omite con movimiento reducido. El inventario comparte los cuatro estudios y las tres experiencias de `config/trayectoria.json`.
 
 Usa la rueda en cualquier sentido, desliza el dedo en vertical sobre el mapa, pulsa Esc o elige «Volver al Santuario» para recuperar el plano frontal. Desde la consulta, la Marca Oscura del inventario completa ese retorno y encadena la transición de cenizas a la hoguera.
 
@@ -77,7 +77,7 @@ python scripts/validate.py
 python -m unittest discover -s tests -v
 ```
 
-Con el servidor en el puerto 8000, el PDF disponible y Playwright para Python con Chromium instalado, `python scripts/check_shrine_preview.py` compara los archivos servidos con los de esta rama. Después recorre la entrada desde la Hoguera, pulsa los elementos del dibujo y comprueba la descarga, las siete luces, sus fichas en el inventario y los dos regresos de la Marca Oscura con el teclado. Acepta `--browser` para usar un Chromium existente y `--captures .codex-local/entrega` para guardar capturas.
+Con el servidor en el puerto 8000, el TXT vacío y Playwright para Python con Chromium instalado, `python scripts/check_shrine_preview.py` compara los archivos servidos con los de esta rama. Después recorre la entrada desde la Hoguera, pulsa los elementos del dibujo y comprueba la descarga, las siete luces, sus fichas en el inventario y los dos regresos de la Marca Oscura con el teclado. Acepta `--browser` para usar un Chromium existente y `--captures .codex-local/entrega` para guardar capturas.
 
 Con el mismo servidor y Chromium de Playwright, `python scripts/check_ascii_preview.py` comprueba las chispas ámbar sobre el fondo gris, la extensión del color y los tonos del casco, la capa y el cuero bajo el ratón. También verifica el negro de los ocho clips, los impactos, la continuidad del lienzo, la respiración de las figuras, la preferencia de movimiento reducido y los enlaces y el foco de Contacto a 1366, 390 y 320 px. Usa rasterización por software para comparar los píxeles. La lectura del blog se comprueba aparte en Recorrido.
 

@@ -1,0 +1,177 @@
+import { expect, test, type Page } from "@playwright/test";
+import { stat } from "node:fs/promises";
+
+const errorsByPage = new WeakMap<Page, string[]>();
+test.beforeEach(async ({ page, baseURL }) => {
+  const errors: string[] = [];
+  errorsByPage.set(page, errors);
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (["warning", "error"].includes(m.type())) errors.push(m.text());
+  });
+  page.on("response", (r) => {
+    if (r.status() >= 400 || !r.url().startsWith(baseURL!))
+      errors.push(r.status() + " " + r.url());
+  });
+  page.on("requestfailed", (r) => errors.push(r.url()));
+  await page.goto("./");
+  await expect(page.locator("#workspace")).toBeVisible();
+});
+test.afterEach(async ({ page }) => {
+  expect(errorsByPage.get(page)).toEqual([]);
+});
+
+test("Relato, inventario, Santuario, trayectoria, Herrería y Contacto", async ({
+  page,
+}) => {
+  const el = (id: string) => page.locator("#" + id);
+  const key = (key: string) => page.keyboard.press(key);
+  await expect(el("music-audio")).toHaveAttribute("aria-pressed", "false");
+  await expect(el("bonfire-audio")).toHaveAttribute("aria-pressed", "false");
+  await el("hearth-knight").click();
+  await expect(el("speech")).toBeVisible();
+  await key("i");
+  await expect(el("inventory")).toBeVisible();
+  await expect(page.locator("#inventory svg image").first()).toBeAttached();
+  for (const id of [
+    "objects",
+    "experience",
+    "achievements",
+    "education",
+    "stats",
+  ]) {
+    await el(id + "-tab").click();
+    await expect(el("inventory-" + id)).toBeVisible();
+    if (id === "objects") {
+      await el("inventory-objects").locator(".inv-inspect").click();
+      await expect(el("item-detail")).toBeVisible();
+      await key("Escape");
+      await expect(el("item-detail")).toBeHidden();
+    }
+  }
+  await key("i");
+  await expect(el("speech")).toBeVisible();
+  await key("Escape");
+  await key("ArrowDown");
+  await expect(el("scene-title")).toContainText("→");
+  await key("i");
+  const paused = await el("inventory-time").textContent();
+  await expect(el("inventory")).toBeVisible();
+  await expect(el("inventory-time")).toHaveText(paused!);
+  await key("i");
+  await expect(el("scene-title")).toHaveText("Santuario");
+  const downloading = page.waitForEvent("download");
+  await el("shrine-cv").click();
+  const file = await downloading;
+  expect(file.suggestedFilename()).toBe("cv.txt");
+  expect((await stat(await file.path())).size).toBe(0);
+  for (const id of ["shrine-knight", "shrine-keeper"]) {
+    await el(id).click();
+    await expect(el("speech")).toBeVisible();
+    await key("Escape");
+  }
+  await el("about-hotspot").click();
+  await expect(el("about-panel")).toBeVisible();
+  await el("about-next").click();
+  await el("about-close").click();
+  await el("shrine-candles").click();
+  await expect(page.locator(".shrine-light")).toHaveCount(7);
+  await page.locator(".shrine-light").first().click();
+  await key("Escape");
+  await expect(el("shrine-candles")).toBeVisible();
+  await page.mouse.move(580, 450);
+  await page.mouse.wheel(0, 150);
+  await expect(el("status")).toHaveText("Fundido con rueda");
+  await page.mouse.wheel(0, 450);
+  await expect(el("scene-title")).toHaveText("Herrería");
+  await expect(page.locator(".forge-label")).toHaveCount(6);
+  await page.locator(".forge-label").first().click();
+  await expect(el("forge-detail")).toBeVisible();
+  await el("forge-next").click();
+  await key("Escape");
+  await key("ArrowDown");
+  await expect(el("scene-title")).toHaveText("Contacto");
+  await el("contact-hotspot").click();
+  await expect(page.locator("#contact a")).toHaveCount(3);
+  await key("Escape");
+  await key("i");
+  await el("dark-sign").click();
+  await expect(el("scene-title")).toHaveText("Hoguera");
+});
+
+test("Viajar, cambiar de nota, regresar a ambas hogueras", async ({ page }) => {
+  const el = (id: string) => page.locator("#" + id);
+  await el("fire-hotspot").click();
+  await el("travel-target").click();
+  await expect(el("scene-title")).toHaveText("Hoguera de Grandes Archivos");
+  await expect(el("zone-title")).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await expect(el("scene-title")).toHaveText("Grandes Archivos");
+  await page.locator("[data-note=composition]").click();
+  await expect(el("note-title")).toHaveText("Cuaderno de composición");
+  await el("reader-return").click();
+  await expect(el("scene-title")).toHaveText("Hoguera de Grandes Archivos");
+  await el("fire-hotspot").click();
+  await el("travel-target").click();
+  await expect(el("scene-title")).toHaveText("Hoguera");
+});
+
+test.describe("Móvil", () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: "reduce",
+  });
+  test("Pantalla estrecha con movimiento reducido y entrada táctil", async ({
+    page,
+  }) => {
+    await page.locator("#open-inventory").tap();
+    await expect(page.locator("#inventory")).toBeVisible();
+    await page.locator("#close-inventory").tap();
+    await page.locator("#fire-hotspot").tap();
+    await expect(page.locator("#travel")).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(390);
+  });
+});
+
+test("Revisión local, seis escenas y ocho clips con pausa y búsqueda", async ({
+  page,
+}) => {
+  await page.goto("./?revision");
+  await page.locator("#mode-review").click();
+  const scenes = page.locator("[data-scene]");
+  await expect(scenes).toHaveCount(6);
+  for (const button of await scenes.all()) {
+    await button.click();
+    await expect(button).toHaveAttribute("aria-current", "true");
+    await expect(page.locator("#scene-title")).toHaveText(
+      (await button.textContent())!.trim(),
+    );
+  }
+  const scrubber = page.locator("#scrubber");
+  for (const id of [
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "T05",
+    "T06",
+    "T07",
+    "reverse",
+  ]) {
+    await page.selectOption("#clip-select", id);
+    await expect(page.locator("#scene-title")).toContainText("→");
+    await scrubber.focus();
+    await scrubber.press("End");
+    await expect(scrubber).toHaveValue((await scrubber.getAttribute("max"))!);
+    await page.locator("#restart").click();
+    await expect(scrubber).toHaveValue("0");
+  }
+  await page.locator("#play").click();
+  await expect(scrubber).not.toHaveValue("0");
+  await page.locator("#play").click();
+  await expect(page.locator("#play-label")).toHaveText("Reproducir");
+});

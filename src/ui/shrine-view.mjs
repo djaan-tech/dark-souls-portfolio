@@ -1,5 +1,5 @@
-import { W, H, clamp, smooth, random, sparkDot } from "./motion-primitives.mjs";
-import { drawLights } from "./shrine-dots.mjs";
+import { W, H, clamp, smooth, random, sparkDot } from "../render/motion-primitives.mjs";
+import { drawLights } from "../render/shrine-dots.mjs";
 
 // Coordinates on the oblique image, shared by the drawing and its HTML targets.
 const locations = {
@@ -43,7 +43,7 @@ export function createShrineView({ layer, info, canvas, hitos, onReturn }) {
   image.width = W;
   image.height = H;
   image.setAttribute("aria-hidden", "true");
-  const ctx = image.getContext("2d");
+  const ctx = image.getContext("2d", { willReadFrequently: true });
   layer.setAttribute("role", "group");
   layer.setAttribute("aria-label", "Siete luces de la trayectoria académica y profesional");
   layer.append(image);

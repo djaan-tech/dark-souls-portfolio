@@ -2,7 +2,11 @@
 
 > **24 de diciembre de 2026 · Fase 0 completada en local.** La [auditoría de la base](fase-0.md) fija la referencia en `5fcfb5b` para la Fase 1. La integración en `main` y la publicación siguen pendientes de aprobación.
 
-## Estado de partida
+## Resultado de la migración web
+
+La implementación de `feature/web-final` conserva la experiencia local. La [hoja de ruta actualizada](migration-roadmap.md) distingue lo implementado de las propuestas de este plan. La referencia preliminar queda guardada en `chore/diseno-preliminar`. El propietario sustituyó la descarga privada por `public/cv.txt` vacío. La entrega a GitHub comprende el código en la rama web. Pages permanece desactivado.
+
+## Estado de partida histórico
 
 | Área | Comprobado | Pendiente |
 | --- | --- | --- |

@@ -54,13 +54,13 @@ def verify_transition(page, phases):
 def verify(page, capture_dir):
     assets = [
         "prototype/index.html", "prototype/app.mjs", "prototype/clock.mjs",
-        "prototype/styles.css", "prototype/shrine.css", "prototype/shrine-hotspots.css",
-        "prototype/shrine-view.mjs", "prototype/shrine-dots.mjs",
-        "prototype/panels.mjs", "prototype/dark-sign.mjs", "config/timeline.json",
+        "src/styles/styles.css", "src/styles/shrine.css", "src/styles/shrine-hotspots.css",
+        "src/ui/shrine-view.mjs", "src/render/shrine-dots.mjs",
+        "src/ui/panels.mjs", "src/ui/dark-sign.mjs", "config/timeline.json",
         "config/trayectoria.json", "config/inventario-muestra.json",
-        "prototype/inventory-symbols.svg", "prototype/inventory.css", "prototype/inventory-dots.mjs",
-        "prototype/inventory-icons.svg", "prototype/inventory-runes.svg",
-        "prototype/inventory-frame.svg", "prototype/inventory-grain.svg", "prototype/cv.pdf",
+        "src/assets/inventory-symbols.svg", "src/styles/inventory.css", "src/ui/inventory-dots.mjs",
+        "src/assets/inventory-icons.svg", "src/assets/inventory-runes.svg",
+        "src/assets/inventory-frame.svg", "src/assets/inventory-grain.svg", "public/cv.txt",
     ]
     for path in assets:
         response = page.request.get(f"{URL}/{path}")
@@ -94,7 +94,8 @@ def verify(page, capture_dir):
         page.screenshot(path=capture_dir / "trono.png")
     with page.expect_download() as downloaded:
         page.mouse.click(*throne)
-    assert Path(downloaded.value.path()).read_bytes() == (ROOT / "prototype/cv.pdf").read_bytes()
+    assert downloaded.value.suggested_filename == "cv.txt"
+    assert Path(downloaded.value.path()).read_bytes() == b""
 
     observe_shrine_transition(page)
     page.mouse.click(*point(.50, .758))
@@ -210,7 +211,7 @@ def verify(page, capture_dir):
             item.focus()
             expect(panel.locator(".item-preview h3")).to_have_text(record["titulo"])
             expect(panel.locator(".inv-summary")).to_have_text(record["resumen"])
-            glyph = f'./inventory-symbols.svg#{record["icono"]}'
+            glyph = f'{URL}/src/assets/inventory-symbols.svg#{record["icono"]}'
             expect(panel.locator(".item-preview use")).to_have_attribute("href", glyph)
             assert item.locator("use").evaluate("u => u.getBBox().width > 0")
             expect(item.locator("image")).to_be_visible()
@@ -277,7 +278,7 @@ if __name__ == "__main__":
     if args.captures:
         args.captures.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(executable_path=args.browser)
+        browser = playwright.chromium.launch(executable_path=args.browser, headless=False)
         try:
             verify(browser.new_page(viewport={"width": 1258, "height": 893}), args.captures)
         finally:

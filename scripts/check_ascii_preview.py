@@ -117,8 +117,8 @@ def verify_hearth_layers(page):
 def verify_parallax(page):
     """Comprueba los planos de cámara y los márgenes que descubre el ratón."""
     assert page.evaluate("""async ({hearthDepth, viewport}) => {
-        const {shop, shrine, strike, contact} = await import("./motion-scenes.mjs");
-        const {createHearthDepth} = await import("./hearth-reveal.mjs");
+        const {shop, shrine, strike, contact} = await import("../src/render/motion-scenes.mjs");
+        const {createHearthDepth} = await import("../src/render/hearth-reveal.mjs");
         const depth = createHearthDepth(hearthDepth);
         const state = {scene: {id: "herreria"}};
         const canvas = document.createElement("canvas");
@@ -207,7 +207,7 @@ def verify_parallax(page):
 def verify_atmosphere(page):
     """La atmósfera sigue el reloj y desaparece con la cortina manual."""
     result = page.evaluate("""async config => {
-        const {drawScene} = await import("./motion.mjs");
+        const {drawScene} = await import("../src/render/motion.mjs");
         const canvas = document.createElement("canvas");
         canvas.width = innerWidth;
         canvas.height = Math.round(innerWidth * config.viewport.height / config.viewport.width);
@@ -242,8 +242,8 @@ def verify_atmosphere(page):
 def verify_shelf_light(page):
     """Sigue los mismos lomos durante un barrido de cámara a tiempo fijo."""
     levels = page.evaluate("""async config => {
-        const {drawScene} = await import("./motion.mjs");
-        const {createHearthDepth} = await import("./hearth-reveal.mjs");
+        const {drawScene} = await import("../src/render/motion.mjs");
+        const {createHearthDepth} = await import("../src/render/hearth-reveal.mjs");
         const depth = createHearthDepth(config.hearthDepth);
         const {width, height} = config.viewport;
         const canvas = document.createElement("canvas");

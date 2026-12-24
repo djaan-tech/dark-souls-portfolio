@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Changed
+- Web · Vue 3, Vite, TypeScript y GSAP integran las seis escenas del recorrido, el lector, inventario y audio. El trono descarga un TXT vacío. Las pruebas de navegador cubren la aplicación compilada bajo una subruta.
 - Migración · Se fija la referencia local del prototipo en `5fcfb5b` y se documentan las comprobaciones de la Fase 0 en [la auditoría](docs/migration/fase-0.md).
 - Sobre mí · El alma tiene una sola punta curva, menos chispas y un brillo fijo.
 - Mensajes · Los diálogos, Sobre mí, las disciplinas, Viajar y Contacto comparten el marco y el fondo de puntos del inventario en escala de grises.

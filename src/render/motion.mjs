@@ -276,7 +276,8 @@ export function visibleScene({ scene, transition, elapsed }, clips) {
 }
 
 export function drawScene(canvas, state, config, displayWidth) {
-  const display = canvas.getContext("2d");
+  // La superficie interactiva vuelve a leer los puntos alrededor del puntero.
+  const display = canvas.getContext("2d", state.nativeGrid ? { willReadFrequently: true } : undefined);
   if (!display) return;
   const { scene, transition, elapsed } = state;
   const time = elapsed / 1000;

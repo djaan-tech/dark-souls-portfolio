@@ -6,42 +6,13 @@
   <meta name="color-scheme" content="dark">
   <title>Daniel Jan · Diseño e Ingeniería Informática</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./styles.css?v=marcas-1">
-  <link rel="stylesheet" href="./inventory.css?v=plata-1">
-  <link rel="stylesheet" href="./shrine.css">
-  <link rel="stylesheet" href="./shrine-hotspots.css">
-  <link rel="stylesheet" href="./immersive.css?v=marcas-1">
-  <link rel="stylesheet" href="./messages.css?v=alma-1">
+  <link rel="stylesheet" href="../src/styles/styles.css?v=marcas-1">
+  <link rel="stylesheet" href="../src/styles/inventory.css?v=plata-1">
+  <link rel="stylesheet" href="../src/styles/shrine.css">
+  <link rel="stylesheet" href="../src/styles/shrine-hotspots.css">
+  <link rel="stylesheet" href="../src/styles/immersive.css?v=marcas-1">
+  <link rel="stylesheet" href="../src/styles/messages.css?v=alma-1">
   <!-- La versión de la página no invalida por sí sola los módulos importados. -->
-  <script type="importmap">
-  {
-    "imports": {
-      "./atmosphere.mjs": "./atmosphere.mjs?v=detalles-2",
-      "./clock.mjs": "./clock.mjs?v=archivos-2",
-      "./motion.mjs": "./motion.mjs?v=detalles-1",
-      "./surface-flow.mjs": "./surface-flow.mjs?v=recorrido-1",
-      "./reader-depth.mjs": "./reader-depth.mjs?v=recorrido-1",
-      "./bonfire-audio.mjs": "./bonfire-audio.mjs?v=sonidos-4",
-      "./sound-effects.mjs": "./sound-effects.mjs?v=sonidos-2",
-      "./bonfire-flow.mjs": "./bonfire-flow.mjs?v=recorrido-1",
-      "./shrine-view.mjs": "./shrine-view.mjs?v=detalles-1",
-      "./hearth-reveal.mjs": "./hearth-reveal.mjs?v=recorrido-1",
-      "./messages.mjs": "./messages.mjs?v=ascuas-2",
-      "./panels.mjs": "./panels.mjs?v=marcas-2",
-      "./inventory-dots.mjs": "./inventory-dots.mjs?v=marcas-1",
-      "./motion-primitives.mjs": "./motion-primitives.mjs?v=camara-1",
-      "./motion-scenes.mjs": "./motion-scenes.mjs?v=voces-1",
-      "./dark-sign.mjs": "./dark-sign.mjs?v=archivos-2",
-      "./ascii-dots.mjs": "./ascii-dots.mjs?v=plata-1",
-      "./shrine-dots.mjs": "./shrine-dots.mjs?v=detalles-1",
-      "./motion-figures.mjs": "./motion-figures.mjs?v=archivos-2",
-      "./forge-decor.mjs": "./forge-decor.mjs?v=archivos-2",
-      "./archive-hall.mjs": "./archive-hall.mjs?v=recorrido-1",
-      "./smith.mjs": "./smith.mjs?v=plata-1",
-      "./smith-points.mjs": "./smith-points.mjs?v=archivos-2"
-    }
-  }
-  </script>
   <script type="module">
     import("./app.mjs?v=ascuas-2").catch(error => {
       console.error(error);
@@ -66,7 +37,7 @@
     <div class="workspace" id="workspace" hidden>
       <section class="viewer" aria-labelledby="scene-title">
         <div id="stage" class="stage" role="group" aria-label="Recorrido del portfolio" aria-describedby="scene-description" tabindex="0">
-          <audio id="background-music" src="./audio/firelink-shrine-16-bit-ambient.mp3" preload="none" loop></audio>
+          <audio id="background-music" src="../src/assets/audio/firelink-shrine-16-bit-ambient.mp3" preload="none" loop></audio>
           <div class="stage-actions">
             <button id="music-audio" class="sound-toggle" type="button" aria-pressed="false" aria-label="Música de fondo" title="Activar música" hidden>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -99,7 +70,7 @@
               <button type="button" id="speech-more" aria-controls="speech-text" hidden>Seguir leyendo <span aria-hidden="true">↓</span></button>
               <button type="button" id="speech-close" aria-label="Cerrar diálogo" aria-keyshortcuts="Escape" title="Cerrar (Esc)">×</button>
             </section>
-            <a class="hotspot shrine-target" id="shrine-cv" href="./cv.pdf" download="CV_Daniel_Jan_Lanero_Nazar.pdf" hidden><span>Descargar CV</span></a>
+            <a class="hotspot shrine-target" id="shrine-cv" href="../public/cv.txt" download="cv.txt" hidden><span>Descargar CV</span></a>
             <button type="button" class="hotspot shrine-target" id="shrine-candles" aria-controls="shrine-map" hidden><span>Trayectoria académica y profesional</span></button>
             <button type="button" class="hotspot" id="about-hotspot" aria-controls="about-panel" aria-expanded="false" hidden><span>Leer marca</span></button>
             <button type="button" class="hotspot" id="contact-hotspot" aria-haspopup="dialog" hidden><span>Invocar contacto</span></button>
@@ -113,7 +84,7 @@
             </div>
             <section id="about-panel" class="inscription" aria-label="Sobre mí" hidden>
               <div class="inscription-body">
-                <img src="./boss-soul.svg?v=alma-2" width="120" height="168" alt="">
+                <img src="../src/assets/boss-soul.svg?v=alma-2" width="120" height="168" alt="">
                 <div aria-live="polite" aria-atomic="true">
                   <article>
                     <h2 id="about-title">Bienvenido a casa, ser de la ceniza.</h2>
@@ -228,7 +199,7 @@
     <div class="forge-frame">
       <div aria-live="polite" aria-atomic="true">
         <header>
-          <svg aria-hidden="true"><use href="./inventory-symbols.svg#technical"/></svg>
+          <svg aria-hidden="true"><use href="../src/assets/inventory-symbols.svg#technical"/></svg>
           <h2 id="forge-title"></h2>
           <span class="message-count" id="forge-count"></span>
         </header>
@@ -291,7 +262,7 @@
   <dialog id="inventory" class="inventory-dialog" aria-labelledby="inventory-title">
     <header class="dialog-header inv-header">
       <div class="inv-heading">
-        <svg class="inv-emblem" aria-hidden="true"><use href="./inventory-icons.svg#bag"/></svg>
+        <svg class="inv-emblem" aria-hidden="true"><use href="../src/assets/inventory-icons.svg#bag"/></svg>
         <h2 id="inventory-title">Inventario</h2>
         <button id="dark-sign" class="dark-sign" type="button" aria-label="Marca Oscura, volver a la hoguera" disabled>
           <canvas class="sign-icon" width="148" height="148" aria-hidden="true"></canvas>
@@ -307,11 +278,11 @@
         <div class="inv-switch">
           <button type="button" aria-label="Categoría anterior" aria-keyshortcuts="Q" data-cycle="-1">‹</button>
           <div class="inventory-tabs" role="tablist" aria-label="Categorías de inventario">
-            <button type="button" id="stats-tab" role="tab" aria-controls="inventory-stats" aria-selected="true"><svg aria-hidden="true"><use href="./inventory-icons.svg#helm"/></svg><span>Estadísticas</span><small>Perfil</small></button>
-            <button type="button" id="objects-tab" role="tab" aria-controls="inventory-objects" aria-selected="false" tabindex="-1"><svg aria-hidden="true"><use href="./inventory-icons.svg#flask"/></svg><span>Objetos</span><small>Proyectos</small></button>
-            <button type="button" id="experience-tab" role="tab" aria-controls="inventory-experience" aria-selected="false" tabindex="-1"><svg aria-hidden="true"><use href="./inventory-icons.svg#key"/></svg><span>Objetos clave</span><small>Experiencia laboral</small></button>
-            <button type="button" id="achievements-tab" role="tab" aria-controls="inventory-achievements" aria-selected="false" tabindex="-1"><svg aria-hidden="true"><use href="./inventory-icons.svg#medal"/></svg><span>Logros</span><small>Certificados</small></button>
-            <button type="button" id="education-tab" role="tab" aria-controls="inventory-education" aria-selected="false" tabindex="-1"><svg aria-hidden="true"><use href="./inventory-icons.svg#tome"/></svg><span>Hechizos</span><small>Formación</small></button>
+            <button type="button" id="stats-tab" role="tab" aria-controls="inventory-stats" aria-selected="true"><svg aria-hidden="true"><use href="../src/assets/inventory-icons.svg#helm"/></svg><span>Estadísticas</span><small>Perfil</small></button>
+            <button type="button" id="objects-tab" role="tab" aria-controls="inventory-objects" aria-selected="false" tabindex="-1"><svg aria-hidden="true"><use href="../src/assets/inventory-icons.svg#flask"/></svg><span>Objetos</span><small>Proyectos</small></button>
+            <button type="button" id="experience-tab" role="tab" aria-controls="inventory-experience" aria-selected="false" tabindex="-1"><svg aria-hidden="true"><use href="../src/assets/inventory-icons.svg#key"/></svg><span>Objetos clave</span><small>Experiencia laboral</small></button>
+            <button type="button" id="achievements-tab" role="tab" aria-controls="inventory-achievements" aria-selected="false" tabindex="-1"><svg aria-hidden="true"><use href="../src/assets/inventory-icons.svg#medal"/></svg><span>Logros</span><small>Certificados</small></button>
+            <button type="button" id="education-tab" role="tab" aria-controls="inventory-education" aria-selected="false" tabindex="-1"><svg aria-hidden="true"><use href="../src/assets/inventory-icons.svg#tome"/></svg><span>Hechizos</span><small>Formación</small></button>
           </div>
           <button type="button" aria-label="Categoría siguiente" aria-keyshortcuts="E" data-cycle="1">›</button>
         </div>
@@ -320,7 +291,7 @@
         <div class="inv-status" aria-label="Estado del personaje" role="group">
           <h3 class="inv-state-title">Estado del personaje</h3>
           <div class="inv-identity">
-            <h3 class="inv-name"><svg aria-hidden="true"><use href="./inventory-symbols.svg#profile"/></svg>Daniel Jan Lanero Nazar</h3>
+            <h3 class="inv-name"><svg aria-hidden="true"><use href="../src/assets/inventory-symbols.svg#profile"/></svg>Daniel Jan Lanero Nazar</h3>
             <p class="inv-profession">Diseñador gráfico y estudiante de Ingeniería Informática</p>
             <dl class="inv-rows">
               <div><dt>Clase</dt><dd>Hechicero creativo</dd></div>

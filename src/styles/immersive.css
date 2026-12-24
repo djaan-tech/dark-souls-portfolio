@@ -143,7 +143,7 @@ html:not(.internal) dialog::backdrop {
 html:not(.internal) .scene-dialog {
   background:
     radial-gradient(ellipse at 50% 0, #e4a95719, transparent 70%),
-    linear-gradient(#0b0a09c9, #090908e6), url("./inventory-grain.svg?v=puntos-1") center, #12100f;
+    linear-gradient(#0b0a09c9, #090908e6), url("../assets/inventory-grain.svg?v=puntos-1") center, #12100f;
   border: 1px dotted #b59971;
   box-shadow: inset 0 0 1.6rem #000b, 0 1.2rem 3rem #0009;
   border-radius: 0;

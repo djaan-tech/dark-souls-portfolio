@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Daniel Jan · Diseño e Ingeniería Informática</title>
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <noscript>Activa JavaScript para explorar el portfolio.</noscript>
+  <div id="app"></div>
+  <template id="inventory-collection">
+    <div class="inv-split">
+      <section class="inv-collection">
+        <header><h3></h3><small class="inv-sample" hidden>De muestra</small><span class="inv-count"></span></header>
+        <div class="inv-slots">
+          <p class="inv-current" aria-hidden="true"></p>
+          <div class="item-grid"></div>
+        </div>
+      </section>
+      <section class="item-preview">
+        <h3 aria-live="polite"></h3>
+        <div class="inv-plate"><svg aria-hidden="true"><use/></svg></div>
+        <p class="inv-summary"></p>
+        <dl class="inv-rows inv-context"></dl>
+        <button type="button" class="inv-inspect" aria-haspopup="dialog"><kbd aria-hidden="true">Enter</kbd> Inspeccionar</button>
+      </section>
+    </div>
+  </template>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

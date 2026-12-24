@@ -1,3 +1,8 @@
 * text=auto
 .githooks/* text eol=lf
 *.py text eol=lf
+*.ts text eol=lf
+*.vue text eol=lf
+eslint.config.js text eol=lf
+package*.json text eol=lf
+tsconfig.json text eol=lf

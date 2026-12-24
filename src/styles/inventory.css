@@ -310,8 +310,11 @@
   width: 58%;
   height: 12%;
   border-radius: 50%;
-  background: #222224;
-  border: 1px solid #4d4d50;
+  background:
+    radial-gradient(ellipse at 50% 35%, #080808 0 23%, transparent 68%),
+    radial-gradient(circle, #48484a 0 .7px, transparent .95px) 0 0 / 3px 3px,
+    #18181b;
+  border: 1px dotted #626266;
   box-shadow: 0 2px #101012, 0 3px #353538;
 }
 .inv-plate::before { width: min(60%, 7.5rem); bottom: 12%; }

@@ -1,4 +1,5 @@
-import { symbols } from "./sheets.mjs";
+import { dotRelief, wornSurface } from "./inventory-relief.mjs";
+import { icons as tabs, symbols } from "./sheets.mjs";
 import { pixelGrid } from "../render/ascii-dots.mjs";
 
 // Muestras de los mismos símbolos que usa <use>. El SVG original se mantiene
@@ -55,16 +56,18 @@ function printIcon({ image, size, offsets }, id, side, pitch) {
   return canvas.toDataURL();
 }
 
-export function setupForgeDots(panel) {
+export function setupInventoryDots(inventory, detail, forge) {
   let active = true;
-  let sheet;
+  const sheets = new Map();
+  const surfaces = new Map();
   const prints = new Map();
-  const icons = panel.querySelectorAll("svg");
+  const icons = [inventory, detail, forge].flatMap(panel => [...panel.querySelectorAll("svg use")].map(use => use.ownerSVGElement));
 
   function paint(svg) {
     const use = svg.querySelector("use");
     const [file, id] = (use.getAttribute("href") ?? "").split("#");
-    if (!file || new URL(file, document.baseURI).href !== symbols || !sheet?.offsets.has(id)) {
+    const sheet = file ? sheets.get(new URL(file, document.baseURI).href) : undefined;
+    if (!sheet?.offsets.has(id)) {
       svg.querySelector("image")?.remove();
       use.removeAttribute("opacity");
       return;
@@ -73,10 +76,17 @@ export function setupForgeDots(panel) {
     if (!width) return;
     const side = Math.round(width * devicePixelRatio);
     const pitch = Math.max(2, Math.round((width > 80 ? 4 : 2) * devicePixelRatio));
-    const key = [file, id, side, pitch].join("/");
+    const forgeIcon = forge.contains(svg);
+    const key = [file, id, width, forgeIcon ? side : 0].join("/");
     if (!prints.has(key)) {
       if (prints.size >= 64) prints.clear();
-      prints.set(key, printIcon(sheet, id, side, pitch));
+      if (forgeIcon) {
+        prints.set(key, printIcon(sheet, id, side, pitch));
+      } else {
+        const source = file + "#" + id;
+        if (!surfaces.has(source)) surfaces.set(source, wornSurface(sheet, id));
+        prints.set(key, dotRelief(surfaces.get(source), width));
+      }
     }
     let ink = svg.querySelector("image");
     if (!ink) {
@@ -95,15 +105,16 @@ export function setupForgeDots(panel) {
     resize.observe(svg);
     selection.observe(svg.querySelector("use"), { attributeFilter: ["href"] });
   }
-  readSheet(symbols).then(result => {
+  for (const file of [symbols, tabs]) readSheet(file).then(result => {
     if (!active) return;
-    sheet = result;
+    sheets.set(file, result);
     icons.forEach(paint);
-  }).catch(error => console.warn("No se pudo tramar la Herrería", error));
+  }).catch(error => console.warn("No se pudo tramar el icono", error));
   return () => {
     active = false;
     resize.disconnect();
     selection.disconnect();
     prints.clear();
+    surfaces.clear();
   };
 }

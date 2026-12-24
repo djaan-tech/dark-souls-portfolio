@@ -32,12 +32,14 @@ test("Relato, inventario, Santuario, trayectoria, Herrería y Contacto", async (
   await expect(el("speech")).toBeVisible();
   await key("i");
   await expect(el("inventory")).toBeVisible();
-  const tabs = page.locator("#inventory .inventory-tabs svg use");
+  const tabs = page.locator("#inventory .inventory-tabs svg image");
   await expect(tabs).toHaveCount(5);
   await expect
     .poll(() =>
       tabs.evaluateAll((icons) =>
-        icons.every((icon) => (icon as SVGUseElement).getBBox().width > 0),
+        icons.every((icon) =>
+          icon.getAttribute("href")?.startsWith("data:image/png"),
+        ),
       ),
     )
     .toBe(true);
@@ -53,6 +55,9 @@ test("Relato, inventario, Santuario, trayectoria, Herrería y Contacto", async (
     if (id === "objects") {
       await el("inventory-objects").locator(".inv-inspect").click();
       await expect(el("item-detail")).toBeVisible();
+      await expect(
+        page.locator("#item-detail .inv-plate image"),
+      ).toHaveAttribute("href", /^data:image\/png/);
       await key("Escape");
       await expect(el("item-detail")).toBeHidden();
     }

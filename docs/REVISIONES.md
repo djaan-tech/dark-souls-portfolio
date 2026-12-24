@@ -1,5 +1,9 @@
 # Registro de revisiones
 
+## Base local de migración · 24 de diciembre de 2026 · #10
+
+El propietario eligió integrar en local el plan, sonidos y el último ajuste de Sobre mí sobre `main` actualizado. La [auditoría de Fase 0](migration/fase-0.md) registra el resultado. Se conserva la observación del formulario del 10 de diciembre como historial. En la versión actual, Contacto ofrece enlaces de correo, GitHub y LinkedIn. La integración mantiene el código del prototipo y deja pendiente la revisión visual.
+
 ## Silueta del alma de Sobre mí · 24 de diciembre de 2026
 
 La nueva referencia de Daniel guía la forma del alma. El contorno de puntos se estrecha hasta una sola punta y la base redondeada descansa sobre la peana. Se reduce el halo y se retira la pulsación de brillo solo en este icono.

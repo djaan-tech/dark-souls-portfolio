@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Changed
+- Migración · Se fija la referencia local del prototipo en `5fcfb5b` y se documentan las comprobaciones de la Fase 0 en [la auditoría](docs/migration/fase-0.md).
 - Sobre mí · El alma tiene una sola punta curva, menos chispas y un brillo fijo.
 - Mensajes · Los diálogos, Sobre mí, las disciplinas, Viajar y Contacto comparten el marco y el fondo de puntos del inventario en escala de grises.
 - Mensajes · El caballero de la hoguera cuenta la historia de la Primera Llama en un texto desplazable. La nueva alma de jefe, los reflejos y las líneas de las fichas comparten la trama de puntos del inventario.

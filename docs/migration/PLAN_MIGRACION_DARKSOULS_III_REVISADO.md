@@ -1,16 +1,16 @@
 # Plan de migración y reorganización — DarkSouls III
 
-> **Revisión del 24 de diciembre de 2026.** La fase 0 comienza con la comprobación de ramas. La integración y la publicación quedan pendientes de aprobación.
+> **24 de diciembre de 2026 · Fase 0 completada en local.** La [auditoría de la base](fase-0.md) fija la referencia en `5fcfb5b` para la Fase 1. La integración en `main` y la publicación siguen pendientes de aprobación.
 
 ## Estado de partida
 
 | Área | Comprobado | Pendiente |
 | --- | --- | --- |
 | Código de referencia | `feature/sonidos` en `727b8f4` recupera el contenido de `ef7a93f`. Incluye el marco gris de mensajes y el título y subtítulo del README. | Actualizar la descripción histórica del README en la revisión documental. |
-| Sobre mí | `feature/about-me` en `13b1fc8` conserva la silueta y el brillo de `671cc4c`, revertido en sonidos. | Revisar por separado el cambio visual y decidir si se incluye en la referencia antes de capturar las imágenes de comparación. |
-| Base de integración | Frente a `main` remoto (`dca8972`), la rama de referencia tiene 14 commits exclusivos y le falta uno de `main` | Revisar ambas diferencias con el propietario antes de crear la rama de migración. |
+| Sobre mí | La base incluye el ajuste de `13b1fc8` por decisión del propietario. | Usar esta silueta en las comparaciones de la Fase 1. |
+| Base de integración | `feature/prototype-to-vue` reúne `main`, sonidos, el plan y Sobre mí en local. | Revisar la rama antes de publicarla. |
 | Aplicación | Prototipo web funcional en HTML, CSS, módulos JavaScript, SVG, Canvas 2D y Web Audio | Introducir Vue, Vite y TypeScript por etapas. Evaluar la equivalencia de GSAP y PixiJS con el render actual. |
-| Pruebas | Ejecución anterior en `8193410` con 52 pruebas Node y 8 Python superadas. Se revisaron las interacciones de los mensajes a 1158 × 901, escala 1. | Repetir las pruebas al iniciar la migración. Quedan la aceptación integral P01–P18, rendimiento, accesibilidad y comprobación final en móvil físico. |
+| Pruebas | En `5fcfb5b` pasaron 52 pruebas Node y 8 Python. La copia limpia respondió en 44 rutas, pero la descarga del CV devolvió 404. | Definir la disponibilidad del CV antes del despliegue. Quedan P01–P18, rendimiento, accesibilidad y móvil físico. |
 | Publicación | Repositorio privado con CI existente. GitHub informa de Pages desactivado. | Acordar URL, comprobar disponibilidad de Pages y revisar recursos antes de publicar. |
 
 ## 0. Identidad y decisiones del proyecto
@@ -94,7 +94,7 @@ La referencia está desarrollada con Astro y documenta un flujo de publicación 
 
 - `main` representa siempre la versión estable.
 - Comparar `origin/main` y `origin/feature/sonidos` en ambos sentidos. Comparar también `origin/feature/sonidos...origin/feature/about-me` para revisar el ajuste del alma. Para respetar el flujo de `docs/WORKFLOW.md`, partir de `main` limpio y actualizado cuando se haya integrado la versión de referencia mediante revisión humana. Si se mantiene la divergencia, acordar expresamente otra base antes de programar. La auditoría puede continuar en modo de lectura.
-- Nombre inicial propuesto: `feature/prototype-to-vue`.
+- Base acordada en la [Issue #10](https://github.com/djaan-tech/dark-souls-portfolio/issues/10) y preparada en local en `feature/prototype-to-vue`. Comparar con el commit fijo `5fcfb5b` aunque las ramas de origen avancen.
 - No desarrollar directamente sobre `main`.
 - No fusionar la rama en `main` sin revisión y aprobación humana.
 - No publicar en producción desde una rama de trabajo.
@@ -371,7 +371,7 @@ Tareas:
 - Verificar el propietario, el repositorio y el remoto.
 - Identificar cambios locales previos.
 - Confirmar si el repositorio está limpio y si `main` está actualizado.
-- Resolver la base según el apartado 3.2. Verificar que se han conservado los cambios de ambas ramas antes de iniciar la migración. No crear una rama en esta revisión documental.
+- Resolver la base según el apartado 3.2. Verificar que se conservan los cambios de todas las ramas autorizadas antes de iniciar la migración.
 
 **Criterios de aceptación:** no se han perdido cambios, se conoce el remoto real y la tarea se desarrolla fuera de `main`.
 
@@ -682,7 +682,7 @@ No marcar como completada una fase si sus criterios de aceptación no se han ver
 
 ## 15. Instrucción final de ejecución
 
-Cuando se autorice la migración, volver a comprobar la Fase 0 y completar la auditoría de la Fase 1. Acordar la base de código y el cambio de fase antes de reorganizar archivos o instalar dependencias. Continuar por etapas en una rama de trabajo.
+Al iniciar la Fase 1, comprobar que la referencia de la Fase 0 sigue disponible y completar los tres documentos del apartado 4.3. Acordar el cambio de fase antes de reorganizar archivos o instalar dependencias.
 
 Si durante la auditoría se descubre una incompatibilidad, una dependencia no identificada, una posible pérdida de funcionalidad o una discrepancia entre la URL deseada y el repositorio real, detener únicamente la operación afectada, documentar el hallazgo y continuar con las tareas seguras que no dependan de esa decisión.
 

@@ -1,5 +1,9 @@
 # Registro de revisiones
 
+## Silueta del alma de Sobre mí · 24 de diciembre de 2026
+
+La nueva referencia de Daniel guía la forma del alma. El contorno de puntos se estrecha hasta una sola punta y la base redondeada descansa sobre la peana. Se reduce el halo y se retira la pulsación de brillo solo en este icono.
+
 ## Mensajes en escala de grises · 24 de diciembre de 2026
 
 Se ha retirado el dorado de las conversaciones, Sobre mí, las fichas de Herrería, Viajar y Contacto. Los mensajes reutilizan la textura y el marco de puntos del inventario. La escala de grises se aplica dentro de los mensajes, incluido el icono del alma. El inventario y las escenas conservan sus colores. Se comprobó el recorrido a 1158 × 901, escala 1.

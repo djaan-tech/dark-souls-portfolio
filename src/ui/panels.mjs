@@ -46,7 +46,7 @@ export function setupReader(ui) {
       }
     });
   }
-  selectNote("intro");
+  selectNote("lordran");
 }
 
 export function setupPanels(ui, { act, lockGesture, formatTime, hitos, samples }) {

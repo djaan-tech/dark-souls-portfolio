@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from "vue";
 import { notes } from "../ui/notes.mjs";
-const selected = ref<keyof typeof notes>("intro");
+const selected = ref<keyof typeof notes>("lordran");
 const note = computed(() => notes[selected.value]);
 const expanded = ref(false);
 const article = useTemplateRef("article");
@@ -37,33 +37,16 @@ function select(id: keyof typeof notes) {
           aria-label="Árbol de notas"
         >
           <details open>
-            <summary>Artículos</summary>
+            <summary>Crónicas del fuego</summary>
             <button
+              v-for="(volume, id) in notes"
+              :key="id"
               type="button"
-              data-note="intro"
-              :aria-current="selected === 'intro'"
-              @click="select('intro')"
+              :data-note="id"
+              :aria-current="selected === id"
+              @click="select(id)"
             >
-              Introducción
-            </button>
-            <button
-              type="button"
-              data-note="composition"
-              :aria-current="selected === 'composition'"
-              @click="select('composition')"
-            >
-              Cuaderno de composición
-            </button>
-          </details>
-          <details>
-            <summary>Notas técnicas</summary>
-            <button
-              type="button"
-              data-note="timing"
-              :aria-current="selected === 'timing'"
-              @click="select('timing')"
-            >
-              Reloj y fotogramas
+              {{ volume.game }}
             </button>
           </details>
         </nav>

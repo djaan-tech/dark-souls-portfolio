@@ -107,8 +107,19 @@ test("Viajar, cambiar de nota, regresar a ambas hogueras", async ({ page }) => {
   await expect(el("zone-title")).toBeVisible();
   await page.keyboard.press("ArrowDown");
   await expect(el("scene-title")).toHaveText("Grandes Archivos");
-  await page.locator("[data-note=composition]").click();
-  await expect(el("note-title")).toHaveText("Cuaderno de composición");
+  await expect(page.locator("#reader-tree [data-note]")).toHaveCount(3);
+  await expect(el("note-title")).toHaveText("Lordran y el precio del amanecer");
+  await expect(el("note-body")).toContainText("Artorias");
+  await el("reader-content").evaluate((article) => {
+    article.scrollTop = article.scrollHeight;
+  });
+  await page.locator("[data-note=drangleic]").click();
+  await expect(el("note-title")).toHaveText("Drangleic y el rey sin memoria");
+  await expect(el("reader-content")).toHaveJSProperty("scrollTop", 0);
+  await expect(el("note-body")).toContainText("Nashandra");
+  await page.locator("[data-note=lothric]").click();
+  await expect(el("note-title")).toHaveText("Lothric y la última hoguera");
+  await expect(el("note-body")).toContainText("Gael");
   await el("reader-return").click();
   await expect(el("scene-title")).toHaveText("Hoguera de Grandes Archivos");
   await el("fire-hotspot").click();

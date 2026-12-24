@@ -132,7 +132,7 @@ export function hearthTitle(ctx, scene, opacity, grey = false) {
     softLight(ctx, 640, 111, 520, 135, "#000", opacity);
   }
   title(ctx, library ? "Grandes Archivos" : "Portfolio",
-    library ? "Artículos y notas técnicas" : "Diseño / Ingeniería informática", opacity, grey);
+    library ? "Crónicas de la Primera Llama" : "Diseño / Ingeniería informática", opacity, grey);
 }
 
 function coals(ctx, x, y, scale) {

@@ -30,7 +30,7 @@ El trono descarga `cv.txt`, un archivo vacío de demostración. La web no necesi
 - **Contenido de muestra.** Las aficiones, los seis proyectos y los cuatro certificados son ficticios. Se editan en [inventario-muestra.json](config/inventario-muestra.json). Experiencia y Formación comparten los datos del CV con las velas del Santuario.
 - **Hoguera y Santuario.** La luz del fuego alcanza la armadura y los personajes respiran en reposo. Las siete velas de trayectoria despliegan sus fichas bajo el título. La rueda o un gesto vertical recuperan el plano frontal.
 - **Herrería.** La cortina de T02 da paso a tres golpes y al bucle del herrero. El espadón vertical y el escudo con espadas ocupan paredes opuestas. El fondo se atenúa bajo los seis carteles interactivos.
-- **Grandes Archivos.** El título de llegada se desvanece antes de aparecer la cabecera. El lector permite volver a la hoguera y conserva la nota seleccionada.
+- **Grandes Archivos.** El título de llegada se desvanece antes de aparecer la cabecera. Tres crónicas narran la historia de Lordran, Drangleic y Lothric, incluidas las expansiones y los finales alternativos. El lector conserva la nota seleccionada al volver a la hoguera.
 - **Contacto.** La señal encendida abre una lista con el correo, GitHub y LinkedIn. Cada enlace se ilumina con el puntero o el foco de teclado.
 
 ## Arquitectura

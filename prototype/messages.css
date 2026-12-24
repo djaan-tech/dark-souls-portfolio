@@ -42,7 +42,7 @@
   background: var(--dust);
 }
 .inscription-body::before {
-  mask-image: radial-gradient(ellipse 18% 66% at 16% 50%, transparent 20%, #0005 46%, transparent 100%),
+  mask-image: radial-gradient(ellipse 16% 62% at 16% 50%, transparent 20%, #0003 46%, transparent 100%),
     radial-gradient(ellipse 24% 14% at 16% 88%, #0003, transparent),
     radial-gradient(ellipse 18% 72% at 97% 95%, #0003, transparent);
 }
@@ -87,7 +87,7 @@
 @container (min-width: 62rem) {
   .inscription article { min-height: 7.7em; }
 }
-.inscription img { width: 7.5rem; max-width: 108%; height: auto; justify-self: center; filter: drop-shadow(0 0 4px #fff2); }
+.inscription img { width: 7.5rem; max-width: 108%; height: auto; justify-self: center; filter: drop-shadow(0 0 3px #fff2); }
 .inscription h2 { font-size: 1.25em; color: #f1f1f1; }
 .inscription p { margin: .55em 0; line-height: 1.36; text-wrap: pretty; }
 .message-count { display: block; color: #bdbdbd; font-size: .84em; text-align: right; font-variant-numeric: tabular-nums; }
@@ -155,8 +155,6 @@
 .souls-line { font: italic 1.1rem/1.35 Georgia, serif; color: #ccc; margin: .85rem 0; }
 @media (prefers-reduced-motion: no-preference) {
   .inscription article, #forge-copy p { animation: panel-in .24s ease-out; }
-  .inscription img { animation: soul-light 4s ease-in-out infinite alternate; }
-  @keyframes soul-light { to { filter: drop-shadow(0 0 6px #fff3) brightness(1.12); } }
 }
 @container (max-width: 44rem) {
   .inscription { top: 49%; max-height: 94%; font-size: .94rem; }

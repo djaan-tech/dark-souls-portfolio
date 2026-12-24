@@ -1,15 +1,16 @@
 # Plan de migración y reorganización — DarkSouls III
 
-> **Revisión del 23 de diciembre de 2026.** Este documento describe una migración futura. La revisión documental solo cambia el título del README a **DarkSouls III**. La migración, la integración de ramas y la publicación requieren su propia autorización.
+> **Revisión del 24 de diciembre de 2026.** La fase 0 comienza con la comprobación de ramas. La integración y la publicación quedan pendientes de aprobación.
 
 ## Estado de partida
 
 | Área | Comprobado | Pendiente |
 | --- | --- | --- |
-| Código de referencia | [`feature/sonidos` · `8193410`](https://github.com/djaan-tech/dark-souls-portfolio/commit/8193410589edcecbf58a0f8a3b6504793fae558a), sincronizado con GitHub antes del cambio local de título | Conservar el cambio local. El README aún describe la fase anterior en `2c39eef`. |
-| Base de integración | Frente a `main` remoto (`dca8972`), la rama de referencia tiene diez commits exclusivos y le falta uno de `main` | Revisar ambas diferencias con el propietario antes de crear la rama de migración. |
+| Código de referencia | `feature/sonidos` en `727b8f4` recupera el contenido de `ef7a93f`. Incluye el marco gris de mensajes y el título y subtítulo del README. | Actualizar la descripción histórica del README en la revisión documental. |
+| Sobre mí | `feature/about-me` en `13b1fc8` conserva la silueta y el brillo de `671cc4c`, revertido en sonidos. | Revisar por separado el cambio visual y decidir si se incluye en la referencia antes de capturar las imágenes de comparación. |
+| Base de integración | Frente a `main` remoto (`dca8972`), la rama de referencia tiene 14 commits exclusivos y le falta uno de `main` | Revisar ambas diferencias con el propietario antes de crear la rama de migración. |
 | Aplicación | Prototipo web funcional en HTML, CSS, módulos JavaScript, SVG, Canvas 2D y Web Audio | Introducir Vue, Vite y TypeScript por etapas. Evaluar la equivalencia de GSAP y PixiJS con el render actual. |
-| Pruebas | Última ejecución local en la versión de referencia con 52 pruebas Node y 8 Python superadas. Se revisaron las interacciones de los mensajes a 1158 × 901, escala 1. | Repetir las pruebas al iniciar la migración. Quedan la aceptación integral P01–P18, rendimiento, accesibilidad y comprobación final en móvil físico. |
+| Pruebas | Ejecución anterior en `8193410` con 52 pruebas Node y 8 Python superadas. Se revisaron las interacciones de los mensajes a 1158 × 901, escala 1. | Repetir las pruebas al iniciar la migración. Quedan la aceptación integral P01–P18, rendimiento, accesibilidad y comprobación final en móvil físico. |
 | Publicación | Repositorio privado con CI existente. GitHub informa de Pages desactivado. | Acordar URL, comprobar disponibilidad de Pages y revisar recursos antes de publicar. |
 
 ## 0. Identidad y decisiones del proyecto
@@ -17,7 +18,7 @@
 | Elemento | Decisión |
 | ------------------------------------ | -------------------------------------------------------------------------------- |
 | Nombre visible del proyecto | **DarkSouls III** |
-| Subtítulo propuesto para una fase posterior | _Portfolio project_ |
+| Subtítulo del README | _Portfolio project_ |
 | Repositorio actual | [`djaan-tech/dark-souls-portfolio`](https://github.com/djaan-tech/dark-souls-portfolio) |
 | URL candidata con el repositorio actual | `https://djaan-tech.github.io/dark-souls-portfolio/` (sin activar) |
 | Hosting propuesto | GitHub Pages |
@@ -33,7 +34,7 @@
 
 ### 0.1. Nombre visual y nombre técnico del repositorio
 
-El encabezado de la raíz es `# DarkSouls III`. El título de la pestaña del navegador, el nombre de Daniel, la portada y el nombre del repositorio se conservan. El subtítulo y la composición ASCII del apartado 7 quedan propuestos para la futura revisión del README.
+El encabezado de la raíz es `# DarkSouls III`. El título de la pestaña del navegador, el nombre de Daniel, la portada y el nombre del repositorio se conservan. El subtítulo ya está incluido. La composición ASCII del apartado 7 queda propuesta para la futura revisión del README.
 
 El remoto actual es `https://github.com/djaan-tech/dark-souls-portfolio.git`. El nombre del proyecto puede cambiar sin renombrar el repositorio. Antes de configurar Pages, confirmar el destino con el propietario.
 
@@ -92,7 +93,7 @@ La referencia está desarrollada con Astro y documenta un flujo de publicación 
 ### 3.2. Ramas y commits
 
 - `main` representa siempre la versión estable.
-- Comparar `origin/main` y `origin/feature/sonidos` en ambos sentidos. Revisar también el cambio local de título. Para respetar el flujo de `docs/WORKFLOW.md`, partir de `main` limpio y actualizado cuando se haya integrado la versión de referencia mediante revisión humana. Si se mantiene la divergencia, acordar expresamente otra base antes de programar. La auditoría puede continuar en modo de lectura.
+- Comparar `origin/main` y `origin/feature/sonidos` en ambos sentidos. Comparar también `origin/feature/sonidos...origin/feature/about-me` para revisar el ajuste del alma. Para respetar el flujo de `docs/WORKFLOW.md`, partir de `main` limpio y actualizado cuando se haya integrado la versión de referencia mediante revisión humana. Si se mantiene la divergencia, acordar expresamente otra base antes de programar. La auditoría puede continuar en modo de lectura.
 - Nombre inicial propuesto: `feature/prototype-to-vue`.
 - No desarrollar directamente sobre `main`.
 - No fusionar la rama en `main` sin revisión y aprobación humana.
@@ -321,7 +322,7 @@ Separar los datos del portfolio de los componentes que los representan.
 
 ## 7. README y presentación del repositorio
 
-El título de `README.md` ya es **DarkSouls III**. En una fase posterior, con aprobación para ampliar el README, actualizar el estado de desarrollo y la referencia histórica a `2c39eef`. La propuesta visual para esa fase es un título ASCII centrado y el subtítulo en cursiva.
+El título de `README.md` ya es **DarkSouls III**. En una fase posterior, con aprobación para ampliar el README, actualizar el estado de desarrollo y la referencia histórica a `2c39eef`. Centrar el título ASCII y conservar el subtítulo actual en cursiva.
 
 Utilizar un bloque HTML compatible con GitHub Markdown, por ejemplo:
 

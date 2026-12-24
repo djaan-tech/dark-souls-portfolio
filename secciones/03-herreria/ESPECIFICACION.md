@@ -1,15 +1,15 @@
-# Herrería / Skills
+# Herrería
 
-## Composición provisional
-Herrero central con yunque y espada; tres carteles esquemáticos a cada lado, cantidad provisional.
+## Composición e interacción · revisión #8
 
-## Movimiento y comportamiento
-T02: negro; tres golpes exactamente a 0,9 / 1,65 / 2,4 s; cada impacto emite partículas. Después del tercero, aparece escena completa y comienza bucle de martillo. Carteles aparecen con reveal; scroll hacia contacto.
+La rueda oscurece el Santuario desde el suelo hacia los arcos. Al completar la cortina y la pausa negra, el primer impacto insinúa yunque y espada. El segundo descubre martillo y herrero. El tercero abre un círculo de luz desde su chispa. En reposo el herrero golpea la espada; seis carteles responden al puntero y al foco.
 
-## Decisiones pendientes
-D05. Ajustar ritmo, destellos, bucle, y posiciones de carteles. No inventar puntuaciones ni skills definitivas.
+## Decorado de puntos
+
+El espadón de Guts cuelga en vertical detrás de Diseño e Ingeniería. El hacha se apoya tras Prototipado, junto a los lingotes. El escudo con espadas cruzadas cuelga sobre Accesibilidad y se adapta al espacio entre el arco e Inventario. Abajo se conservan las tenazas, la maza y el barril. La parte superior del broquel redondo queda detrás de Herramientas.
+
+Los carteles difuminan los puntos del fondo con un degradado suave. El texto y los bordes permanecen nítidos al pasar el puntero y al recorrerlos con Tab. Los adornos se revelan con la arquitectura y carecen de interacción propia.
 
 ## Revisión
-Ver `wireframe.svg`. Aplican T02; P06–P07. Los tiempos están en `../../config/timeline.json`. Registrar feedback en `../../docs/REVISIONES.md`. No convertir el esquema en arte final.
 
-Revisar también `storyboard.svg` para estados clave y movimiento.
+Comparar `wireframe.svg` y `storyboard.svg` con los fotogramas del visor. Las ventanas de cada transición se editan en `../../config/timeline.json`. La Issue #4 recoge los criterios de esta sección, junto con P18 para la revisión de planos. Registrar observaciones de encuadre o ritmo en `../../docs/REVISIONES.md`.

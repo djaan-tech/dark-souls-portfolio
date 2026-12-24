@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 168">
+  <defs>
+    <!-- La densidad y el diámetro de la trama separan la luz del humo. -->
+    <pattern id="ash" width="3" height="3" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r=".64" fill="white"/>
+    </pattern>
+    <pattern id="ember" width="3" height="3" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1.06" fill="white"/>
+    </pattern>
+    <pattern id="whitefire" width="3" height="3" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1.23" fill="white"/>
+    </pattern>
+    <mask id="faint"><rect width="120" height="168" fill="url(#ash)"/></mask>
+    <mask id="lit"><rect width="120" height="168" fill="url(#ember)"/></mask>
+    <mask id="hot"><rect width="120" height="168" fill="url(#whitefire)"/></mask>
+    <radialGradient id="aura">
+      <stop stop-color="#fffadf"/><stop offset=".47" stop-color="#ffac29"/>
+      <stop offset=".8" stop-color="#f46913" stop-opacity=".45"/><stop offset="1" stop-color="#e44b0c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fffbea"/><stop offset=".28" stop-color="#ffcf60"/>
+      <stop offset=".55" stop-color="#fffdd5"/><stop offset=".78" stop-color="#ffc13e"/>
+      <stop offset="1" stop-color="#fa4303"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop stop-color="#99683d"/><stop offset=".29" stop-color="#fee7ad"/>
+      <stop offset=".54" stop-color="#ab6931"/><stop offset=".9" stop-color="#734829"/><stop offset="1" stop-color="#f1bb6a"/>
+    </linearGradient>
+  </defs>
+  <g mask="url(#faint)">
+    <ellipse cx="60" cy="84" rx="49" ry="80" fill="url(#aura)"/>
+    <ellipse cx="60" cy="145" rx="56" ry="16" fill="#c08a50"/>
+    <ellipse cx="60" cy="143" rx="47" ry="12" fill="url(#aura)"/>
+  </g>
+  <g mask="url(#lit)">
+    <ellipse cx="60" cy="142" rx="52" ry="14" fill="#713514"/>
+    <path d="M5 145A55 15 0 0 0 115 145M5 140A55 16 0 1 0 115 140A55 16 0 1 0 5 140" fill="none" stroke="url(#metal)" stroke-width="3"/>
+    <path fill="url(#gold)" d="M61 145C46 126 57 120 44 105Q33 92 42 69Q41 81 47 86C40 61 67 40 56 5Q72 22 63 48Q74 37 71 24C87 48 69 60 77 76Q85 61 82 54C96 77 77 88 81 105C82 118 68 124 69 141Q62 135 67 117C56 126 63 136 61 145Z"/>
+    <path fill="#ffb135" d="M46 118Q33 105 36 94Q29 107 46 118M40 69Q33 53 53 36Q43 51 40 69M77 126Q88 117 86 99Q92 115 77 126M47 132L51 145Q39 131 42 122Z"/>
+    <path fill="#ffe175" d="M52 121C24 79 66 64 58 21C78 47 52 69 69 85Q80 66 75 54C87 90 65 96 61 128Z"/>
+  </g>
+  <g mask="url(#hot)" fill="#fffde1">
+    <path d="M56 116C44 105 59 92 47 79C49 86 43 98 50 103C37 87 56 66 54 54L56 61Q65 44 59 25C73 50 53 66 66 80Q68 67 72 56C82 85 60 98 63 117L58 99Z"/>
+    <path d="M68 120Q77 103 72 89Q88 75 82 65C91 87 79 95 78 107ZM55 49Q57 28 51 20Q61 30 55 49Z"/>
+  </g>
+  <path d="M6 145A54 15 0 0 0 114 145" fill="none" stroke="url(#metal)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray=".1 3"/>
+  <g fill="#ffdf94">
+    <circle cx="25" cy="86" r="1.3"/><circle cx="28" cy="83" r=".9"/><circle cx="34" cy="43" r="1.2"/>
+    <circle cx="40" cy="31" r=".9"/><circle cx="88" cy="40" r="1.2"/><circle cx="91" cy="37" r=".7"/>
+    <circle cx="97" cy="73" r="1.3"/><circle cx="94" cy="76" r=".8"/><circle cx="24" cy="107" r=".8"/>
+    <circle cx="97" cy="110" r=".9"/><circle cx="74" cy="16" r=".7"/><circle cx="22" cy="58" r="1.1"/>
+  </g>
+</svg>

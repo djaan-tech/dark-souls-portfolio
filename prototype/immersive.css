@@ -1,0 +1,163 @@
+/* El recorrido público comparte el reloj y el lienzo con el visor local. */
+html:not(.internal) {
+  scrollbar-gutter: auto;
+  background: black;
+  overflow: hidden;
+}
+html:not(.internal) body { background: black; }
+html:not(.internal) :is(.topbar, #route-timeline, #review-controls, #review-library) { display: none; }
+html:not(.internal) main.page-width { width: 100%; padding: 0; }
+html:not(.internal) .workspace { height: 100dvh; place-items: center; }
+html:not(.internal) .viewer { width: min(100%, var(--frame-width)); }
+html:not(.internal) .stage {
+  border: none;
+  border-radius: 0;
+  background: black;
+  outline-offset: -3px;
+}
+html:not(.internal) .viewer:has(:is([data-reading="true"], [data-shrine])) { width: 100%; }
+html:not(.internal) .viewer .stage:is([data-reading="true"], [data-shrine]) {
+  height: 100dvh;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+}
+html:not(.internal) .scene-visual { max-width: var(--frame-width); }
+#reader-dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: .135;
+  filter: blur(.75px);
+  mask-image: linear-gradient(90deg, #000, #0009 36%, #0009 68%, #000);
+}
+.reader-shell { position: relative; }
+#reader-dots:not([hidden]) + .reader-shell .reader-sidebar { background: #09090970; }
+/* Evita una segunda interpolación al centrar un lienzo de altura impar. */
+html:not(.internal) .stage:not([data-shrine], [data-reading="true"]) .scene-visual {
+  top: 0;
+  left: 0;
+  transform: none;
+}
+[data-monochrome] :is(#open-inventory, .hotspot, #route-controls, #zone-title, #shrine-info, #reader) {
+  filter: grayscale(1);
+}
+/* Mantener el desenfoque del decorado detrás de los carteles. */
+[data-monochrome] .forge-label { color: #d7d7d7; --edge: #777; }
+[data-monochrome] .forge-label::before {
+  background: linear-gradient(90deg, transparent, #0b0b0bdc 18% 82%, transparent);
+}
+[data-monochrome] .forge-label:is(:hover, :focus-visible) { color: white; --edge: #ddd; }
+[data-monochrome] #shrine-map .shrine-light:focus-visible { outline-color: #eee; }
+[data-monochrome] .forge-label:focus-visible { outline-color: #eee; }
+[data-monochrome] #stage:focus-visible { outline-color: #ddd; }
+[data-monochrome] #fire-hotspot:is(:hover, :focus-visible) {
+  background: transparent;
+  border-color: transparent;
+}
+[data-monochrome] #fire-hotspot:hover span { border-color: #ccc; }
+@media (hover: hover) {
+  #inventory[data-hearth] .dark-sign:hover .sign-icon {
+    opacity: 1;
+    filter: brightness(1.25) drop-shadow(0 0 2px #ffc578) drop-shadow(0 0 6px #ec962aab);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #inventory[data-hearth] .sign-icon { transition: filter .2s ease-out, opacity .2s ease-out; }
+}
+html:not(.internal) .stage-actions {
+  position: fixed;
+  z-index: 11;
+  display: flex;
+  gap: .45rem;
+  top: max(var(--corner), env(safe-area-inset-top));
+  right: max(var(--corner), env(safe-area-inset-right));
+}
+html:not(.internal) #stage #open-inventory { position: relative; inset: auto; }
+.stage-actions .sound-toggle:not([hidden]) {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 2.75rem;
+  color: #ccc;
+  border-color: #555;
+  --button-fill: #141414ed;
+  background: var(--button-fill);
+}
+.stage-actions .sound-toggle:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  color: #ffda98;
+  border-color: #ad8651;
+  --button-fill: #241d15;
+}
+.stage-actions .sound-toggle[aria-pressed="true"] .audio-off,
+.stage-actions .sound-toggle[aria-pressed="false"] .audio-on { display: none; }
+/* El lector comparte la cabecera con los dos botones de audio y el inventario. */
+@media (width > 44rem) {
+  html:not(.internal) .note-path { padding-right: 15rem; }
+}
+@media (width <= 44rem) {
+  html:not(.internal) #reader-heading { padding-right: 15rem; }
+}
+@media (width < 25rem) {
+  html:not(.internal) #reader-heading { padding: var(--reader-header) .75rem .5rem; }
+}
+html:not(.internal) .scene-caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding: 0;
+}
+html:not(.internal) #route-controls {
+  position: fixed;
+  bottom: max(.5rem, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  border: 0;
+  padding: 0;
+  z-index: 12;
+}
+html:not(.internal) .viewer:has([data-shrine], [data-reading="true"]) #route-controls { display: none; }
+html:not(.internal) #route-controls button {
+  background: radial-gradient(ellipse, #000e, transparent 75%);
+  border: 0;
+  color: #dec599;
+  min-width: 3rem;
+  padding: 0;
+  font-size: 0;
+}
+html:not(.internal) #route-controls button span { font: 1.4rem Georgia, serif; margin: 0; }
+html:not(.internal) #route-controls button[aria-disabled="true"] { display: none; }
+html:not(.internal) #route-controls button:is(:hover, :focus-visible) {
+  color: #fff3d4;
+  text-shadow: 0 0 .55rem #efa558;
+}
+
+/* El desenfoque se limita a la escena que queda bajo cada diálogo. */
+html:not(.internal) dialog::backdrop {
+  backdrop-filter: blur(3px) brightness(.83);
+}
+html:not(.internal) .scene-dialog {
+  background:
+    radial-gradient(ellipse at 50% 0, #e4a95719, transparent 70%),
+    linear-gradient(#0b0a09c9, #090908e6), url("./inventory-grain.svg?v=puntos-1") center, #12100f;
+  border: 1px dotted #b59971;
+  box-shadow: inset 0 0 1.6rem #000b, 0 1.2rem 3rem #0009;
+  border-radius: 0;
+}
+html:not(.internal) .scene-dialog .dialog-header {
+  align-items: center;
+  background: radial-gradient(circle, #c6ae8870 0 .7px, transparent 1px) left bottom / 4px 3px repeat-x;
+  padding-bottom: .65rem;
+}
+html:not(.internal) .scene-dialog h2 {
+  text-shadow: 0 0 1.4rem #ffce8d42;
+}
+html:not(.internal) .reader {
+  background: radial-gradient(ellipse at 42% 0, #191714, #0b0b0b 76%);
+}
+html:not(.internal) .reader-content h2 { text-shadow: 0 0 1.25rem #ffce8821; }
+html:not(.internal) #reader-tree [aria-current="true"] { box-shadow: inset 2px 0 #c5a57a; }

@@ -1,9 +1,11 @@
-# Grandes Archivos / Blog — notas minimalistas tipo Obsidian
-## Composición confirmada
-Dos columnas: navegación de carpetas/notas a la izquierda; contenido de una sola nota a la derecha. Sin tercera columna obligatoria, tarjetas de artículos ni biblioteca 3D necesaria. Fondo neutro y lectura convencional. Árbol plegable: Artículos, Documentación, Conocimientos, Notas técnicas. Propuesta: búsqueda arriba de la barra lateral, nota seleccionada resaltada, enlaces internos y encabezados Markdown; en móvil, panel lateral plegable. El diseño visual final, tipografía y paleta quedan pendientes.
-## Movimiento y comportamiento
-Llegada por T05 desde menú de viaje: fundido → blog visible → título centrado GRANDES ARCHIVOS (banner de zona tipo Dark Souls III) → desaparece suavemente, sin ocupar espacio en el layout. El título se muestra una vez por llegada, no al abrir cada nota. Scroll normal, clic en nota cambia contenido, I global pausa incluso el banner. Marca oscura devuelve a hero estable. Añadir acceso esquemático a viaje de regreso desde el blog; seleccionar Santuario de Enlace activa T06 y muestra su título. Sin repetir intro ni animación de llamarada. Acceso directo a notas previsto en producción.
-## Entregables
-wireframe.svg; storyboard.svg. Aplican T05/T06; P08/P10/P16/P17. Texto placeholder. Sin CMS ni backend.
+# Grandes Archivos
 
-Revisar también `storyboard.svg` para estados clave y movimiento.
+## Composición e interacción · revisión #8
+
+T05 presenta el título de zona en el hero de libros y estanterías. T07 sale con chispas ascendentes, negro y máscara de arriba abajo. En el lector, el árbol queda a la izquierda y el texto a la derecha. En móvil, el botón Notas despliega el árbol. Elegir otra nota conserva la escena y no repite el título.
+
+«Volver a Grandes Archivos» queda al pie de la barra lateral, fuera del desplazamiento de las notas. En móvil aparece junto a Notas, incluso con el árbol cerrado. Tanto este botón como la Marca Oscura conducen por T04 a la hoguera local, donde se elige el viaje de vuelta.
+
+## Revisión
+
+Comparar `wireframe.svg` y `storyboard.svg` con los fotogramas del visor. Las ventanas de cada transición se editan en `../../config/timeline.json`. La Issue #6 recoge los criterios de esta sección, junto con P18 para la revisión de planos. Registrar observaciones de encuadre o ritmo en `../../docs/REVISIONES.md`.

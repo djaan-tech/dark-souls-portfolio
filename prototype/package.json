@@ -1,0 +1,7 @@
+{
+  "name": "portfolio-animatic",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}

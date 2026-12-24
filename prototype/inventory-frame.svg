@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <g stroke="#b8b2a5" stroke-width="1.6" stroke-dasharray=".01 2.99" stroke-linecap="round" fill="none">
+    <path d="M5 5H59V59H5ZM8 8H56V56H8Z" opacity=".65"/>
+    <g id="knot">
+      <path d="M2 12V2H12V15H15V12H2M2 7L7 2L12 7L7 12Z"/>
+      <path d="M8 16L12 20L8 24M16 8L20 12L24 8" stroke="#95704a"/>
+      <circle cx="7" cy="7" r="1.6" fill="#ffbf72" stroke="none"/>
+    </g>
+    <use href="#knot" transform="rotate(90 32 32)"/>
+    <use href="#knot" transform="rotate(180 32 32)"/>
+    <use href="#knot" transform="rotate(270 32 32)"/>
+  </g>
+</svg>

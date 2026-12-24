@@ -1,9 +1,7 @@
-# Inicio rápido — repositorio local
+# Inicio rápido
 
-1. Descomprime esta carpeta en tu equipo (no dentro de otra copia del proyecto). Instala Git, GitHub CLI (`gh`), Python 3.11+ y Node.js 22+ (para JS). En Windows usa PowerShell o Git Bash; `python` puede ser `py -3`.
-2. Abre terminal en la raíz y lee `docs/GITHUB_SETUP.md`. Ejecuta los pasos de creación inicial tú mismo; el ZIP no contiene `.git`, credenciales ni un repositorio remoto creado.
-3. Tras subir el commit inicial, instala los hooks y crea milestones, etiquetas e Issues mediante los comandos documentados. No subas imágenes propietarias de referencia.
-4. Abre la raíz como proyecto local de Codex, confía en la configuración del proyecto solo después de revisarla, comprueba los agentes y modelos disponibles; `PROMPT_WORKFLOW.md` es el prompt inicial.
-5. Crea/selecciona la Issue del reloj/intro, autoriza la creación de rama y el plan. Prueba localmente y revisa la PR antes de integrarla tú.
-
-La preproducción V1.1 (43 archivos originales, incl. 17 SVG) se conserva; AGENTS.md añade normas. No hay animatic ejecutable todavía. El paquete configura el equipo y las herramientas, no inicia agentes autónomos ni conecta tu cuenta.
+1. Abre la raíz que contiene `prototype/`, `config/` y `secciones/`.
+2. Ejecuta `python -m http.server 8000 --bind 127.0.0.1` y abre [el visor local](http://127.0.0.1:8000/prototype/).
+3. En **Recorrido**, usa la rueda sobre el lienzo o el botón **Siguiente**. Pulsa **I** durante una transición para inspeccionar el inventario. Pulsa el fuego para viajar.
+4. En **Revisión**, selecciona una escena o un clip y mueve el deslizador. Compara los planos con los storyboards de cada sección.
+5. Consulta [las pruebas](prototype/README.md), [los criterios de aceptación](docs/ACEPTACION.md) y [el flujo de contribución](docs/WORKFLOW.md). La revisión transversal se sigue en la Issue #8 de v0.1-previs.

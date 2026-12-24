@@ -22,3 +22,4 @@ references/**
 secciones/*/referencias/**
 !secciones/*/referencias/README.md
 local-assets/
+/prototype/cv.pdf

@@ -1,24 +1,24 @@
-# Criterios de aceptación — pruebas a ejecutar por Codex
+# Criterios de aceptación de la previs · revisión #8
 
-- [ ] P01: la aplicación se ejecuta localmente según README de prototype sin descargar assets.
-- [ ] P02: cada escena se selecciona y reproduce de forma independiente; slider, play/pausa y reinicio funcionan.
-- [ ] P03: un gesto de scroll inicia una sola transición; scroll repetido durante ella no lanza otras; un gesto nuevo tras rearme funciona.
-- [ ] P04: llamarada → ascenso → negro completo → revelación del santuario de arriba abajo. Inspeccionar frames antes, durante y después.
-- [ ] P05: Guardiana permanece fija a derecha; caballero se mueve derecha a izquierda de pie, sin caminar ni levantarse; About me visible al final.
-- [ ] P06: exactamente tres impactos previos al reveal de herrería; los siguientes pertenecen al bucle. Reiniciar no duplica eventos.
-- [ ] P07: scroll inverso usa transición corta sin invertir la cinemática; contacto es el último nodo.
-- [ ] P08: abrir inventario desde hero, santuario, herrería, contacto, blog y durante T01/T02; comprobar que progreso y estado no cambian durante pausa, y que reanuda el mismo instante al cerrar.
-- [ ] P09: scroll en inventario no mueve escenas; detalle abre al clic, cierra fuera/ESC; cerrar inventario restaura foco. I no se activa al escribir.
-- [ ] P10: marca oscura vuelve a hero estable desde todas las escenas; clic en hoguera abre destinos; elegir blog abre lista y detalle; regresar funciona.
-- [ ] P11: señal abre formulario mock y redes; cierre funciona; no hay envío real.
-- [ ] P12: botones/teclado equivalentes al scroll e inventario; interfaz de revisión separada de wireframe.
-- [ ] P13: todos los tiempos provienen de configuración editable; decisiones no confirmadas registradas.
-- [ ] P14: no se incluye arte final, assets complejos, backend o datos personales inventados.
+Usar el modo Recorrido para las interacciones y Revisión para comparar instantes con los storyboards. La aprobación artística corresponde al propietario.
 
-Estado inicial: no ejecutados. Codex debe indicar resultados, pasos de reproducción y limitaciones; no marcar pruebas sin haberlas realizado.
-
-## V1.1 — pruebas adicionales (pendientes de ejecutar)
-- [ ] P15: comprobar las tres vistas separadas del inventario DSIII adaptado; cuadrícula en Proyectos/Logros, perfil/atributos en Estadísticas, detalle flotante que cierra sin cerrar inventario.
-- [ ] P16: blog con árbol de notas a izquierda y lector a derecha, selección cambia nota, scroll normal; no mostrar lista central de tarjetas ni tercera columna por defecto. I funciona.
-- [ ] P17: T05 muestra GRANDES ARCHIVOS exactamente una vez por llegada; T06 muestra SANTUARIO DE ENLACE DEL FUEGO exactamente una vez por llegada; sin repetir intro. Banner se desvanece y no bloquea lectura. Abrir inventario durante banner pausa y restaura el progreso; cambiar nota no lo repite. Marca Oscura sigue regresando a HERO estable.
-- [ ] P18: comparar cada transición con su storyboard, documentar divergencias y ejecutar pruebas de fotogramas clave.
+| ID | Comprobación reproducible |
+|---|---|
+| P01 | Arrancar el servidor desde la raíz y comprobar que el visor carga todos sus recursos localmente. |
+| P02 | Seleccionar cada escena y clip, reproducir, pausar, mover el deslizador y reiniciar. |
+| P03 | Rueda durante T01: solo una transición. Tras el rearme, una nueva entrada funciona. En T02 comprobar que la cortina inicial sigue la rueda, se detiene y admite retroceso antes de negro. |
+| P04 | Comparar el hero con la referencia del caballero sentado de espaldas junto al fuego. Seguir la llamarada y el ascenso hasta perder el suelo y el caballero en el negro. Recorrer el descenso con el deslizador. Primero aparece la bóveda bajo el cielo negro, después el altar y finalmente el suelo. Comparar dos instantes con las mismas columnas visibles y comprobar que su anchura y separación horizontal son idénticas. A mitad del descenso todavía está atenuada y al terminar alcanza la luz de reposo. |
+| P05 | Comprobar la vista frontal del Santuario, la Guardiana a la derecha y el deslizamiento del caballero desde la izquierda con pose fija y cámara estabilizada. Ya en reposo, ambos respiran suavemente con los pies fijos. En la Hoguera, el caballero respira sin desplazar el asiento y la luz del cinturón se atenúa hacia la derecha. Con movimiento reducido se omiten las tres respiraciones. About me solo aparece al pulsar la marca. |
+| P06 | Comprobar pausa negra, exactamente tres impactos introductorios, luz creciente y apertura circular desde la tercera chispa. Con la apertura aparecen el espadón vertical y el escudo junto a Inventario. Probar los seis carteles con ratón y Tab. El espadón, el hacha y el broquel se difuminan detrás del texto. Comprobar el bucle y la salida hacia Contacto. |
+| P07 | Retroceder con fundido corto; en la línea principal el último nodo es Contacto. |
+| P08 | Abrir Inventario en la esquina superior derecha del escenario en las seis escenas y en cada clip, incluida la cortina manual. Comparar el instante antes y después y reanudar también un título de zona pausado. |
+| P09 | Probar I, el botón de texto, Esc por capas, restauración de foco y scroll interno. Abrir el inventario sobre Contacto y durante el despliegue de una ficha. Verificar que la cortina se pausa y se reanuda en el mismo punto. La rueda del inventario conserva la consulta y la del mapa vuelve al Santuario sin iniciar T02. |
+| P10 | Comprobar el anillo de puntos junto al título del inventario en las cinco pestañas. Activar la Marca desde el recorrido y el lector. Comprobar el regreso por cenizas a la hoguera de cada zona y el menú de destinos al pulsar la hoguera. En ambas zonas el origen está atenuado y deshabilitado, y el otro destino permite viajar. |
+| P11 | Verificar señal de saponita, pulso y partículas. Abrir la lista de correo, GitHub y LinkedIn. Comprobar que al pasar el cursor o usar Tab se ilumina cada fila con el dorado de Viajar. Verificar enlaces, ausencia de formulario y teléfono y retorno del foco a la señal al cerrar. |
+| P12 | Realizar las mismas acciones con rueda, teclado y botones táctiles. Revisar controles separados del lienzo. |
+| P13 | Cambiar duración/easing en una copia de la configuración, repetir el clip y verificar decisiones provisionales. |
+| P14 | Revisar dependencia local, alcance de siluetas y placeholders y ausencia de recursos propietarios, datos inventados o backend. |
+| P15 | Revisar las cinco pestañas. Distinguir las aficiones, proyectos y certificados de muestra de los siete hitos del CV. Comprobar selección, vista previa, icono, detalle y recuperación del foco al cerrar con Esc o clic exterior. |
+| P16 | Entrar en la hoguera de Grandes Archivos y activar T07. Comprobar bibliotecas, chispas, negro, aparición descendente, árbol izquierdo y lector derecho. Cambiar nota y desplazar texto. Activar «Volver a Grandes Archivos» al pie del árbol o junto a Notas en móvil. Comprobar que T04 vuelve a la hoguera local sin repetir el rótulo y que al reabrir el lector sigue la misma nota. |
+| P17 | En Recorrido, T05 y T06 presentan una vez el rótulo de zona algo por encima del centro. Solo al terminar aparece la cabecera superior. Probar también el paso de Revisión a Recorrido desde la hoguera de Archivos. Salir antes debe cancelar el rótulo sin destellos. La Marca del lector retorna a la hoguera local. Viajar al Santuario vuelve al hero original y un gesto nuevo activa la intro completa. |
+| P18 | Comparar los keyframes del visor con los siete storyboards, registrar divergencias, evidencia de ejecución y limitaciones. |

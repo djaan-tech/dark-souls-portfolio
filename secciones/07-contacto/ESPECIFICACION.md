@@ -1,15 +1,9 @@
-# Señal de invocación / Contacto
+# Señal de saponita
 
-## Composición provisional
-Pantalla negra con única señal luminosa en centro inferior; formulario y enlaces como rectángulos superpuestos solo al activar.
+## Composición e interacción · revisión #8
 
-## Movimiento y comportamiento
-T03 fundido desde herrería. Señal en pulso discreto. Clic abre formulario y GitHub/LinkedIn; ESC o clic exterior cierra y recupera foco. No enviar mensajes.
-
-## Decisiones pendientes
-D06, D13. Posición exacta, pulso, apertura, campos y enlaces. Integración real fuera de alcance.
+T03 oscurece la escena, insinúa una luz tenue y revela la señal en el centro inferior. Mantener el pulso y las partículas sobre suelo oscuro. Pulsar la señal abre la lista de correo electrónico, GitHub y LinkedIn. El correo abre el cliente local y cada perfil se abre en una pestaña nueva. Se excluyen el formulario y el teléfono. El visitante puede abrir el inventario desde el panel y recuperar el foco en la señal al cerrar.
 
 ## Revisión
-Ver `wireframe.svg`. Aplican T03; P11. Los tiempos están en `../../config/timeline.json`. Registrar feedback en `../../docs/REVISIONES.md`. No convertir el esquema en arte final.
 
-Revisar también `storyboard.svg` para estados clave y movimiento.
+Comparar `wireframe.svg` y `storyboard.svg` con los fotogramas del visor. Las ventanas de cada transición se editan en `../../config/timeline.json`. La Issue #5 recoge los criterios de esta sección, junto con P18 para la revisión de planos. Registrar observaciones de encuadre o ritmo en `../../docs/REVISIONES.md`.

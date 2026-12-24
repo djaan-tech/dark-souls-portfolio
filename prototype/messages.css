@@ -1,18 +1,36 @@
 /* Mensajes de saponita y fichas de la Herrería. */
-.inscription, #forge-detail {
-  --gold: #d7b478;
-  --rule: linear-gradient(90deg, transparent, #846139 11%, #cbb489 48%, #f5dda7 50%, #cbb489 52%, #846139 89%, transparent);
-  font: normal clamp(1rem, 1.6vw, 1.2rem)/1.45 Georgia, "Times New Roman", serif;
-  color: #eee8dd;
+/* El marco y los iconos compartidos se desaturan solo dentro del mensaje. */
+.inscription, #forge-detail, #speech, .scene-dialog:is(#travel, #contact), .speaker::before {
+  filter: grayscale(1);
+}
+.scene-dialog:is(#travel, #contact) {
+  background: var(--panel);
+  border: 1px solid transparent;
+  border-image: var(--frame);
+  box-shadow: inset 0 0 1.6rem #000b, 0 1.2rem 3rem #0009;
+  border-radius: 0;
+}
+.scene-dialog:is(#travel, #contact) .dialog-header {
+  align-items: center;
+  background: var(--metal);
+  background-position: left bottom;
+  padding-bottom: .65rem;
+}
+.scene-dialog:is(#travel, #contact) h2 {
   text-shadow: 0 1px 3px #000;
-  scrollbar-color: #896f47 #12100d;
+}
+.inscription, #forge-detail {
+  font: normal clamp(1rem, 1.6vw, 1.2rem)/1.45 Georgia, "Times New Roman", serif;
+  color: #e8e8e8;
+  text-shadow: 0 1px 3px #000;
+  scrollbar-color: #999 #191919;
   overscroll-behavior: contain;
 }
 /* La luz atraviesa la misma retícula de cuatro píxeles que el inventario. */
 .inscription-body, .forge-frame, #speech, .message-actions button, .scene-dialog:is(#travel, #contact) {
   isolation: isolate;
-  --embers: radial-gradient(circle, #ffb057 0 .98px, transparent 1.38px) 0 0 / 4px 4px;
-  --glint: radial-gradient(circle, #edc38e 0 .75px, transparent 1.08px) left bottom / 4px 3px repeat-x;
+  --dust: radial-gradient(circle, #aaa 0 .8px, transparent 1.15px) 0 0 / 4px 4px;
+  --glint: radial-gradient(circle, #aaa 0 .75px, transparent 1.08px) left bottom / 4px 3px repeat-x;
 }
 .inscription-body, .message-actions button { position: relative; }
 .inscription-body::before, .forge-frame::before, #speech::before, .message-actions button::before, .scene-dialog:is(#travel, #contact)::before {
@@ -21,7 +39,7 @@
   inset: 0;
   pointer-events: none;
   z-index: -1;
-  background: var(--embers);
+  background: var(--dust);
 }
 .inscription-body::before {
   mask-image: radial-gradient(ellipse 18% 66% at 16% 50%, transparent 20%, #0005 46%, transparent 100%),
@@ -52,47 +70,34 @@
   max-height: 60%;
   padding: 6px 0;
   overflow: auto;
-  background:
-    var(--rule) center top 5px / 100% 1px no-repeat,
-    var(--rule) center bottom 5px / 100% 1px no-repeat,
-    linear-gradient(90deg, transparent, #100e0bea 9%, #110f0ceb 90%, transparent);
-  backdrop-filter: blur(2px);
-  mask-image: linear-gradient(90deg, transparent, black 6% 94%, transparent);
+  background: var(--panel);
+  border: 1px solid transparent;
+  border-image: var(--frame);
+  box-shadow: inset 0 0 1.5rem #000, 0 10px 32px #0009;
 }
-.inscription::before, .inscription::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  width: 7px; height: 7px;
-  transform: translateX(-50%) rotate(45deg);
-  border: 1px solid #e8cf99;
-  background: #503516;
-  box-shadow: -5px 5px 0 -2px #c09961, 5px -5px 0 -2px #c09961;
-}
-.inscription::before { top: 2px; }
-.inscription::after { bottom: 2px; }
 .inscription-body {
   display: grid;
   align-items: center;
   grid-template-columns: 19% 1fr;
   gap: 3%;
   padding: 1.1rem 8% .35rem;
-  background: radial-gradient(ellipse 12% 48% at 16% 52%, #ff8a151c, transparent),
-    radial-gradient(ellipse 13% 10% at 16% 88%, #ffbd6330, transparent);
+  background: radial-gradient(ellipse 12% 48% at 16% 52%, #ccc1, transparent),
+    radial-gradient(ellipse 13% 10% at 16% 88%, #ccc2, transparent);
 }
 @container (min-width: 62rem) {
   .inscription article { min-height: 7.7em; }
 }
-.inscription img { width: 7.5rem; max-width: 108%; height: auto; justify-self: center; filter: drop-shadow(0 0 4px #ffa02b44); }
-.inscription h2 { font-size: 1.25em; color: #fff0cb; }
+.inscription img { width: 7.5rem; max-width: 108%; height: auto; justify-self: center; filter: drop-shadow(0 0 4px #fff2); }
+.inscription h2 { font-size: 1.25em; color: #f1f1f1; }
 .inscription p { margin: .55em 0; line-height: 1.36; text-wrap: pretty; }
-.message-count { display: block; color: #d2bf9e; font-size: .84em; text-align: right; font-variant-numeric: tabular-nums; }
+.message-count { display: block; color: #bdbdbd; font-size: .84em; text-align: right; font-variant-numeric: tabular-nums; }
 .message-actions {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
   gap: 0 1.1em;
-  background: var(--rule) center top / 96% 1px no-repeat;
+  background: var(--metal);
+  background-position: left top;
 }
 .message-actions button {
   display: inline-flex; align-items: center; gap: .45em;
@@ -101,15 +106,15 @@
 }
 .message-actions kbd {
   display: grid; place-items: center;
-  min-width: 1.6rem; height: 1.6rem; border-radius: 50%;
-  padding: .2em; border: 1px solid #a48b6a;
-  box-shadow: inset 0 1px 2px #fff3, 0 2px 3px #000;
-  background: radial-gradient(circle at 50% 20%, #5b4538, #191210 77%);
-  color: #fff1d2; font: .9rem Georgia, serif;
+  min-width: 1.6rem; height: 1.6rem; border-radius: 3px;
+  padding: .2em .36rem; border: 1px dotted #999;
+  box-shadow: inset 0 0 2px #000, 0 1px 2px #000;
+  background: #070707;
+  color: #eee; font: .9rem Georgia, serif;
 }
-.message-actions button:first-child kbd { font-size: .78rem; color: #c5e28f; }
+.message-actions button:first-child kbd { font-size: .78rem; }
 .message-actions button:is(:hover, :focus-visible) {
-  color: #ffe2a2; background: radial-gradient(ellipse, #b3732c55, transparent 72%);
+  color: #fff; background: radial-gradient(ellipse, #9993, transparent 72%);
   outline-offset: -2px;
 }
 .forge-label:hover { background: transparent; }
@@ -118,49 +123,40 @@
   width: min(94vw, 46rem);
   border-radius: 0;
   padding: clamp(.85rem, 3.2vw, 2.45rem) clamp(.85rem, 4vw, 3.15rem);
-  background:
-    var(--rule) center 3% / 100% 1px no-repeat, var(--rule) center 97% / 100% 1px no-repeat,
-    repeating-linear-gradient(130deg, #c0ad7a07 0 1px, transparent 1px 4px),
-    linear-gradient(#0c0b09bc, #0d0b09b5), url("./inventory-grain.svg") center, #191613;
-  border: 1px solid #6f5636;
-  border-image: linear-gradient(105deg, #ac9166, #382d20 14%, #5c4931 76%, #a08a60) 1;
+  background: var(--panel);
+  border: 1px dotted #999;
   box-shadow: inset 0 0 1.75rem #000, 0 10px 38px #000;
 }
 .forge-frame {
   position: relative; padding: 1.1rem 6% 0;
-  background: radial-gradient(ellipse at 30% 0%, #211b1299, transparent 60%), #0b0a09ec;
-  border: 1px solid #80633b;
-  box-shadow: 0 0 0 3px #0f0d09, 0 0 0 4px #62492f66, inset 0 0 1.8rem black;
-}
-.forge-frame::after {
-  content: ""; position: absolute; inset: -6px; pointer-events: none;
-  --corner-gem: radial-gradient(closest-side, #dcc183 21%, #231a0e 24% 54%, #94764b 58% 72%, transparent 76%);
-  background: var(--corner-gem) left top, var(--corner-gem) right top, var(--corner-gem) left bottom, var(--corner-gem) right bottom;
-  background-size: 12px 12px; background-repeat: no-repeat;
+  background: #050505b5;
+  border: 1px solid transparent;
+  border-image: var(--frame);
+  box-shadow: inset 0 0 1.8rem #000;
 }
 .forge-frame header {
   display: flex; align-items: end; gap: .75rem; padding: 0 0 .5rem;
   background: var(--glint);
 }
-.forge-frame svg { width: 3.7rem; height: 3.7rem; filter: drop-shadow(0 0 6px #fabe602e); }
-.forge-frame h2 { font-size: 1.55em; color: var(--gold); }
+.forge-frame svg { width: 3.7rem; height: 3.7rem; filter: drop-shadow(0 0 6px #fff2); }
+.forge-frame h2 { font-size: 1.55em; color: #eee; }
 .forge-frame .message-count { margin-left: auto; font-size: .78em; }
 #forge-copy {
   --line: 1.48em;
   margin: .65em 0 1em 4.45rem;
   min-height: calc(9 * var(--line));
   line-height: var(--line);
-  background: radial-gradient(circle at 50% calc(100% - 1px), #bca47c83 .6px, transparent 1px) 0 0 / 4px var(--line);
+  background: radial-gradient(circle at 50% calc(100% - 1px), #88888973 .6px, transparent 1px) 0 0 / 4px var(--line);
 }
 #forge-copy p { margin: 0; text-wrap: pretty; }
 #forge-copy p + p { padding-top: var(--line); }
-#forge-copy p:first-child { color: #decaa6; font-style: italic; }
+#forge-copy p:first-child { color: #ccc; font-style: italic; }
 .forge-frame .message-actions { padding: .25rem 0; gap: 0 .65rem; }
-.souls-line { font: italic 1.1rem/1.35 Georgia, serif; color: #d8be8c; margin: .85rem 0; }
+.souls-line { font: italic 1.1rem/1.35 Georgia, serif; color: #ccc; margin: .85rem 0; }
 @media (prefers-reduced-motion: no-preference) {
   .inscription article, #forge-copy p { animation: panel-in .24s ease-out; }
   .inscription img { animation: soul-light 4s ease-in-out infinite alternate; }
-  @keyframes soul-light { to { filter: drop-shadow(0 0 6px #ffa02b66) brightness(1.12); } }
+  @keyframes soul-light { to { filter: drop-shadow(0 0 6px #fff3) brightness(1.12); } }
 }
 @container (max-width: 44rem) {
   .inscription { top: 49%; max-height: 94%; font-size: .94rem; }
@@ -192,25 +188,25 @@
 .speaker::before {
   content: "Hablar"; position: absolute; bottom: calc(100% + .4rem); left: 50%;
   transform: translateX(-50%); pointer-events: none; opacity: 0;
-  color: #ffebc6; font: 1rem Georgia, serif; padding: .3rem 1.5rem;
-  background: linear-gradient(90deg, transparent, #100e0ded 18% 82%, transparent);
-  border-block: 1px solid; border-image: linear-gradient(90deg, transparent, #d2ad71, transparent) 1;
+  color: #eee; font: 1rem Georgia, serif; padding: .3rem 1.5rem;
+  background: linear-gradient(90deg, transparent, #101010ed 18% 82%, transparent);
+  border-block: 1px solid; border-image: linear-gradient(90deg, transparent, #aaa, transparent) 1;
 }
 .speaker[aria-expanded="false"]:is(:hover, :focus-visible)::before { opacity: 1; }
 #speech {
-  --frame: #947449;
   --pointer: 50%;
   z-index: 4;
   width: min(24rem, 42%);
   top: calc(var(--y) - 15%);
   transform: translate(-50%, -100%);
-  border: 1px solid var(--frame);
+  border: 1px solid transparent;
+  border-image: var(--frame);
   padding: 1rem 1.35rem 1.1rem;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(ellipse at top, #77502a27, transparent 80%), #100e0af5;
-  box-shadow: inset 0 0 0 3px #100e0a, inset 0 0 0 4px #654f3266, 0 5px 25px #000b;
-  color: #f0eadf;
+  background: var(--panel);
+  box-shadow: inset 0 0 1rem #000, 0 5px 25px #000b;
+  color: #e8e8e8;
   font: normal clamp(1rem, 1.55cqw, 1.15rem)/1.44 Georgia, serif;
   outline: none;
 }
@@ -219,11 +215,11 @@
   position: absolute; width: 1rem; height: 1rem;
   left: var(--pointer); top: 100%;
   transform: translate(-50%, -50%) rotate(45deg);
-  border-right: 1px solid var(--frame); border-bottom: 1px solid var(--frame);
-  background: #100e0a;
+  border-right: 1px dotted #aaa; border-bottom: 1px dotted #aaa;
+  background: #080808;
 }
 #speech h2 {
-  font-size: 1.06em; color: #ebc88f;
+  font-size: 1.06em; color: #eee;
   padding: 0 1.5rem .46em 0;
   background: var(--glint);
 }
@@ -231,19 +227,19 @@
 #speech p { margin: .55em 0 0; text-wrap: pretty; }
 #speech-close {
   position: absolute; top: .25rem; right: .25rem;
-  color: #c9b594; font: 1.45rem Georgia, serif;
+  color: #bbb; font: 1.45rem Georgia, serif;
   width: 44px; padding: 0; border: none; background: transparent;
 }
-#speech-close:is(:hover, :focus-visible) { color: white; text-shadow: 0 0 8px #fbb958; outline-offset: -5px; }
+#speech-close:is(:hover, :focus-visible) { color: white; text-shadow: 0 0 8px #aaa; outline-offset: -5px; }
 #speech-text {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-color: #b8935b #241b10;
+  scrollbar-color: #999 #191919;
   scrollbar-width: thin;
   outline: none;
 }
-#speech-text:focus-visible { outline: 1px dotted #b8996899; outline-offset: 3px; }
+#speech-text:focus-visible { outline: 1px dotted #aaa9; outline-offset: 3px; }
 #speech[data-speaker="hearth-knight"] #speech-text {
   max-height: min(13.25em, 32cqw);
   padding-right: .75rem;
@@ -255,15 +251,15 @@
   position: absolute;
   inset: auto 1.35rem .25rem;
   font: normal .88em Georgia, serif;
-  color: #ecc48b;
+  color: #ddd;
   background: var(--glint);
   background-position: left top;
   border: none;
 }
 #speech-more span { margin-left: .35rem; }
 #speech-more:is(:hover, :focus-visible) {
-  color: #fff3cc;
-  text-shadow: 0 0 .6rem #ffa148;
+  color: #fff;
+  text-shadow: 0 0 .6rem #aaa;
   outline-offset: -3px;
 }
 @container (min-width: 53rem) {

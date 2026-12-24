@@ -2,8 +2,9 @@
 
 ## [Unreleased]
 ### Changed
+- Mensajes · Los diálogos, Sobre mí, las disciplinas, Viajar y Contacto comparten el marco y el fondo de puntos del inventario en escala de grises.
 - Mensajes · El caballero de la hoguera cuenta la historia de la Primera Llama en un texto desplazable. La nueva alma de jefe, los reflejos y las líneas de las fichas comparten la trama de puntos del inventario.
-- Personajes · El caballero de la hoguera, el del Santuario y la Guardiana tienen diálogos al pulsarlos. Un alma dorada de puntos ilustra la marca de Sobre mí.
+- Personajes · El caballero de la hoguera, el del Santuario y la Guardiana tienen diálogos al pulsarlos. Un alma de puntos ilustra la marca de Sobre mí.
 - Santuario y Herrería · La marca del suelo cuenta la trayectoria de Daniel en tres mensajes. Las seis disciplinas abren fichas ilustradas con navegación por teclado. Viajar y Contacto incorporan frases del juego adaptadas al español.
 - Sonido · La llamarada de ambas hogueras incorpora una ráfaga de fuego. El tercer golpe que revela al herrero combina el martillo con un yunque grabado. Ambas mezclas son de 16 bits.
 - Sonido · Una grabación de fuego suavizada sustituye el ruido generado. Al viajar, un acorde acompaña el rótulo de destino. Las brasas, la llamarada y el acorde se reproducen en PCM de 16 bits.

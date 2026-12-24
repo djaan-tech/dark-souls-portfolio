@@ -1,5 +1,9 @@
 # Registro de revisiones
 
+## Mensajes en escala de grises · 24 de diciembre de 2026
+
+Se ha retirado el dorado de las conversaciones, Sobre mí, las fichas de Herrería, Viajar y Contacto. Los mensajes reutilizan la textura y el marco de puntos del inventario. La escala de grises se aplica dentro de los mensajes, incluido el icono del alma. El inventario y las escenas conservan sus colores. Se comprobó el recorrido a 1158 × 901, escala 1.
+
 ## El relato de la hoguera y la luz de los mensajes · 23 de diciembre de 2026
 
 El caballero de la primera hoguera relata el origen del fuego y el despertar de la ceniza. El texto es original y se inspira en los prólogos de [Dark Souls](https://en.wikiquote.org/wiki/Dark_Souls) y [Dark Souls III](https://darksouls3.wikidot.com/prologue). La rueda sobre el personaje o su bocadillo, el teclado y el botón de lectura permiten recorrer la historia sin avanzar de escena.

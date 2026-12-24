@@ -1,14 +1,16 @@
 /* El dibujo queda bajo el texto y los controles conservan sus cajas originales. */
+.inventory-dialog, .item-detail, .inscription, #forge-detail, #speech, .scene-dialog {
+  --metal: radial-gradient(circle, #ccc4b6 0 .95px, transparent 1.25px) left / 4px 3px repeat-x;
+  --frame: url("./inventory-frame.svg?v=puntos-1") 25 / 25px round;
+  --panel: linear-gradient(#06060888, #06060869), url("./inventory-grain.svg?v=puntos-1") center, #060608fa;
+}
 .inventory-dialog, .item-detail {
   --inv-brass: #e3d6c1;
   --ruling: radial-gradient(circle, #c0ae8c 0 .75px, transparent 1px) left center / 4px 3px repeat-x;
   --row: radial-gradient(circle, #88888973 0 .6px, transparent .95px) left bottom / 4px 3px repeat-x;
   --vertical: radial-gradient(circle, #ada599b3 0 .8px, transparent 1.15px) left top / 3px 4px repeat-y;
-  --metal: radial-gradient(circle, #ccc4b6 0 .95px, transparent 1.25px) left / 4px 3px repeat-x;
   --fine: radial-gradient(circle, #888 0 .68px, transparent .95px) 0 0 / 4px 4px;
   --gold: radial-gradient(circle, #fead50 0 .98px, transparent 1.38px) 0 0 / 4px 4px;
-  --frame: url("./inventory-frame.svg?v=puntos-1") 25 / 25px round;
-  --panel: linear-gradient(#06060888, #06060869), url("./inventory-grain.svg?v=puntos-1") center, #060608fa;
   --dialog-backdrop: #0009;
   color: #e8e7e5;
   font: normal 1rem/1.28 Georgia, "Times New Roman", serif;

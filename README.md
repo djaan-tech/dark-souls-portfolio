@@ -1,5 +1,7 @@
 # DarkSouls III
 
+<p align="center"><em>Portfolio project</em></p>
+
 ## Fase 02 · Color interactivo y recorrido inmersivo
 
 La versión de referencia está publicada en [`feature/arte-02-color-recorrido`](https://github.com/djaan-tech/dark-souls-portfolio/tree/feature/arte-02-color-recorrido) en el [commit `2c39eef`](https://github.com/djaan-tech/dark-souls-portfolio/commit/2c39eef35729cacf58d112b2049cd913e8790fc3). El [recorrido](http://127.0.0.1:8000/prototype/) ocupa la ventana y conserva el encuadre 16:9 sobre negro. Las cinco escenas ilustradas y el lector comparten el reloj de los ocho clips del animatic (T01–T07 y retroceso).

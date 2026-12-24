@@ -1,70 +1,72 @@
 <svg xmlns="http://www.w3.org/2000/svg">
   <symbol id="profile" viewBox="0 0 64 64">
-    <g stroke="#e6d6ad" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#554a39" d="M6 57L11 46 20 41 13 34 20 13 32 5 44 13 51 34 44 41 53 46 58 57Z"/>
+    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
+      <path fill="#604c32" d="M6 57L11 46 20 41 13 34 20 13 32 5 44 13 51 34 44 41 53 46 58 57Z"/>
       <path fill="none" d="M15 34L32 18 49 34M20 41L32 51 44 41"/>
     </g>
     <path fill="#e6d6ad" d="M21 32L32 23 43 32 38 40 32 44 26 40Z"/>
   </symbol>
   <symbol id="map" viewBox="0 0 64 64">
-    <g stroke="#e6d6ad" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#554a39" d="M6 15L23 8 41 15 58 8V49L41 56 23 49 6 56Z"/>
-      <path fill="none" d="M23 8V49M41 15V56M12 30L17 35M17 30L12 35"/>
+    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
+      <path fill="#604c32" d="M9 12Q18 7 28 12L49 6 55 49 40 55 25 51 14 57Z"/>
+      <path fill="none" d="M21 12L28 51M41 10L46 52M14 32L20 26M14 26L20 32"/>
     </g>
+    <path fill="#e6d6ad" d="M34 16L40 29 35 42 30 29Z"/>
   </symbol>
   <symbol id="technical" viewBox="0 0 64 64">
-    <g stroke="#e6d6ad" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#554a39" d="M32 6L39 17 32 24 25 17Z"/>
+    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
+      <path fill="#604c32" d="M32 6L39 17 32 24 25 17Z"/>
       <path fill="none" d="M28 22L10 56M36 22L54 56M12 36Q32 51 52 36M32 36V49"/>
     </g>
   </symbol>
   <symbol id="cube" viewBox="0 0 64 64">
-    <g stroke="#e6d6ad" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#554a39" d="M32 5L55 18V45L32 59 9 45V18Z"/>
+    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
+      <path fill="#604c32" d="M32 5L55 18V45L32 59 9 45V18Z"/>
       <path fill="none" d="M9 18L32 32 55 18M32 32V59"/>
     </g>
   </symbol>
   <symbol id="project" viewBox="0 0 64 64">
-    <g stroke="#e6d6ad" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#554a39" d="M12 57V8L36 12 55 10 45 22 55 34 35 36 12 32Z"/>
-      <path fill="none" d="M6 57H21M32 17V29M26 23H38"/>
+    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
+      <path fill="#604c32" d="M14 14L32 10 54 16 44 25 55 38 32 32 14 37Z"/>
+      <path fill="none" d="M14 7V57M8 57H20"/>
     </g>
+    <path fill="#e6d6ad" d="M14 2L20 10 14 16 8 10ZM32 15L37 22 32 29 27 22Z"/>
   </symbol>
   <symbol id="film" viewBox="0 0 64 64">
-    <g stroke="#e6d6ad" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#554a39" d="M7 12H57V52H7Z"/>
-      <path fill="none" d="M8 20H56M8 44H56M19 12V20M32 12V20M45 12V20M19 44V52M32 44V52M45 44V52"/>
+    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
+      <path fill="#604c32" d="M6 17L32 6 58 17V47L32 58 6 47Z"/>
+      <path fill="none" d="M6 24L32 13 58 24M6 40L32 51 58 40"/>
     </g>
-    <path fill="#e6d6ad" d="M27 24L41 32 27 40Z"/>
+    <path fill="#e6d6ad" d="M26 21L44 32 26 43Z"/>
   </symbol>
   <symbol id="dossier" viewBox="0 0 64 64">
-    <g stroke="#e6d6ad" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#554a39" d="M7 15H26L33 22H57V51H7Z"/>
-      <path fill="none" d="M8 27H56M27 39H38"/>
+    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
+      <path fill="#604c32" d="M9 12Q9 6 16 6H49Q55 6 55 12V17H49V51Q49 58 42 58H11Q5 58 5 46H12V15Z"/>
+      <path fill="none" d="M11 46H38Q38 57 44 57M15 7L18 17H50M21 25H40M21 33H32"/>
     </g>
   </symbol>
   <symbol id="certificate" viewBox="0 0 64 64">
-    <g stroke="#e6d6ad" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#554a39" d="M14 8H52V42L42 52H14Z"/>
+    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
+      <path fill="#604c32" d="M14 8H52V42L42 52H14Z"/>
       <path fill="none" d="M22 18H43M22 26H36M33 47L29 59 38 55 46 59 43 47"/>
     </g>
     <path fill="#e6d6ad" d="M38 31L48 40 38 49 28 40Z"/>
   </symbol>
   <symbol id="distinction" viewBox="0 0 64 64">
-    <g stroke="#e6d6ad" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#554a39" d="M32 5L40 23 58 28 44 41 47 57 32 48 17 57 20 41 6 28 24 23Z"/>
+    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
+      <path fill="#604c32" d="M32 5L40 23 58 28 44 41 47 57 32 48 17 57 20 41 6 28 24 23Z"/>
       <path fill="none" d="M32 22V42M23 32H41"/>
     </g>
   </symbol>
   <symbol id="key" viewBox="0 0 64 64">
-    <g stroke="#e6d6ad" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#554a39" d="M29 22L42 7 56 21 42 35Z"/>
-      <path fill="none" d="M35 29L9 55M14 50L21 57M21 43L27 49M42 20V22"/>
+    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
+      <path fill="#604c32" d="M31 19Q25 6 40 9Q47 0 52 13Q65 18 55 25Q58 40 45 33Z"/>
+      <path fill="none" d="M39 26L8 57M13 52L22 60M20 45L28 52M40 17L48 25M48 17L40 25"/>
     </g>
   </symbol>
   <symbol id="study" viewBox="0 0 64 64">
-    <g stroke="#e6d6ad" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#554a39" d="M5 11Q21 9 32 18Q43 9 59 11V49Q43 47 32 55Q21 47 5 49Z"/>
+    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
+      <path fill="#604c32" d="M5 11Q21 9 32 18Q43 9 59 11V49Q43 47 32 55Q21 47 5 49Z"/>
       <path fill="none" d="M32 18V55M12 22L24 25M12 31L24 34M40 25L52 22M40 34L52 31"/>
     </g>
   </symbol>

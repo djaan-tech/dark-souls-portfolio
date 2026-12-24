@@ -67,7 +67,7 @@
   background: #090909;
   border: 1px dotted #b1aa9c;
 }
-.inv-emblem { padding: .15rem; }
+.inv-emblem { padding: .32rem; }
 #inventory-scene { margin: 0 0 0 auto; color: #ccbea6; text-align: right; }
 .inv-heading .dark-sign { font-size: .93rem; }
 #close-inventory, .item-detail .dialog-header button { padding: .3rem .6rem; }
@@ -136,7 +136,7 @@
   background: #070707;
 }
 .inventory-tabs :is(span, small) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.inventory-tabs svg { display: block; width: 100%; aspect-ratio: 1; filter: grayscale(1) brightness(1.1); }
+.inventory-tabs svg { display: block; margin: auto; width: 82%; aspect-ratio: 1; filter: grayscale(1) brightness(1.1); }
 .inventory-tabs button[aria-selected="true"] {
   border-color: #dfc79c;
   background: radial-gradient(#080604 34%, #27190bca), var(--gold), #201208;
@@ -174,7 +174,7 @@
   color: #f0ede7;
   margin-bottom: .45rem;
 }
-.inv-name svg { flex: none; width: 3.2rem; height: 3.2rem; }
+.inv-name svg { padding: .24rem; flex: none; width: 3.2rem; height: 3.2rem; }
 .inv-profession, .inv-empty-message { margin: 0 0 .85rem; color: #c7c6c3; font-size: .96rem; }
 .inv-skills { margin-top: 1.35rem; }
 .inv-stats .inv-status { display: flex; flex-direction: column; }
@@ -288,10 +288,10 @@
 }
 .item-grid svg, .inv-plate svg {
   display: block;
-  width: 95%;
-  height: 95%;
+  width: 74%;
+  height: 74%;
   position: absolute;
-  bottom: 8%;
+  bottom: 14%;
   z-index: 1;
   filter: grayscale(1) brightness(1.1);
 }
@@ -309,15 +309,15 @@
   content: "";
   position: absolute;
   bottom: 8%;
-  width: 78%;
-  height: 15%;
+  width: 62%;
+  height: 12%;
   border-radius: 50%;
   border-bottom: 2px dotted #dbb783;
   background: radial-gradient(ellipse, transparent 47%, #c1b6a2 53%, transparent 62%, #dedede 70%);
   mask: radial-gradient(circle, black 0 1px, transparent 1.35px) 0 0 / 3px 3px;
   box-shadow: 0 3px 6px #000c;
 }
-.inv-plate::before { width: min(80%, 10rem); bottom: 7%; }
+.inv-plate::before { width: min(65%, 8rem); bottom: 10%; }
 .inv-plate svg { filter: drop-shadow(0 1px 3px #000) drop-shadow(0 0 9px #edba662e); }
 .item-grid button[aria-current="true"] svg { filter: brightness(1.1); }
 .inv-name svg, .inv-emblem { filter: grayscale(.85) brightness(1.2); }

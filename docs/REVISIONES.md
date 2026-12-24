@@ -6,7 +6,7 @@ Los peldaños se dibujan junto con los estantes. Ambos comparten el desplazamien
 
 La prueba de perspectiva de `scripts/check_ascii_preview.py` compara la escalera desde el centro y desde dos extremos de la cámara, descontando el movimiento de las columnas. La comprobación pasó a 320, 390, 1158, 1280 y 1366 píxeles de ancho en Chromium. La prueba de repetición del Santuario también detectó diferencias al rebobinar. El visor invalida el fondo guardado cuando el reloj retrocede.
 
-El título del README conserva el nombre DarkSouls III y toma como referencia la trama de puntos de OneRing. El SVG está en el repositorio y amplía los puntos en pantallas estrechas.
+El título del README conserva el nombre DarkSouls III y toma como referencia la trama de puntos de OneRing. El SVG usa los contornos de OptimusPrinceps Regular y amplía los puntos en pantallas estrechas. No requiere instalar la fuente.
 
 ## Rendimiento y publicación · 24 de diciembre de 2026
 

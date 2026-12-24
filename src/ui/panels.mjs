@@ -1,7 +1,7 @@
 import { symbols } from "./sheets.mjs";
 import { setupMessages } from "./messages.mjs";
 import { drawDarkSign } from "./dark-sign.mjs";
-import { setupInventoryDots } from "./inventory-dots.mjs";
+import { setupForgeDots } from "./inventory-dots.mjs";
 
 import { notes } from "./notes.mjs";
 export function setupReader(ui) {
@@ -322,6 +322,6 @@ export function setupPanels(ui, { act, lockGesture, formatTime, hitos, samples }
   }
 
   const showAbout = setupMessages(ui, open);
-  const dispose = setupInventoryDots(inventory, detail, ui["forge-detail"]);
+  const dispose = setupForgeDots(ui["forge-detail"]);
   return { dispose, showAbout, toggleInventory, openTravel, openContact: () => open(ui.contact) };
 }

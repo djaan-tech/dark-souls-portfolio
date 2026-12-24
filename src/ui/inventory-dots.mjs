@@ -1,4 +1,4 @@
-import { icons as iconsUrl, symbols } from "./sheets.mjs";
+import { symbols } from "./sheets.mjs";
 import { pixelGrid } from "../render/ascii-dots.mjs";
 
 // Muestras de los mismos símbolos que usa <use>. El SVG original se mantiene
@@ -55,17 +55,16 @@ function printIcon({ image, size, offsets }, id, side, pitch) {
   return canvas.toDataURL();
 }
 
-export function setupInventoryDots(...panels) {
+export function setupForgeDots(panel) {
   let active = true;
-  const sheets = new Map();
+  let sheet;
   const prints = new Map();
-  const icons = panels.flatMap(panel => [...panel.querySelectorAll("svg")]);
+  const icons = panel.querySelectorAll("svg");
 
   function paint(svg) {
     const use = svg.querySelector("use");
     const [file, id] = (use.getAttribute("href") ?? "").split("#");
-    const sheet = file ? sheets.get(new URL(file, document.baseURI).href) : undefined;
-    if (!sheet?.offsets.has(id)) {
+    if (!file || new URL(file, document.baseURI).href !== symbols || !sheet?.offsets.has(id)) {
       svg.querySelector("image")?.remove();
       use.removeAttribute("opacity");
       return;
@@ -96,13 +95,11 @@ export function setupInventoryDots(...panels) {
     resize.observe(svg);
     selection.observe(svg.querySelector("use"), { attributeFilter: ["href"] });
   }
-  for (const file of [iconsUrl, symbols]) {
-    readSheet(file).then(sheet => {
-      if (!active) return;
-      sheets.set(file, sheet);
-      icons.forEach(paint);
-    }).catch(error => console.warn("No se pudo tramar el inventario", error));
-  }
+  readSheet(symbols).then(result => {
+    if (!active) return;
+    sheet = result;
+    icons.forEach(paint);
+  }).catch(error => console.warn("No se pudo tramar la Herrería", error));
   return () => {
     active = false;
     resize.disconnect();

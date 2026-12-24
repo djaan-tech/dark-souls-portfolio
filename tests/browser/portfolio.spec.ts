@@ -32,7 +32,15 @@ test("Relato, inventario, Santuario, trayectoria, Herrería y Contacto", async (
   await expect(el("speech")).toBeVisible();
   await key("i");
   await expect(el("inventory")).toBeVisible();
-  await expect(page.locator("#inventory svg image").first()).toBeAttached();
+  const tabs = page.locator("#inventory .inventory-tabs svg use");
+  await expect(tabs).toHaveCount(5);
+  await expect
+    .poll(() =>
+      tabs.evaluateAll((icons) =>
+        icons.every((icon) => (icon as SVGUseElement).getBBox().width > 0),
+      ),
+    )
+    .toBe(true);
   for (const id of [
     "objects",
     "experience",

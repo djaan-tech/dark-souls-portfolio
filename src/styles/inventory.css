@@ -136,11 +136,11 @@
   background: #070707;
 }
 .inventory-tabs :is(span, small) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.inventory-tabs svg { display: block; margin: auto; width: 82%; aspect-ratio: 1; filter: grayscale(1) brightness(1.1); }
+.inventory-tabs svg { display: block; margin: auto; width: 82%; aspect-ratio: 1; }
 .inventory-tabs button[aria-selected="true"] {
-  border-color: #dfc79c;
-  background: radial-gradient(#080604 34%, #27190bca), var(--gold), #201208;
-  box-shadow: 0 0 8px #ee9b3633;
+  border-color: #b7bab9;
+  background: var(--row), #25272a;
+  box-shadow: inset 0 0 0 2px #101114;
   transform: scale(1.13);
 }
 .inventory-tabs button[aria-selected="true"]::after {
@@ -151,10 +151,10 @@
   width: 8px;
   height: 8px;
   transform: rotate(45deg);
-  background: #e1be80;
+  background: #b7bab9;
   box-shadow: 0 0 5px #000;
 }
-.inventory-tabs button:is(:hover, [aria-selected="true"]) svg { filter: brightness(1.1); }
+.inventory-tabs button:hover, .item-grid button:hover { border-color: #babcbc; }
 .inv-status, .item-preview, .inv-stat-column {
   grid-row: 1 / 3;
   background: var(--vertical);
@@ -273,12 +273,12 @@
   background: var(--row), #08080866;
 }
 .item-grid > button[aria-current="true"] {
-  background: radial-gradient(#0b0704 36%, #321704a6), var(--gold), #261303;
-  box-shadow: 0 0 10px #d580223f;
-  outline: 2px dotted #ffb768;
+  background: var(--row), #25272a;
+  box-shadow: inset 0 0 0 2px #101114;
+  outline: 1px solid #b7bab9;
   outline-offset: 0;
 }
-.item-grid > button:focus-visible { outline: 2px solid #fff3cc; }
+.item-grid > button:focus-visible { outline: 2px solid #edeff0; }
 .item-grid > span::after {
   content: "";
   width: 5px;
@@ -293,7 +293,6 @@
   position: absolute;
   bottom: 14%;
   z-index: 1;
-  filter: grayscale(1) brightness(1.1);
 }
 .inv-plate {
   position: relative;
@@ -301,28 +300,21 @@
   place-items: center;
   width: 100%;
   height: clamp(8rem, 16vw, 13rem);
-  background:
-    radial-gradient(ellipse 42% 13% at 50% 87%, #ffbd6330, transparent),
-    radial-gradient(ellipse 48% 65% at 50% 48%, #bf7a3033, transparent);
 }
+
+/* Base de piedra mate bajo la pieza y su miniatura. */
 .inv-plate::before, .item-grid button::before {
   content: "";
   position: absolute;
-  bottom: 8%;
-  width: 62%;
+  bottom: 11%;
+  width: 58%;
   height: 12%;
   border-radius: 50%;
-  border-bottom: 2px dotted #dbb783;
-  background: radial-gradient(ellipse, transparent 47%, #c1b6a2 53%, transparent 62%, #dedede 70%);
-  mask: radial-gradient(circle, black 0 1px, transparent 1.35px) 0 0 / 3px 3px;
-  box-shadow: 0 3px 6px #000c;
+  background: #222224;
+  border: 1px solid #4d4d50;
+  box-shadow: 0 2px #101012, 0 3px #353538;
 }
-.inv-plate::before { width: min(65%, 8rem); bottom: 10%; }
-.inv-plate svg { filter: drop-shadow(0 1px 3px #000) drop-shadow(0 0 9px #edba662e); }
-.item-grid button[aria-current="true"] svg { filter: brightness(1.1); }
-.inv-name svg, .inv-emblem { filter: grayscale(.85) brightness(1.2); }
-.inv-name:hover svg, .inv-emblem:hover { filter: brightness(1.2); }
-:is(.inventory-dialog, .item-detail) svg image { image-rendering: pixelated; }
+.inv-plate::before { width: min(60%, 7.5rem); bottom: 12%; }
 .item-preview { display: flex; flex-direction: column; }
 .item-preview h3 { color: #f0ede7; font-size: 1.34rem; }
 .inv-summary, #item-description {
@@ -380,7 +372,7 @@
   .inv-slots { padding: .6rem; }
   .item-grid > span { display: none; }
   .inv-plate { height: 8rem; }
-  .inv-plate::before { width: 7rem; }
+  .inv-plate::before { width: 5rem; }
   .inv-detail-body { grid-template-columns: minmax(0, 1fr); gap: .65rem; padding: 1rem; }
   .item-detail .dialog-header kbd, #close-inventory kbd { display: none; }
   .pause-label { margin-left: 0; }

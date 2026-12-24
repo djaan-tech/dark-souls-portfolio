@@ -1,73 +1,133 @@
 <svg xmlns="http://www.w3.org/2000/svg">
-  <symbol id="profile" viewBox="0 0 64 64">
-    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#604c32" d="M6 57L11 46 20 41 13 34 20 13 32 5 44 13 51 34 44 41 53 46 58 57Z"/>
-      <path fill="none" d="M15 34L32 18 49 34M20 41L32 51 44 41"/>
-    </g>
-    <path fill="#e6d6ad" d="M21 32L32 23 43 32 38 40 32 44 26 40Z"/>
+  <defs>
+    <linearGradient id="iron" x2=".8" y2="1">
+      <stop stop-color="#b6b9b8"/><stop offset=".6" stop-color="#777e82"/><stop offset="1" stop-color="#404349"/>
+    </linearGradient>
+    <linearGradient id="hide" x2=".9" y2=".6">
+      <stop stop-color="#956d60"/><stop offset="1" stop-color="#38282a"/>
+    </linearGradient>
+    <linearGradient id="paper" x2=".25" y2="1">
+      <stop stop-color="#d3cdc1"/><stop offset="1" stop-color="#91877d"/>
+    </linearGradient>
+    <pattern id="fleck" patternUnits="userSpaceOnUse" width="11" height="13">
+      <path d="M1 3l2 -1M7 10l1 -2M3 9h1M9 4l1 1" stroke="#18181c" opacity=".25" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+  <symbol id="profile" viewBox="0 0 96 96">
+    <path fill="#484c54" d="M6 88L12 67 26 55 18 46 27 16 48 5 66 14 78 46 69 55 85 67 92 88Z"/>
+    <path fill="#24252b" d="M19 48L42 17 64 24 72 52 51 71 30 63Z"/>
+    <path fill="#8a7973" d="M33 44L54 33 67 41 61 46 63 54 57 54 53 62 44 59Z"/>
+    <path fill="#403739" d="M33 44L52 39 61 43 48 48 54 58 45 60Z"/>
+    <path fill="#788087" d="M18 45L33 13 48 5 66 14 75 37 58 28 36 42 27 57 46 72 65 59 81 63 43 84 13 65 27 58Z"/>
+    <path fill="#373a44" d="M21 43L35 20 57 12 38 25ZM40 86L78 62 63 80 91 86ZM12 67L34 82 10 84Z"/>
+    <path fill="#873f42" d="M17 61L51 75 72 56 65 74 40 84Z"/>
   </symbol>
-  <symbol id="map" viewBox="0 0 64 64">
-    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#604c32" d="M9 12Q18 7 28 12L49 6 55 49 40 55 25 51 14 57Z"/>
-      <path fill="none" d="M21 12L28 51M41 10L46 52M14 32L20 26M14 26L20 32"/>
-    </g>
-    <path fill="#e6d6ad" d="M34 16L40 29 35 42 30 29Z"/>
-  </symbol>
-  <symbol id="technical" viewBox="0 0 64 64">
-    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#604c32" d="M32 6L39 17 32 24 25 17Z"/>
-      <path fill="none" d="M28 22L10 56M36 22L54 56M12 36Q32 51 52 36M32 36V49"/>
-    </g>
-  </symbol>
-  <symbol id="cube" viewBox="0 0 64 64">
-    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#604c32" d="M32 5L55 18V45L32 59 9 45V18Z"/>
-      <path fill="none" d="M9 18L32 32 55 18M32 32V59"/>
-    </g>
-  </symbol>
-  <symbol id="project" viewBox="0 0 64 64">
-    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#604c32" d="M14 14L32 10 54 16 44 25 55 38 32 32 14 37Z"/>
-      <path fill="none" d="M14 7V57M8 57H20"/>
-    </g>
-    <path fill="#e6d6ad" d="M14 2L20 10 14 16 8 10ZM32 15L37 22 32 29 27 22Z"/>
-  </symbol>
-  <symbol id="film" viewBox="0 0 64 64">
-    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#604c32" d="M6 17L32 6 58 17V47L32 58 6 47Z"/>
-      <path fill="none" d="M6 24L32 13 58 24M6 40L32 51 58 40"/>
-    </g>
-    <path fill="#e6d6ad" d="M26 21L44 32 26 43Z"/>
-  </symbol>
-  <symbol id="dossier" viewBox="0 0 64 64">
-    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#604c32" d="M9 12Q9 6 16 6H49Q55 6 55 12V17H49V51Q49 58 42 58H11Q5 58 5 46H12V15Z"/>
-      <path fill="none" d="M11 46H38Q38 57 44 57M15 7L18 17H50M21 25H40M21 33H32"/>
+  <symbol id="map" viewBox="0 0 96 96">
+    <g transform="rotate(-14 48 48)">
+    <path fill="#544e4c" d="M12 14L34 20 61 11 82 18 86 83 63 76 36 87 13 79Z"/>
+    <path fill="url(#paper)" d="M10 12L33 18 60 8 82 16 81 37 77 41 82 44 84 80 60 72 34 83 11 75 13 57 9 52Z"/>
+    <path fill="#817a72" d="M33 18L60 8 60 72 34 83Z"/>
+    <path fill="#aaa59c" d="M36 19L59 10 57 70 35 79Z"/>
+    <path fill="#626f69" d="M17 23L24 25 31 35 28 45 34 53 22 58 17 49 23 37ZM42 72L41 58 55 47 61 50 69 43 74 55 64 64 53 61Z"/>
+    <path fill="none" stroke="#514d4b" stroke-width="1.7" d="M15 20L33 25 60 14 77 21 78 72 61 66 35 76 16 70ZM43 32L47 20 55 31 61 22 66 33M15 64L23 62 42 47 40 39 67 34"/>
+    <path fill="url(#fleck)" d="M12 14L34 20 61 11 82 18 83 78 63 73 35 81 14 75Z"/>
+    <path fill="none" stroke="#675f5a" stroke-width="1.25" d="M17 29l8 3m-7 1 5 2m-4 2 6 3M41 54l5 -2m-4 5 7 -3m-5 6 4 -2m17 -31 7 3m-6 1 5 2M29 22l1 51M63 16l2 19"/>
+    <path d="M11 70L82 39 83 42 13 73Z" fill="#534942"/>
+    <path d="M12 71L82 40" fill="none" stroke="#8c7d72" stroke-width="1.5"/>
+    <path d="M48 50L50 40 56 36 63 35 71 40 74 48 69 57 62 61 53 59Z" fill="#59292e"/>
+    <circle cx="60" cy="48" r="10.5" fill="#79353c" stroke="#974d50" stroke-width="1.5"/>
+    <path d="M60 38L67 47 60 58 53 47Z" fill="#a5615b"/>
+    <path fill="#74373c" d="M59 57L53 88 64 79 70 84 67 52Z"/>
     </g>
   </symbol>
-  <symbol id="certificate" viewBox="0 0 64 64">
-    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#604c32" d="M14 8H52V42L42 52H14Z"/>
-      <path fill="none" d="M22 18H43M22 26H36M33 47L29 59 38 55 46 59 43 47"/>
-    </g>
-    <path fill="#e6d6ad" d="M38 31L48 40 38 49 28 40Z"/>
-  </symbol>
-  <symbol id="distinction" viewBox="0 0 64 64">
-    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#604c32" d="M32 5L40 23 58 28 44 41 47 57 32 48 17 57 20 41 6 28 24 23Z"/>
-      <path fill="none" d="M32 22V42M23 32H41"/>
+  <symbol id="technical" viewBox="0 0 96 96">
+    <g transform="rotate(13 48 48)">
+    <path fill="url(#iron)" d="M42 14V4H54V14L60 27 56 42 79 89 66 80 48 41 30 81 17 89 39 38 35 24Z"/>
+    <path fill="#41464b" d="M46 35L27 81 17 89 39 38ZM52 37L74 85 67 79 48 41Z"/>
+    <path d="M16 45Q48 80 80 45" stroke="#8e8580" fill="none" stroke-width="6"/>
+    <path d="M21 50L17 56M35 58L33 64M48 61V68M61 58L63 64M75 50L79 56" stroke="#acaaa6" stroke-width="2"/>
+    <circle cx="48" cy="24" r="13" fill="#36393d" stroke="#939799" stroke-width="4"/>
+    <circle cx="48" cy="24" r="6" fill="#854647"/>
     </g>
   </symbol>
-  <symbol id="key" viewBox="0 0 64 64">
-    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#604c32" d="M31 19Q25 6 40 9Q47 0 52 13Q65 18 55 25Q58 40 45 33Z"/>
-      <path fill="none" d="M39 26L8 57M13 52L22 60M20 45L28 52M40 17L48 25M48 17L40 25"/>
+  <symbol id="cube" viewBox="0 0 96 96">
+    <path fill="#626e7e" d="M10 28L42 7 82 21 87 66 52 88 13 73Z"/>
+    <path fill="#a0a9b0" d="M10 28L42 7 82 21 49 43Z"/>
+    <path fill="#454f60" d="M49 43L82 21 87 66 52 88Z"/>
+    <path fill="#353c49" d="M20 39L42 47 44 74 22 67ZM56 46L77 32 79 61 57 75ZM25 26L44 14 67 23 47 35Z"/>
+    <path fill="#95a0ab" d="M32 46L40 58 33 69 25 55ZM67 41L75 49 67 65 60 57ZM44 18L58 23 47 31 33 26Z"/>
+    <path fill="none" stroke="#86888a" stroke-width="3" d="M14 30L16 70 49 83 82 64 80 25M49 43L52 86"/>
+    <path fill="url(#fleck)" d="M10 28L42 7 82 21 87 66 52 88 13 73Z"/>
+  </symbol>
+  <symbol id="project" viewBox="0 0 96 96">
+    <path fill="#817b75" d="M13 80L64 63 88 73 39 90Z"/>
+    <path fill="url(#paper)" d="M12 77L59 58 88 69 37 86Z"/>
+    <path fill="#464750" d="M11 56L20 48H41L49 56 47 76 18 80 10 75Z"/>
+    <path fill="#292934" d="M16 60L44 56 40 71 18 75Z"/>
+    <path fill="#82858b" d="M17 46H43V53H17Z"/>
+    <path fill="#a4a8a9" d="M30 50Q47 11 82 5L78 16 66 22 75 21 65 31 52 33 59 36 42 44Z"/>
+    <path fill="#626873" d="M34 48L80 7 71 13 42 23Z"/>
+    <path d="M24 61Q47 29 78 10" fill="none" stroke="#c7c7c2" stroke-width="2"/>
+    <path d="M53 69L69 65M48 75L72 69" stroke="#52494b" stroke-width="2"/>
+  </symbol>
+  <symbol id="film" viewBox="0 0 96 96">
+    <g transform="rotate(-17 48 48)">
+    <path fill="#5c3a3b" d="M10 53Q22 91 58 63L81 74 75 87 53 79Q10 100 8 62Z"/>
+    <path fill="#43474e" d="M15 35Q13 4 57 9Q91 14 84 51Q81 78 43 77Q11 72 15 35Z"/>
+    <circle cx="46" cy="39" r="33" fill="url(#iron)" stroke="#a8a9a7" stroke-width="2"/>
+    <g fill="#282b31">
+    <circle cx="46" cy="18" r="8"/><circle cx="65" cy="33" r="8"/><circle cx="27" cy="33" r="8"/>
+    <circle cx="34" cy="55" r="8"/><circle cx="58" cy="55" r="8"/>
+    </g>
+    <circle cx="46" cy="39" r="6" fill="#4a3435"/>
+    <path d="M19 77Q33 84 56 69L78 80" stroke="#a38d89" fill="none" stroke-width="3" stroke-dasharray="3 5"/>
     </g>
   </symbol>
-  <symbol id="study" viewBox="0 0 64 64">
-    <g stroke="#dcc894" stroke-width="4" stroke-linejoin="bevel">
-      <path fill="#604c32" d="M5 11Q21 9 32 18Q43 9 59 11V49Q43 47 32 55Q21 47 5 49Z"/>
-      <path fill="none" d="M32 18V55M12 22L24 25M12 31L24 34M40 25L52 22M40 34L52 31"/>
+  <symbol id="dossier" viewBox="0 0 96 96">
+    <g transform="rotate(23 48 48)">
+    <path fill="url(#paper)" d="M24 14L68 10 75 78 50 84 23 81Z"/>
+    <path fill="#74675e" d="M23 18L68 14 69 23 24 25ZM23 72L73 68 75 78 23 82Z"/>
+    <path fill="none" stroke="#615855" stroke-width="2" d="M32 28L60 26M32 33L53 31M34 57L64 54M34 62L59 60"/>
+    <path fill="url(#paper)" d="M16 10L67 6Q78 5 74 19L19 22Q14 19 16 10ZM24 71L79 68Q87 78 79 83L25 87Q14 83 24 71Z"/>
+    <path fill="#564c49" d="M18 10Q25 16 20 21Q14 20 18 10ZM79 69Q86 75 79 83Q73 80 79 69Z"/>
+    <path fill="url(#hide)" d="M22 39L72 35 73 48 22 51Z"/>
+    <circle cx="46" cy="44" r="10" fill="#752f36" stroke="#a75755" stroke-width="2"/>
+    <path fill="#b47469" d="M46 37L51 44 46 51 41 44Z"/>
     </g>
+  </symbol>
+  <symbol id="certificate" viewBox="0 0 96 96">
+    <g transform="rotate(-11 48 48)">
+    <path fill="#766f6a" d="M17 11H79V78H17Z"/>
+    <path fill="url(#paper)" d="M13 8H74L71 32 74 36V74L23 76 12 72Z"/>
+    <path stroke="#615957" fill="none" stroke-width="2" d="M19 14H68V69H19ZM28 33H58M25 40H62M25 46H62M25 52H42"/>
+    <path fill="#495460" d="M43 15L50 22 43 30 36 22Z"/>
+    <path fill="#562b36" d="M51 58L39 88 51 82 55 90 61 66 71 87 77 79 86 80 73 54Z"/>
+    <circle cx="62" cy="57" r="15" fill="#873d42" stroke="#703337" stroke-width="3"/>
+    <path fill="#ba7771" d="M62 45L65 54 73 57 65 60 62 69 59 60 51 57 59 54Z"/>
+    </g>
+  </symbol>
+  <symbol id="distinction" viewBox="0 0 96 96">
+    <path fill="#59333b" d="M18 7H78L63 40 48 54 33 40Z"/>
+    <path fill="#914c54" d="M26 7H40L53 38 44 43ZM68 7H56L48 25 54 38Z"/>
+    <path fill="url(#iron)" d="M17 7H79V13H17ZM48 29L58 41 76 40 72 54 86 64 70 70 65 85 52 81 43 92 35 79 19 80 21 66 10 55 25 49 29 35 42 40Z"/>
+    <circle cx="48" cy="60" r="20" fill="#323944" stroke="#696e72" stroke-width="3"/>
+    <path fill="#b3b4b1" d="M48 41L53 56 66 59 52 64 48 78 43 64 30 59 44 56Z"/>
+  </symbol>
+  <symbol id="key" viewBox="0 0 96 96">
+    <g transform="rotate(40 48 48)">
+    <path d="M43 32H53V89H43ZM52 70H68V87H62V81H58V88H51Z" fill="url(#iron)"/>
+    <path d="M36 38Q19 37 25 20L34 16Q35 1 48 6Q61 1 62 16L71 20Q77 37 60 38L48 34Z" fill="none" stroke="url(#iron)" stroke-width="7"/>
+    <path d="M48 10L58 23 48 36 38 23Z" stroke="#949794" stroke-width="4" fill="none"/>
+    <path d="M36 40H60M39 47H57M40 66H56" fill="none" stroke="#92938f" stroke-width="4"/>
+    <path d="M45 51V87" stroke="#41474c" stroke-width="2"/>
+    </g>
+  </symbol>
+  <symbol id="study" viewBox="0 0 96 96">
+    <path fill="url(#hide)" d="M4 23L37 12 47 20 78 8 93 66 54 84 14 81Z"/>
+    <path fill="#746860" d="M7 25L43 17 79 12 89 64 53 80 15 76Z"/>
+    <path fill="url(#paper)" d="M6 19Q28 9 44 19L52 75Q34 63 15 70ZM44 19Q55 6 76 6L87 58Q67 60 52 75Z"/>
+    <path fill="#796f6a" d="M37 16L44 19 51 14 52 75Z"/>
+    <path d="M16 28L33 24M17 35L35 31M18 42L36 38M20 49L36 45M21 56L33 53M55 23L70 16M56 30L72 23M57 37L73 30M58 44L75 37M60 51L73 45" fill="none" stroke="#615854" stroke-width="2"/>
+    <path fill="#7a373f" d="M56 52L64 48 69 85 63 80 60 91Z"/>
   </symbol>
 </svg>

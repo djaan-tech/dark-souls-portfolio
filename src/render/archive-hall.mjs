@@ -77,16 +77,17 @@ function cases(ctx, materials = false) {
   }
 }
 
-function landing(ctx) {
-  steps(ctx, 640, 394, 158, 8, 10, "#101010", "#757575");
+// Los peldaños comparten el plano y la retícula de puntos de los estantes.
+function libraryWall(ctx, materials = false) {
+  cases(ctx, materials);
+  steps(ctx, 640, 394, 158, 8, 10, "#101010", "#666666", 4);
   softLight(ctx, 614, 437, 85, 140, "#000", .91);
 }
 
 export function shelves(ctx, materials = false) {
   rect(ctx, "#030303", 0, 0, W, H);
   vault(ctx);
-  cases(ctx, materials);
-  landing(ctx);
+  libraryWall(ctx, materials);
   paving(ctx);
   bookStacks(ctx, materials);
 }
@@ -95,8 +96,8 @@ function archiveFloor(ctx) {
   paving(ctx, 192);
   bookStacks(ctx);
 }
-const planes = [["arches", vault], ["columns", cases, shelfMargin],
-  ["ground", landing]];
+
+const planes = [["arches", vault], ["columns", libraryWall, shelfMargin]];
 
 export function depthShelves(ctx, pose) {
   if (!pose) {
@@ -151,7 +152,7 @@ export function archiveTint(doc, x, y, pose) {
   if (pose) {
     // Los estantes y las pilas contienen todo el color del dibujo. Muestrear
     // sus planos antes de trasladarlos evita rehacer el mapa a cada fotograma.
-    maps.cases ??= materialMap(doc, cases, -shelfMargin, -shelfMargin, W + 2 * shelfMargin, floorLine + shelfMargin);
+    maps.cases ??= materialMap(doc, libraryWall, -shelfMargin, -shelfMargin, W + 2 * shelfMargin, floorLine + shelfMargin);
     maps.stacks ??= materialMap(doc, bookStacks, 0, floorLine - 8, W, 132);
     if (maps.pose !== pose) {
       maps.pose = pose;

@@ -121,12 +121,15 @@ export function dotColumns(displayWidth, scene) {
 function createPainter(canvas) {
   const sample = canvas.ownerDocument.createElement("canvas");
   const ink = sample.getContext("2d", { alpha: false, willReadFrequently: true });
-  let grid, previous;
+  let grid, previous, lastElapsed;
   // En las salas iluminadas cambian las llamas y los personajes, pero casi
   // toda la piedra permanece fija. Se conserva solo la última trama de fondo.
   const backing = canvas.ownerDocument.createElement("canvas");
   const base = backing.getContext("2d", { alpha: false });
-  function begin(displayWidth, scene, nativeGrid, tracking) {
+  function begin(displayWidth, scene, nativeGrid, tracking, elapsed) {
+    // Al rebobinar, reconstruir la trama sin conservar el suavizado de un fotograma posterior.
+    if (elapsed < lastElapsed) previous = null;
+    lastElapsed = elapsed;
     const desired = dotColumns(displayWidth, scene);
     grid = nativeGrid ? pixelGrid(canvas.width, canvas.height, desired) : null;
     const columns = grid?.columns ?? desired;

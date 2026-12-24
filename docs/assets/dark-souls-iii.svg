@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1252 212" role="img" aria-labelledby="title">
+  <title id="title">DarkSouls III</title>
+  <style>
+    @media (max-width: 560px) {
+      #heading { fill: url(#large-dots); }
+    }
+  </style>
+  <defs>
+    <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.38" fill="#f3f5f7"/>
+    </pattern>
+    <pattern id="large-dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="3" fill="#f3f5f7"/>
+    </pattern>
+    <mask id="letters" maskUnits="userSpaceOnUse" x="0" y="0" width="1252" height="212">
+      <g fill="none" stroke="white" stroke-width="24">
+        <path d="M36 176V36H76A70 70 0 0 1 76 176Z"/>
+        <path d="M272 188V84H228A46 46 0 0 0 228 176H272"/>
+        <path d="M316 188V72M316 124Q316 84 360 84H376"/>
+        <path d="M408 24V188M408 132L484 80M436 112L488 182"/>
+        <path d="M628 36H566A35 35 0 0 0 566 106H594A35 35 0 0 1 594 176H528"/>
+        <circle cx="712" cy="130" r="46"/>
+        <path d="M796 72V134Q796 176 838 176H880V72"/>
+        <path d="M924 24V188"/>
+        <path d="M1052 84H989A23 23 0 0 0 989 130H1029A23 23 0 0 1 1029 176H966"/>
+        <path d="M1116 24V188M1164 24V188M1212 24V188"/>
+        <path d="M1096 36H1136M1144 36H1184M1192 36H1232M1096 176H1136M1144 176H1184M1192 176H1232"/>
+      </g>
+    </mask>
+  </defs>
+  <rect width="1252" height="212" fill="#0d1117"/>
+  <rect id="heading" width="1252" height="212" fill="url(#dots)" mask="url(#letters)"/>
+</svg>

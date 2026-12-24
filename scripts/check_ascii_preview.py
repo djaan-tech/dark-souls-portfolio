@@ -118,6 +118,7 @@ def verify_parallax(page):
     """Comprueba los planos de cámara y los márgenes que descubre el ratón."""
     assert page.evaluate("""async ({hearthDepth, viewport}) => {
         const {shop, shrine, strike, contact} = await import("../src/render/motion-scenes.mjs");
+        const {depthShelves} = await import("../src/render/archive-hall.mjs");
         const {createHearthDepth} = await import("../src/render/hearth-reveal.mjs");
         const depth = createHearthDepth(hearthDepth);
         const state = {scene: {id: "herreria"}};
@@ -148,6 +149,8 @@ def verify_parallax(page):
             } else if (state.scene.id === "santuario") {
                 shrine(ctx, 1, {layers});
                 layers.figures(ctx);
+            } else if (state.scene.id === "hoguera-archivos") {
+                depthShelves(ctx, pose);
             } else {
                 contact(ctx, 1, 1, layers);
             }
@@ -189,6 +192,21 @@ def verify_parallax(page):
                     if (delta > 4*w*h*sx*sy) throw new Error("Desajuste en " + [plane, u, v, delta]);
                 }
             }
+        }
+        // Aislamos los escalones de la llama y descontamos el movimiento de los estantes.
+        state.scene.id = "hoguera-archivos";
+        const stairs = frame(width / 2, height / 2);
+        for (const [x, y] of corners) {
+            const edge = frame(x, y, "columns");
+            let delta = 0, samples = 0;
+            for (let j = Math.ceil(396*sy); j < 460*sy; j++) {
+                for (let i = Math.ceil(575*sx); i < 705*sx; i++) {
+                    const k = 4 * (j * canvas.width + i) + 1;
+                    delta += Math.abs(stairs[k] - edge[k]);
+                    samples++;
+                }
+            }
+            if (delta > 4*samples) throw new Error("Escaleras desalineadas en Grandes Archivos");
         }
         state.scene.id = "contacto";
         for (const [x, y] of corners) {

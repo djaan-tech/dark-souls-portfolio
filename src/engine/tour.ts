@@ -551,6 +551,7 @@ export function startTour(present: (state: ClockState) => void) {
         pose,
         currentFlow,
         resized || changedScene,
+        config.hearthDepth.columns,
       );
     if (map) {
       shrine.render(

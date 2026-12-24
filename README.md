@@ -1,4 +1,4 @@
-# DarkSouls III
+# ![DarkSouls III](docs/assets/dark-souls-iii.svg)
 
 <p align="center"><em>Portfolio project</em></p>
 

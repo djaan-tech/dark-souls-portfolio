@@ -285,7 +285,7 @@ export function drawScene(canvas, state, config, displayWidth) {
   const painter = artwork === "archivos" ? null : dotPainter(canvas);
   const tracking = state.nativeGrid && artwork === "hoguera-archivos"
     ? { shift: state.pose?.columns, limit: config.hearthDepth.columns } : null;
-  const ctx = painter ? painter.begin(displayWidth, artwork, state.nativeGrid, tracking) : display;
+  const ctx = painter ? painter.begin(displayWidth, artwork, state.nativeGrid, tracking, elapsed) : display;
   const layers = painter ? { displayWidth, breathing: state.reducedMotion ? null : config.breathing } : null;
   if (layers) {
     layers.referencePalette = state.monochrome;

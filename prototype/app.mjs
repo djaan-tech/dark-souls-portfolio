@@ -336,7 +336,7 @@ async function setup() {
     renderLayers(state, pose);
     const reading = currentFlow && artwork === "archivos";
     ui["reader-dots"].hidden = !reading;
-    if (reading && !inventory) drawReaderDepth(ui["reader-dots"], pose, currentFlow, resized || changedScene);
+    if (reading && !inventory) drawReaderDepth(ui["reader-dots"], pose, currentFlow, resized || changedScene, config.hearthDepth.columns);
     if (state.consultation) {
       shrine.render(map.progress, map.time, config.shrine, reducedMotion.matches, monochrome, color, contact, mapPose, currentFlow);
       if (focusLightsOnEntry && state.consultation.progress === 1 && !inventory) {

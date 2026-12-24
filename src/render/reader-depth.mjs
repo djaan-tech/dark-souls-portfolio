@@ -5,7 +5,7 @@ import { rasterSize } from "./resolution.mjs";
 
 // Fondo independiente del árbol y del texto desplazable de las notas.
 const frames = new WeakMap();
-export function drawReaderDepth(canvas, pose, flow, resized) {
+export function drawReaderDepth(canvas, pose, flow, resized, columns) {
   const width = canvas.clientWidth, height = canvas.clientHeight;
   if (!width || !height) return;
   const { width: w, height: h } = rasterSize(width, height);
@@ -20,8 +20,7 @@ export function drawReaderDepth(canvas, pose, flow, resized) {
   }
   const painter = dotPainter(canvas);
   const scene = "hoguera-archivos";
-  const ink = painter.begin(width, scene, true);
-  ink.setTransform(ink.canvas.width / W, 0, 0, ink.canvas.height / H, 0, 0);
+  const ink = painter.begin(width, scene, true, { shift: pose?.columns, limit: columns });
   depthShelves(ink, pose);
   const display = canvas.getContext("2d");
   display.setTransform(w / W, 0, 0, h / H, 0, 0);

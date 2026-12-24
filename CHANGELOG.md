@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 ### Changed
+- Grandes Archivos · La escalera se mueve con los estantes y sus bordes permanecen visibles al desplazar la cámara. El lector usa la misma retícula.
+- Revisión · Al rebobinar, el visor vuelve a dibujar el fondo para evitar restos de fotogramas posteriores.
+- README · El título de DarkSouls III usa letras de puntos con una trama más grande en móvil.
 - Rendimiento · Las salas iluminadas reutilizan las celdas que no cambian. Las superficies de dibujo limitan la resolución en pantallas densas. El lector en reposo deja de solicitar fotogramas y las secuencias se pausan al ocultar la pestaña.
 - Entrega · La rama principal pasa a ser `feature/web-final`. GitHub Actions valida y despliega la compilación estática en Pages.
 - Web · Vue 3, Vite, TypeScript y GSAP integran las seis escenas del recorrido, el lector, inventario y audio. El trono descarga un TXT vacío. Las pruebas de navegador cubren la aplicación compilada bajo una subruta.

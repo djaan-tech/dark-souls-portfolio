@@ -1,5 +1,13 @@
 # Registro de revisiones
 
+## Escaleras de Grandes Archivos y portada · 24 de diciembre de 2026
+
+Los peldaños se dibujan junto con los estantes. Ambos comparten el desplazamiento de las columnas y la misma retícula en la hoguera y en el lector. Los bordes de esta escalera pasan de dos a cuatro píxeles de escena para que el muestreo conserve su relieve. La llama y las chispas siguen en primer plano.
+
+La prueba de perspectiva de `scripts/check_ascii_preview.py` compara la escalera desde el centro y desde dos extremos de la cámara, descontando el movimiento de las columnas. La comprobación pasó a 320, 390, 1158, 1280 y 1366 píxeles de ancho en Chromium. La prueba de repetición del Santuario también detectó diferencias al rebobinar. El visor invalida el fondo guardado cuando el reloj retrocede.
+
+El título del README conserva el nombre DarkSouls III y toma como referencia la trama de puntos de OneRing. El SVG está en el repositorio y amplía los puntos en pantallas estrechas.
+
 ## Rendimiento y publicación · 24 de diciembre de 2026
 
 La superficie principal, el lector y las velas comparten un límite aproximado de 921 600 píxeles de dibujo y una densidad máxima de 2. Los elementos HTML mantienen su resolución. En el Santuario y la Herrería se conserva una capa de fondo y se repintan los puntos cuando han cambiado el color o los vecinos que determinan el contraste. Al comparar fotogramas acumulados con un repintado completo en Chromium, el resultado coincidió a 780, 1158 y 1280 píxeles de ancho.

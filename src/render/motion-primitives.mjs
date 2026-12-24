@@ -169,12 +169,12 @@ export function column(ctx, x, y, end, width, bright, dark) {
   }
 }
 
-export function steps(ctx, x, y, width, count, rise, side, lip) {
+export function steps(ctx, x, y, width, count, rise, side, lip, lipWidth = 2) {
   for (let i = 0; i < count; i += 1) {
     const yy = y + i * rise;
     const spread = width / 2 + i * rise * .57;
     poly(ctx, side, x - spread, yy + rise, x - spread + 7, yy, x + spread - 7, yy, x + spread, yy + rise);
-    line(ctx, lip, 2, x - spread + 6, yy + 2, x + spread - 6, yy + 2);
+    line(ctx, lip, lipWidth, x - spread + 6, yy + 2, x + spread - 6, yy + 2);
   }
 }
 

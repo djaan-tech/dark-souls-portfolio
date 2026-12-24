@@ -16,10 +16,9 @@ __pycache__/
 Thumbs.db
 *.log
 .codex-local/
-# Referencias privadas: versionar solo los README de procedencia.
-references/**
-!references/README.md
-secciones/*/referencias/**
-!secciones/*/referencias/README.md
+.codex/
+AGENTS.md
 local-assets/
-/prototype/cv.pdf
+references/
+secciones/*/referencias/
+*.pdf

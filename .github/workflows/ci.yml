@@ -13,24 +13,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
           cache: npm
-      - run: python scripts/validate.py
-      - run: python -m unittest discover -s tests -v
-      - name: Check JS syntax when prototype exists
-        run: find prototype src -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -r -n1 node --check
-      - name: Run prototype tests when present
-        run: |
-          if [ -f prototype/package.json ]; then
-            cd prototype
-            if [ -f package-lock.json ]; then npm ci; fi
-            npm test --if-present
-          fi
+      - name: Comprobar la sintaxis de los módulos
+        run: find src -type f -name '*.mjs' -print0 | xargs -0 -r -n1 node --check
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run check

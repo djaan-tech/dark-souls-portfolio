@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import test from "node:test";
-import { createClock, createWheelGesture, scenes } from "./clock.mjs";
+import { test } from "vitest";
+import { createClock, createWheelGesture, scenes } from "../../src/engine/clock.ts";
 
-const config = JSON.parse(readFileSync(new URL("../config/timeline.json", import.meta.url), "utf8"));
+const config = JSON.parse(readFileSync(new URL("../../config/timeline.json", import.meta.url), "utf8"));
 const reviewDuration = config.review.duration * 1000;
 const transitionDuration = (id) => config.transitions[id].duration * 1000;
 

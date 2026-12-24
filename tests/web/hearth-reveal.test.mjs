@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import test from "node:test";
-import { clips, scenes } from "./clock.mjs";
-import { createHearthDepth, createHearthReveal } from "../src/render/hearth-reveal.mjs";
-import { createDotFlow } from "../src/render/bonfire-flow.mjs";
-import { createFireContact } from "../src/render/fire-contact.mjs";
-import { hearthDotColor, pixelGrid } from "../src/render/ascii-dots.mjs";
-import { random, groundProjection, H } from "../src/render/motion-primitives.mjs";
-import { fires, floorOffset, shrineFeetOffset } from "../src/render/motion-scenes.mjs";
-import { visibleScene } from "../src/render/motion.mjs";
+import { test } from "vitest";
+import { clips, scenes } from "../../src/engine/clock.ts";
+import { createHearthDepth, createHearthReveal } from "../../src/render/hearth-reveal.mjs";
+import { createDotFlow } from "../../src/render/bonfire-flow.mjs";
+import { createFireContact } from "../../src/render/fire-contact.mjs";
+import { hearthDotColor, pixelGrid } from "../../src/render/ascii-dots.mjs";
+import { random, groundProjection, H } from "../../src/render/motion-primitives.mjs";
+import { fires, floorOffset, shrineFeetOffset } from "../../src/render/motion-scenes.mjs";
+import { visibleScene } from "../../src/render/motion.mjs";
 
-const { bonfire, hearthDepth, hearthReveal, transitions } = JSON.parse(readFileSync(new URL("../config/timeline.json", import.meta.url), "utf8"));
+const { bonfire, hearthDepth, hearthReveal, transitions } = JSON.parse(readFileSync(new URL("../../config/timeline.json", import.meta.url), "utf8"));
 const home = { mode: "route", scene: { id: "hoguera" }, elapsed: 0 };
 
 test("el empuje conserva la interpolación de Tailor’d y el color se apaga al salir", () => {

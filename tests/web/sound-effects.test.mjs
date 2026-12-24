@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import test from "node:test";
-import { createCueTracker } from "./bonfire-audio.mjs";
-import { hammerSamples, sampleRate } from "./sound-effects.mjs";
+import { test } from "vitest";
+import { createCueTracker } from "../../src/audio/bonfire-audio.ts";
+import { hammerSamples, sampleRate } from "../../src/audio/sound-effects.ts";
 
-const { transitions } = JSON.parse(readFileSync(new URL("../config/timeline.json", import.meta.url)));
+const { transitions } = JSON.parse(readFileSync(new URL("../../config/timeline.json", import.meta.url)));
 const frame = (scene, elapsed, id, sourceElapsed = 0) => ({
   scene: { id: scene }, elapsed, transition: id ? { id, sourceElapsed } : null,
 });
@@ -79,7 +79,7 @@ test("cada rótulo de zona suena una sola vez, incluso si se abre el inventario"
 
 test("el fuego, el tercer golpe y la llegada son PCM de 16 bits con margen para la mezcla", () => {
   for (const name of ["brasas", "llamarada", "tercer-golpe", "llegada"]) {
-    const wav = readFileSync(new URL("../src/assets/audio/" + name + ".wav", import.meta.url));
+    const wav = readFileSync(new URL("../../src/assets/audio/" + name + ".wav", import.meta.url));
     assert.equal(wav.toString("ascii", 0, 4), "RIFF");
     assert.equal(wav.toString("ascii", 8, 12), "WAVE");
     assert.equal(wav.readUInt16LE(20), 1);

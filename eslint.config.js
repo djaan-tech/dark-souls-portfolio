@@ -8,6 +8,7 @@ export default [
   ...ts.configs.recommended,
   ...vue.configs["flat/essential"],
   { files: ["src/**/*"], languageOptions: { globals: globals.browser } },
+  { files: ["tests/web/*.mjs"], languageOptions: { globals: globals.node } },
   {
     files: ["**/*.vue"],
     languageOptions: { parserOptions: { parser: ts.parser } },

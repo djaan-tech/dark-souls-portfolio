@@ -2,7 +2,6 @@
 
 ## [Unreleased]
 ### Changed
-- Sobre mí · El alma tiene una sola punta curva, menos chispas y un brillo fijo.
 - Mensajes · Los diálogos, Sobre mí, las disciplinas, Viajar y Contacto comparten el marco y el fondo de puntos del inventario en escala de grises.
 - Mensajes · El caballero de la hoguera cuenta la historia de la Primera Llama en un texto desplazable. La nueva alma de jefe, los reflejos y las líneas de las fichas comparten la trama de puntos del inventario.
 - Personajes · El caballero de la hoguera, el del Santuario y la Guardiana tienen diálogos al pulsarlos. Un alma de puntos ilustra la marca de Sobre mí.

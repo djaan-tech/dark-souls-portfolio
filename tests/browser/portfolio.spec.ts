@@ -85,10 +85,39 @@ test("Relato, inventario, Santuario, trayectoria, Herrería y Contacto", async (
   }
   await el("about-hotspot").click();
   await expect(el("about-panel")).toBeVisible();
-  await el("about-next").click();
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (let i = 0; i < 3; i++) {
+    await expect
+      .poll(() =>
+        el("about-panel").evaluate(
+          (panel) =>
+            panel.scrollWidth <= panel.clientWidth &&
+            panel.scrollHeight <= panel.clientHeight,
+        ),
+      )
+      .toBe(true);
+    await el("about-next").click();
+  }
   await el("about-close").click();
   await el("shrine-candles").click();
   await expect(page.locator(".shrine-light")).toHaveCount(7);
+  await page.locator(".shrine-light").first().waitFor();
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [1158, 901],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(async () => {
+        const box = (await el("shrine-map").boundingBox())!;
+        return Math.hypot(
+          box.x + box.width / 2 - width / 2,
+          box.y + box.height / 2 - height / 2,
+        );
+      })
+      .toBeLessThan(2);
+  }
   await page.locator(".shrine-light").first().click();
   await key("Escape");
   await expect(el("shrine-candles")).toBeVisible();

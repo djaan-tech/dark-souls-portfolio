@@ -18,7 +18,7 @@
   z-index: 5;
 }
 #shrine-map {
-  inset-block: 7% 0;
+  inset-block: 0;
   margin: auto;
   height: min(84%, 72cqw);
   max-width: calc((100svh - 6.5rem) * 2);
@@ -128,7 +128,7 @@
 #shrine-return::before { content: "‹"; margin-right: .47em; font-size: 1.4em; vertical-align: -.05em; }
 #shrine-return:is(:hover, :focus-visible) { color: #ffdfa4; text-shadow: 0 0 .7em #d99557; }
 @container (max-width: 48rem) {
-  #shrine-map { inset-block: auto 9%; height: min(65%, 68cqw); }
+  #shrine-map { height: min(62%, 68cqw); }
   .shrine-description { padding-inline: 3%; }
   #shrine-return { inset: auto 0 .38rem; margin-inline: auto; width: max-content; }
 }
@@ -136,7 +136,7 @@
   #milestone-info h2 { padding-inline: calc(4.5rem - 4cqw); }
 }
 @container (max-width: 28rem) {
-  #shrine-map { width: 112%; left: -6%; height: min(55%, 72cqw); }
+  #shrine-map { width: 112%; left: -6%; right: -6%; height: min(55%, 72cqw); }
   #milestone-info h2 { font-size: 1.21rem; }
   .shrine-curtain { font-size: .88rem; }
   .shrine-meta { gap: .75em; }
@@ -149,18 +149,49 @@
     max-height: none;
     scroll-margin-top: 4.3rem;
   }
-  #shrine-map { inset: 0 0 0 auto; width: 59%; max-width: none; height: 100%; }
-  #milestone-info {
+  #shrine-map { width: min(92%, 146svh); height: 72%; max-width: none; }
+  #shrine-return { inset: auto auto .2rem .5rem; font-size: .85rem; }
+}
+html:not(.internal) #milestone-info {
+  padding-inline: min(22%, 15rem);
+  padding-top: clamp(.75rem, 2.4svh, 1.5rem);
+}
+html:not(.internal) #milestone-info h2 {
+  padding: 0;
+  font-size: clamp(1.05rem, min(2.6cqw, 4.4svh), 2.4rem);
+}
+html:not(.internal) .shrine-curtain {
+  position: absolute;
+  bottom: 1%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+}
+@media (orientation: portrait) {
+  html:not(.internal) #milestone-info {
     position: absolute;
-    inset: 0 59% 2.75rem 0;
-    display: flex;
-    flex-direction: column;
-    padding: 5svh .5rem 0;
+    inset: auto 0 calc(50% + min(32vw, 29svh)) 0;
+    padding: 0 5%;
   }
-  #milestone-info h2 { font-size: clamp(1rem, 2.6cqw, 1.65rem); padding-inline: 0; }
-  .shrine-meta { font-size: .73rem; gap: .6em; }
-  .shrine-meta::after, .shrine-meta::before { display: none; }
-  .shrine-curtain { font-size: clamp(.76rem, 1.65cqw, 1rem); }
-  .shrine-description { padding-inline: 0; }
-  #shrine-return { inset: auto auto 0 0; width: 41%; font-size: .86rem; }
+  html:not(.internal) #milestone-info h2 { font-size: clamp(1.15rem, 4.7vw, 2rem); }
+  html:not(.internal) .shrine-curtain {
+    top: calc(100% + min(64vw, 58svh));
+    bottom: auto;
+    width: 96%;
+  }
+}
+@media (orientation: landscape) and (max-height: 36rem) {
+  html:not(.internal) #milestone-info { padding: .45rem max(14.5rem, 23%) 0; }
+  html:not(.internal) #milestone-info h2 { font-size: clamp(.92rem, 2vw, 1.25rem); }
+  html:not(.internal) .shrine-meta { margin-top: .2em; font-size: .75rem; }
+  html:not(.internal) .shrine-curtain { bottom: 0; width: 59%; font-size: .8rem; }
+  .shrine-description { padding: .25em 0 1.1em; }
+}
+
+@media (orientation: landscape) and (max-width: 46rem) {
+  html:not(.internal) #milestone-info { padding: .55rem 14.5rem 0 .5rem; }
+  html:not(.internal) #milestone-info h2 { font-size: .92rem; }
+  html:not(.internal) .shrine-meta { margin-top: .2em; gap: .4em; }
+  html:not(.internal) .shrine-curtain { inset: auto .5rem 0 auto; transform: none; width: 70%; }
+  html:not(.internal) #shrine-return { font-size: .78rem; }
 }

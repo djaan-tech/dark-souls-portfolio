@@ -22,6 +22,8 @@ html:not(.internal) .viewer .stage:is([data-reading="true"], [data-shrine]) {
   max-height: none;
   aspect-ratio: auto;
 }
+/* El navegador conserva el zoom y entrega el arrastre de un dedo al escenario. */
+html:not(.internal) .stage:not([data-reading="true"]) { touch-action: pinch-zoom; }
 html:not(.internal) .scene-visual { max-width: var(--frame-width); }
 #reader-dots {
   position: absolute;

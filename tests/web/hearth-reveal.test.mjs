@@ -129,18 +129,34 @@ test("el fuego responde al cruce y al toque, sin repetir en reposo ni pasar a ot
   assert.equal(draw(1530, "herreria"), 0);
 });
 
-test("el radio se mide en píxeles de pantalla y el centro conserva la trama de color", () => {
+test("el radio escala con el ancho y el centro conserva la trama de color", () => {
   const flow = createDotFlow(bonfire);
   flow.grid(100, 60);
   flow.move(640, 360);
   for (let frame = 0; frame < 20; frame++) {
     flow.frame(frame * 33, false, 640);
     flow.sample(1, 640, 360);
-    flow.sample(2, 840, 360);
+    flow.sample(2, 720, 360);
   }
   assert.equal(flow.sample(1, 640, 360).color, 1);
-  assert.ok(flow.sample(2, 840, 360).color > 0);
-  assert.equal(flow.sample(3, 1000, 360), null);
+  assert.ok(flow.sample(2, 720, 360).color > 0);
+  assert.equal(flow.sample(3, 820, 360), null);
+});
+
+test("el círculo táctil conserva proporción y forma en ambas orientaciones", () => {
+  for (const [w, h] of [[320, 180], [390, 844], [844, 390], [1280, 720], [1920, 1080]]) {
+    const flow = createDotFlow(bonfire);
+    flow.grid(4, 1);
+    flow.move(640, 360, true);
+    flow.frame(0, false, w, h);
+    const r = bonfire.radius * w / 1280;
+    for (const [i, factor] of [0.98, 1.02].entries()) {
+      const x = factor * r * 1280 / w;
+      const y = factor * r * 720 / h;
+      assert.equal(Boolean(flow.sample(2 * i, 640 + x, 360)), factor < 1);
+      assert.equal(Boolean(flow.sample(2 * i + 1, 640, 360 + y)), factor < 1);
+    }
+  }
 });
 
 test("un gesto rápido no pinta las celdas que se saltó el puntero", () => {

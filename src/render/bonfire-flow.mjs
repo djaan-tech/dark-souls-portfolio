@@ -2,7 +2,8 @@ import { W, H, clamp, random, smooth } from "./motion-primitives.mjs";
 
 // Movimiento de los caracteres de Tailor’d, adaptado a la retícula del lienzo.
 // El color se calcula aparte y permanece en las coordenadas originales.
-export function createDotFlow({ radius, displacement, hoverEase, hoverStepMs, ashDelayMs = 0, sparkRate }) {
+export function createDotFlow({ radius: baseRadius, displacement, hoverEase, hoverStepMs, ashDelayMs = 0, sparkRate }) {
+  let radius = baseRadius;
   let pointer, tap, active, width, height, exiting = false;
   let changed = false, lastMove = -Infinity;
   let time = 0, lastStep = -Infinity, step = 0, scale = 1, scaleY = 1;
@@ -70,10 +71,14 @@ export function createDotFlow({ radius, displacement, hoverEase, hoverStepMs, as
       lastMove = time;
       changed = false;
     }
+    const nextX = displayWidth > 0 ? displayWidth / W : 1;
+    const nextY = displayHeight > 0 ? displayHeight / H : nextX;
     const dt = time - lastStep;
-    if (dt < hoverStepMs && (active || !pointer && !tap)) return;
-    scale = displayWidth > 0 ? displayWidth / W : 1;
-    scaleY = displayHeight > 0 ? displayHeight / H : scale;
+    if (scale === nextX && scaleY === nextY && dt < hoverStepMs && (active || !pointer && !tap)) return;
+    scale = nextX;
+    scaleY = nextY;
+    // Un solo radio en píxeles CSS, también en superficies que no son 16:9.
+    radius = baseRadius * scale;
     active = transition ? null : pointer ?? tap;
     tap = null;
     lastStep = time;

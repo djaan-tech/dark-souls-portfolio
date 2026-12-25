@@ -1,4 +1,4 @@
-.stage:has(#shrine-map:not([hidden])) { touch-action: pan-x pinch-zoom; }
+.stage:has(#shrine-map:not([hidden])) { touch-action: pinch-zoom; }
 .stage[data-shrine] {
   container-type: inline-size;
   width: 100%;
@@ -41,7 +41,7 @@
   border: none;
   border-radius: 50%;
   background: transparent;
-  touch-action: pan-x pinch-zoom;
+  touch-action: pinch-zoom;
 }
 #shrine-map .shrine-light:focus-visible { outline: 1px dotted #f6ddab; outline-offset: 3px; }
 #shrine-info {

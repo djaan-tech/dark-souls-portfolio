@@ -148,6 +148,46 @@ test.describe("Móvil", () => {
     isMobile: true,
     reducedMotion: "reduce",
   });
+  test("El color sigue el dedo hasta que se levanta", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const canvas = page.locator("#scene-canvas");
+    const box = (await canvas.boundingBox())!;
+    const session = await page.context().newCDPSession(page);
+    const touch = (type: "touchStart" | "touchMove" | "touchEnd", x = 0) =>
+      session.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints:
+          type === "touchEnd"
+            ? []
+            : [
+                {
+                  x: box.x + box.width * x,
+                  y: box.y + box.height * 0.55,
+                },
+              ],
+      });
+    // Los dos extremos quedan fuera de las chispas de la hoguera.
+    const color = (x: number) =>
+      canvas.evaluate((el: HTMLCanvasElement, x) => {
+        const w = Math.floor(el.width * 0.15);
+        const { data } = el
+          .getContext("2d")!
+          .getImageData(Math.floor(el.width * x), 0, w, el.height);
+        let count = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          if (Math.abs(data[i] - data[i + 2]) > 12) count++;
+        }
+        return count;
+      }, x);
+    await touch("touchStart", 0.18);
+    await expect.poll(() => color(0.1)).toBeGreaterThan(100);
+    for (let i = 1; i <= 8; i++) await touch("touchMove", 0.18 + i * 0.08);
+    await expect.poll(() => color(0.75)).toBeGreaterThan(100);
+    await expect.poll(() => color(0.1)).toBeLessThan(30);
+    await touch("touchEnd");
+    await expect.poll(() => color(0.75)).toBeLessThan(30);
+    await session.detach();
+  });
   test("Pantalla estrecha con movimiento reducido y entrada táctil", async ({
     page,
   }) => {

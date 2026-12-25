@@ -23,7 +23,7 @@ El trono descarga `cv.txt`, un archivo vacío de demostración. La web no necesi
 
 ## Explorar
 
-- **Color bajo el ratón.** El fondo en blanco y negro revela los materiales en un círculo de 325,33 px sobre el plano de 1280 × 720. El color se retira en 0,45 s. La trama se ajusta a los píxeles de la pantalla.
+- **Color al pasar el ratón o arrastrar el dedo.** El círculo conserva un radio de 180 px por cada 1280 px de ancho de la escena. Al levantar el dedo, el color se desvanece.
 - **Luz y materiales.** Los arcos tienen azules más suaves, el suelo usa piedra cálida y el herrero distingue piel, cuero y acero. Las chispas de las hogueras, los golpes y los fundidos de Trayectoria brillan en ámbar sobre el gris. Las velas revelan azul o ámbar al pasar el ratón.
 - **Biblioteca.** Los lomos, los dorados y la madera conservan su posición durante el movimiento de cámara. Vite asigna una huella de contenido a cada recurso compilado.
 - **Inventario.** La Marca Oscura aparece junto al título en las cinco pestañas. El anillo de brasas devuelve a la hoguera de la zona. Cerrar el inventario reanuda el fotograma exacto.

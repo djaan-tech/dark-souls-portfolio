@@ -8,6 +8,12 @@ Portfolio interactivo de Daniel Jan Lanero Nazar, desarrollado con Vue 3, TypeSc
 
 **[Abrir el portfolio](https://djaan-tech.github.io/dark-souls-portfolio/)** · [Código de la web](https://github.com/djaan-tech/dark-souls-portfolio/tree/feature/web-final) · [Diseño preliminar archivado](https://github.com/djaan-tech/dark-souls-portfolio/tree/chore/diseno-preliminar)
 
+## Autoría y pruebas
+
+Concebí, diseñé e implementé este portfolio, desde la estructura del recorrido hasta las interacciones de cada escena. También me encargué de revisar el código y proponer mejoras.
+
+Utilicé Codex para delegar en subagentes tareas de comprobación y verificación, incluidas pruebas de calidad y navegabilidad. Las [pruebas de navegación](tests/browser/portfolio.spec.ts) cubren, entre otros casos, el paso entre escenas, la vuelta a la hoguera y los controles táctiles en pantallas pequeñas.
+
 ## Ejecutar en local
 
 Usa Node.js 24 y npm desde la raíz del repositorio.

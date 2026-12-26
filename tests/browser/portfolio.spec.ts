@@ -72,9 +72,17 @@ test("Relato, inventario, Santuario, trayectoria, Herrería y Contacto", async (
   await key("ArrowDown");
   await expect(el("scene-title")).toContainText("→");
   await key("i");
-  const paused = await el("inventory-time").textContent();
   await expect(el("inventory")).toBeVisible();
-  await expect(el("inventory-time")).toHaveText(paused!);
+  await expect(el("inventory-time")).toHaveCount(0);
+  await expect(el("inventory")).not.toContainText("Reloj en pausa");
+  const paused = await el("route-progress").getAttribute("value");
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+  await expect(el("route-progress")).toHaveAttribute("value", paused!);
   await key("i");
   await expect(el("scene-title")).toHaveText("Santuario");
   const downloading = page.waitForEvent("download");
@@ -237,6 +245,10 @@ test.describe("Móvil", () => {
       });
       await page.touchscreen.tap(position.x, position.y);
     };
+    const knight = page.locator("#hearth-knight");
+    await tapMark(knight);
+    await expect(page.locator("#speech")).toBeVisible();
+    await page.locator("#speech-close").tap();
     await tapMark(page.locator("#fire-hotspot"));
     await page.locator('[data-close-dialog="travel"]').tap();
     await page.locator("#next").tap();
@@ -280,6 +292,11 @@ test.describe("Móvil", () => {
   }) => {
     await page.locator("#open-inventory").tap();
     await expect(page.locator("#inventory")).toBeVisible();
+    await expect(page.locator("#inventory-time")).toHaveCount(0);
+    await expect(page.locator("#inventory")).not.toContainText(
+      "Reloj en pausa",
+    );
+    await expect(page.locator(".inv-footer")).toBeHidden();
     await page.locator("#close-inventory").tap();
     await page.locator("#fire-hotspot").tap();
     await expect(page.locator("#travel")).toBeVisible();

@@ -50,7 +50,7 @@
   box-shadow: inset 0 0 2px #000, 0 1px 2px #000;
   border-radius: 3px;
 }
-.inv-header, .inventory-clock, .item-detail .dialog-header {
+.inv-header, .inv-footer, .item-detail .dialog-header {
   display: flex;
   align-items: center;
   flex: none;
@@ -339,10 +339,8 @@
 .item-detail .dialog-header { padding: .95rem 1.3rem; }
 .inv-type { color: var(--inv-brass); margin: 0 0 .25rem; }
 .inv-detail-body { display: grid; grid-template-columns: 31% minmax(0, 1fr); align-items: center; gap: 1.3rem; padding: 1.4rem; }
-.inventory-clock { padding-block: .9rem; font-size: .94rem; gap: .55rem; }
+.inv-footer { justify-content: center; padding-block: .9rem; font-size: .94rem; }
 .inv-controls { display: flex; align-items: center; gap: 1.5rem; }
-.pause-label { margin-left: auto; color: #cbbfa9; }
-.pause-label::before { content: "Ⅱ"; margin-right: .4rem; color: var(--inv-brass); }
 
 @media (max-width: 62rem) {
   .inv-body { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; }
@@ -360,9 +358,9 @@
 }
 @media (max-width: 44rem) {
   .inventory-dialog { width: 97vw; max-height: 97dvh; }
-  .inv-header, .inventory-clock, .item-detail .dialog-header { padding: .3rem .7rem; gap: .45rem; }
+  .inv-header, .item-detail .dialog-header { padding: .3rem .7rem; gap: .45rem; }
   .inv-heading { gap: .35rem; }
-  .inv-emblem, #inventory-scene, .inv-controls { display: none; }
+  .inv-emblem, #inventory-scene, .inv-footer { display: none; }
   .inv-header h2, .item-detail h2 { font-size: 1.32rem; overflow-wrap: anywhere; }
   #close-inventory { margin-left: auto; }
   .inv-body { display: block; }
@@ -378,8 +376,6 @@
   .inv-plate::before { width: 5rem; }
   .inv-detail-body { grid-template-columns: minmax(0, 1fr); gap: .65rem; padding: 1rem; }
   .item-detail .dialog-header kbd, #close-inventory kbd { display: none; }
-  .pause-label { margin-left: 0; }
-  .inventory-clock { justify-content: center; }
 }
 @media (max-width: 30rem) {
   .inv-header .dark-sign { padding: 0; }
@@ -396,7 +392,7 @@
 }
 @media (max-height: 28rem) and (orientation: landscape) {
   .inventory-dialog, .item-detail { max-height: 98dvh; }
-  .inv-header, .inventory-clock, .item-detail .dialog-header { padding-block: .1rem; }
+  .inv-header, .inv-footer, .item-detail .dialog-header { padding-block: .1rem; }
   .inv-navigation, .inv-collection { padding-block: .3rem; }
   .inv-caption { margin-bottom: .15rem; }
   .inv-switch { margin-block: .1rem; }

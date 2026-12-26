@@ -250,7 +250,7 @@ import { icons, symbols } from "../ui/sheets.mjs";
         hidden
       ></section>
     </div>
-    <footer class="inventory-clock">
+    <footer class="inv-footer">
       <div class="inv-controls" aria-hidden="true">
         <span><kbd>Q</kbd> <kbd>E</kbd> Categoría</span>
         <span><kbd>Tab</kbd> Navegar</span>
@@ -259,8 +259,6 @@ import { icons, symbols } from "../ui/sheets.mjs";
         >
         <span><kbd>I</kbd> Cerrar</span>
       </div>
-      <span class="pause-label">Reloj en pausa</span
-      ><span id="inventory-time"></span>
     </footer>
   </dialog>
   <dialog

@@ -1,5 +1,4 @@
 import { mobileFrames, phoneQuery } from "./mobile";
-import { formatTime } from "./presentation";
 import {
   createClock,
   createWheelGesture,
@@ -300,7 +299,6 @@ export function startTour(present: (state: ClockState) => void) {
   const panels = setupPanels(ui, {
     act,
     lockGesture,
-    formatTime,
     hitos,
     samples,
   });

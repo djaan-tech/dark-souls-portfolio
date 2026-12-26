@@ -49,7 +49,7 @@ export function setupReader(ui) {
   selectNote("lordran");
 }
 
-export function setupPanels(ui, { act, lockGesture, formatTime, hitos, samples }) {
+export function setupPanels(ui, { act, lockGesture, hitos, samples }) {
   const dialogs = [...document.querySelectorAll("dialog")];
   const focusReturns = new WeakMap();
   const detail = ui["item-detail"];
@@ -81,9 +81,8 @@ export function setupPanels(ui, { act, lockGesture, formatTime, hitos, samples }
       return;
     }
 
-    const state = act("inventory", true);
+    act("inventory", true);
     ui["inventory-scene"].textContent = ui["scene-title"].textContent;
-    ui["inventory-time"].textContent = formatTime(state.elapsed);
     open(inventory);
   }
 

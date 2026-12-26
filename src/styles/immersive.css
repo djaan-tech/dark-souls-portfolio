@@ -175,6 +175,7 @@ html:not(.internal) #reader-tree [aria-current="true"] { box-shadow: inset 2px 0
   width: 9px;
   height: 9px;
   transform: translate(-50%, -50%) rotate(45deg);
+  opacity: .62;
   border: 1px solid #fff4d8;
   border-radius: 0;
   background: radial-gradient(circle, #fff5d8 1.35px, #100e0bea 1.7px);
@@ -182,8 +183,9 @@ html:not(.internal) #reader-tree [aria-current="true"] { box-shadow: inset 2px 0
   animation: none;
   z-index: 1;
 }
+[data-phone] .speaker { --mark-y: -13px; }
 [data-phone] .shrine-light { --mark-y: 1px; }
-[data-phone] .shrine-light[aria-expanded="true"]::after { background: #fff3da; }
+[data-phone] .shrine-light[aria-expanded="true"]::after { background: #fff3da; opacity: .85; }
 [data-phone] #shrine-candles { --mark-y: 38%; }
 [data-phone] #about-hotspot { --mark-y: 45%; }
 [data-phone] .forge-label {

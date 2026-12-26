@@ -96,10 +96,6 @@ onBeforeUnmount(() => tour?.dispose());
           <div id="route-timeline" class="timeline" :hidden="!view.clip">
             <div class="timeline-heading">
               <label for="route-progress">Avance de transición</label>
-              <span class="time" id="route-time"
-                >{{ formatTime(view.elapsed) }} /
-                {{ formatTime(view.duration) }}</span
-              >
             </div>
             <progress
               id="route-progress"
@@ -130,12 +126,6 @@ onBeforeUnmount(() => tour?.dispose());
           <div class="timeline">
             <div class="timeline-heading">
               <label for="scrubber">Posición en el clip</label>
-              <span class="time"
-                ><span id="current-time">{{ formatTime(view.elapsed) }}</span> /
-                <span id="total-time">{{
-                  formatTime(view.duration)
-                }}</span></span
-              >
             </div>
             <input
               id="scrubber"

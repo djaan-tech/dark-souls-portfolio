@@ -1,3 +1,3 @@
 # Destino del prototipo
 
-Esta carpeta todavía no contiene el animatic ejecutable. Codex debe crear aquí los archivos, las instrucciones de ejecución y las pruebas siguiendo PROMPT_CODEX.md. No copiar los SVG como si fueran la interfaz final: son esquemas de composición para implementar el comportamiento.
+Esta carpeta está reservada para la implementación local, las instrucciones de ejecución y las pruebas de la [especificación V1.1](../ESPECIFICACION_V1_1.md). Los SVG sirven como esquemas de composición para implementar el comportamiento.

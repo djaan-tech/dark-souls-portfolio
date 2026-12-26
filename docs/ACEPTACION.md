@@ -1,4 +1,4 @@
-# Criterios de aceptación — pruebas a ejecutar por Codex
+# Criterios de aceptación del prototipo
 
 - [ ] P01: la aplicación se ejecuta localmente según README de prototype sin descargar assets.
 - [ ] P02: cada escena se selecciona y reproduce de forma independiente; slider, play/pausa y reinicio funcionan.
@@ -15,7 +15,7 @@
 - [ ] P13: todos los tiempos provienen de configuración editable; decisiones no confirmadas registradas.
 - [ ] P14: no se incluye arte final, assets complejos, backend o datos personales inventados.
 
-Estado inicial: no ejecutados. Codex debe indicar resultados, pasos de reproducción y limitaciones; no marcar pruebas sin haberlas realizado.
+Estado inicial: no ejecutados. Registra los resultados, los pasos de reproducción y las limitaciones de cada prueba realizada.
 
 ## V1.1 — pruebas adicionales (pendientes de ejecutar)
 - [ ] P15: comprobar las tres vistas separadas del inventario DSIII adaptado; cuadrícula en Proyectos/Logros, perfil/atributos en Estadísticas, detalle flotante que cierra sin cerrar inventario.

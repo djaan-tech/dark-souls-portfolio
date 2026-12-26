@@ -2,7 +2,6 @@
 """Validate the repository package, not the unimplemented visual prototype."""
 from pathlib import Path
 import json
-import tomllib
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,13 +11,8 @@ def check(condition, message):
         raise ValueError(message)
 
 def validate():
-    agents = []
-    for path in (ROOT / '.codex/agents').glob('*.toml'):
-        a = tomllib.loads(path.read_text(encoding='utf-8'))
-        check(all(isinstance(a.get(k), str) and a[k] for k in ('name','description','developer_instructions')), str(path))
-        agents.append(a['name'])
-    check(sorted(agents) == sorted(['planner','architect','developer','motion_engineer','reviewer','git_manager','project_manager']), 'Perfiles incorrectos')
-    tomllib.loads((ROOT / '.codex/config.toml').read_text(encoding='utf-8'))
+    for guide in ('DESARROLLO.md', 'ESPECIFICACION_V1_1.md', 'PLAN_INICIAL.md'):
+        check((ROOT / guide).is_file(), f'Falta la guía {guide}')
     configs = {p.stem:json.loads(p.read_text(encoding='utf-8')) for p in (ROOT / 'config').glob('*.json')}
     check(len(configs['milestones']) == 6, 'Milestones incompletos')
     keys = [x['key'] for x in configs['backlog']]
@@ -40,7 +34,7 @@ def validate():
         if folder.is_dir():
             for name in ['ESPECIFICACION.md','storyboard.svg','wireframe.svg']:
                 check((folder / name).is_file(), f'Falta {folder.name}/{name}')
-    print(f'OK: {len(agents)} perfiles TOML, {len(configs)} JSON, {len(svg)} SVG, backlog y reglas base. No valida animaciones ejecutables.')
+    print(f'OK: {len(configs)} JSON, {len(svg)} SVG, backlog y reglas base. No valida animaciones ejecutables.')
 
 if __name__ == '__main__':
     validate()

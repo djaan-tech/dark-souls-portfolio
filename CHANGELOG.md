@@ -3,7 +3,7 @@
 ## [Unreleased]
 ### Added
 - Base de especificaciones V1.1, storyboards y wireframes estáticos.
-- Infraestructura de ingeniería: siete perfiles Codex, plantillas GitHub, scripts, hooks y validación estructural.
+- Infraestructura de ingeniería: plantillas GitHub, scripts, hooks y validación estructural.
 
 No hay release de software ni animatic implementado. Los números de revisión de documentación se registran en docs/REVISIONES.md; no son versiones SemVer de software.
 

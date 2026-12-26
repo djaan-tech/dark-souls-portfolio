@@ -1,4 +1,4 @@
-# Instrucciones permanentes — Codex
+# Guía de desarrollo del prototipo
 
 Lee README.md, docs/ALCANCE.md, docs/NAVEGACION.md, docs/ANIMACIONES.md, docs/DECISIONES.md, docs/ACEPTACION.md, config/timeline.json y las fichas de secciones. Para documentar la previs actual, la referencia es el [animatic local](http://127.0.0.1:8000/prototype/) tal como se ve y se usa. Si una ficha, un storyboard o una issue anterior difiere del visor aprobado, describe lo observado; no cambies el visor para que coincida con el documento. Los cambios de funcionamiento requieren una petición explícita.
 
@@ -23,10 +23,10 @@ Lee README.md, docs/ALCANCE.md, docs/NAVEGACION.md, docs/ANIMACIONES.md, docs/DE
 
 ## Normas de ingeniería y coordinación (paquete de infraestructura 1.0)
 - Para el comportamiento observado de esta revisión, consulta [la verificación del visor local](docs/REVISIONES.md#verificación-del-animatic-local--2026-12-10--8). Para tareas nuevas, consulta las decisiones aprobadas y la issue vigente; no cambies requisitos en silencio.
-- Leer `docs/WORKFLOW.md`, `docs/ROADMAP.md`, `docs/GITHUB_SETUP.md`. El coordinador delega a los siete agentes de `.codex/agents/` solo cuando aporten valor. Escrituras secuenciales por defecto; no dos agentes sobre los mismos archivos.
-- Cada tarea requiere Issue abierta y rama de trabajo, creada por git_manager antes de editar. Las ramas de feature/fix/docs/refactor/test/chore son temporales. No trabajar en main tras el commit inicial del propietario.
-- Planner redacta criterios, project_manager registra Issue/milestone y cambios, developer o motion_engineer implementa, reviewer revisa con independencia, project_manager actualiza historial y git_manager prepara commits/PR. Solicitar autorización humana antes de acciones remotas no aprobadas; nunca integrar PR ni hacer push directo a main.
-- Los permisos reales son los del proceso padre y de GitHub; los perfiles son instrucciones, no identidades aisladas ni servicios persistentes. No desactivar hooks o controles para superar bloqueos.
+- Consulta las guías de trabajo, planificación y configuración de GitHub en la carpeta docs.
+- Antes de editar, define el alcance de la incidencia y crea una rama temporal. Evita cambios simultáneos sobre los mismos archivos.
+- Documenta las pruebas y solicita una revisión independiente. El propietario decide si se integra el cambio.
+- Respeta los permisos del repositorio y conserva los controles locales.
 - No subir capturas/recursos con derechos sin permiso, secretos, datos personales ni archivos no relacionados. No hacer force push, no reescribir historia compartida. Cerrar Issues mediante merge humano de PR con Closes #N; no cerrar hitos por adelantado.
 - Mantener CHANGELOG.md (Unreleased), docs/REVISIONES.md y ADR si procede. La revisión #8 describe el visor local. Esta actualización documental no publica el animatic ni entrega el primer hito de software.
 - Ejecutar `python scripts/validate.py` y `python -m unittest discover -s tests -v`. Son pruebas de infraestructura, no sustituyen P01–P18 ni la comprobación visual. Informar de pruebas no realizadas.

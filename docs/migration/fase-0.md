@@ -21,7 +21,7 @@ Los otros dos worktrees permanecen en `5a442d4`. El de documentación estaba lim
 | `docs/plan-migracion` | `6fb25eb` contiene sonidos y añade únicamente la revisión del plan. Su integración en la rama de trabajo produjo `2add126`. |
 | `feature/about-me` | `13b1fc8` recupera el contenido de `671cc4c`. Aporta el SVG, HTML, CSS y los dos registros del cambio. La segunda integración produjo `5fcfb5b`. |
 
-El propietario autorizó esta combinación en local. Se creó la rama con `python scripts/repo.py start 10 feature/prototype-to-vue`. Los tres conflictos afectaban a documentación. En `AGENTS.md` y `docs/NAVEGACION.md` se mantuvieron la cortina de T02, el sentido de entrada del caballero, las dos hogueras, el gesto adicional de T07 y las interacciones actuales del Santuario y Contacto. En `docs/REVISIONES.md` se conservaron tanto la observación del formulario del 10 de diciembre como las revisiones posteriores.
+El propietario autorizó esta combinación en local. Se creó la rama con `python scripts/repo.py start 10 feature/prototype-to-vue`. Los tres conflictos afectaban a documentación. En `DESARROLLO.md` y `docs/NAVEGACION.md` se mantuvieron la cortina de T02, el sentido de entrada del caballero, las dos hogueras, el gesto adicional de T07 y las interacciones actuales del Santuario y Contacto. En `docs/REVISIONES.md` se conservaron tanto la observación del formulario del 10 de diciembre como las revisiones posteriores.
 
 Una revisión independiente confirmó la ascendencia de las cuatro ramas y la resolución de los conflictos. El árbol Git de `prototype/` coincide con el de `13b1fc8` (`6d9bbf6771dddbd70f5a1094fd0a550e5f87dec6`). Tampoco cambiaron `config/`, `scripts/`, `tests/` ni `.github/` respecto de esa versión.
 

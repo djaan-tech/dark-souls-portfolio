@@ -73,7 +73,7 @@ Analizar especialmente:
 
 La referencia está desarrollada con Astro y documenta un flujo de publicación con Vercel. **No copiar su arquitectura Astro ni adoptar Vercel**: DarkSouls III utilizará Vue 3 + Vite y GitHub Pages. Tampoco copiar código, recursos gráficos, textos, marca ni elementos protegidos del repositorio de referencia. Utilizarlo únicamente como inspiración de organización y presentación profesional.
 
-## 3. Reglas obligatorias para Codex y Git
+## 3. Reglas de desarrollo y control de versiones
 
 ### 3.1. Protección del estado actual
 
@@ -99,7 +99,7 @@ La referencia está desarrollada con Astro y documenta un flujo de publicación 
 - No fusionar la rama en `main` sin revisión y aprobación humana.
 - No publicar en producción desde una rama de trabajo.
 - Si se realizan commits, utilizar exclusivamente el nombre y correo configurados en Git local. No sobrescribir la identidad de autor o committer.
-- Antes de cada commit, contrastar `git var GIT_AUTHOR_IDENT` y `git var GIT_COMMITTER_IDENT` con la identidad local. No añadir a Codex como coautor. Para los envíos autorizados usar la autenticación local de GitHub.
+- Antes de cada commit, contrastar `git var GIT_AUTHOR_IDENT` y `git var GIT_COMMITTER_IDENT` con la identidad local. Conservar la autoría configurada en Git. Para los envíos autorizados usar la autenticación local de GitHub.
 - No hacer push ni abrir un Pull Request si el usuario no ha autorizado esa operación en el entorno de trabajo.
 
 ### 3.3. Forma de trabajo
@@ -201,7 +201,7 @@ Proyectos y certificados se consultan en el inventario. «Reliquias» y «Fragme
 
 ## 6. Arquitectura web objetivo
 
-Las siguientes tecnologías corresponden a la migración propuesta. Las reglas de Fase 1 en `AGENTS.md` acotan el prototipo a tecnologías nativas. Antes de instalar dependencias, aprobar el cambio de fase y documentar su alcance. Conservar el reloj central durante la transición para comparar ambos resultados.
+Las siguientes tecnologías corresponden a la migración propuesta. Las reglas de Fase 1 en `DESARROLLO.md` acotan el prototipo a tecnologías nativas. Antes de instalar dependencias, aprobar el cambio de fase y documentar su alcance. Conservar el reloj central durante la transición para comparar ambos resultados.
 
 ### 6.1. Tecnologías
 
@@ -302,7 +302,7 @@ Adaptar la estructura a la auditoría real; no mover archivos de forma mecánica
 ├── scripts/
 ├── CHANGELOG.md
 ├── README.md
-├── AGENTS.md
+├── DESARROLLO.md
 ├── package.json
 ├── package-lock.json
 ├── vite.config.ts
@@ -401,7 +401,7 @@ Tareas:
 - Mantener `prototype/` ejecutable con sus rutas originales hasta aprobar la equivalencia y la sustitución.
 - Separar recursos originales, recursos procesados y recursos exclusivos de la versión web.
 - Crear o actualizar `.gitignore` sin ocultar archivos necesarios.
-- Conservar `AGENTS.md` y proponer únicamente los ajustes de fase que requieran aprobación.
+- Conservar `DESARROLLO.md` y proponer únicamente los ajustes de fase que requieran aprobación.
 - Crear documentación de arquitectura y convenciones.
 
 **Criterios de aceptación:** estructura comprensible, sin pérdida de archivos, con el prototipo todavía reproducible y con los movimientos documentados.
@@ -625,7 +625,7 @@ No usar `gh-pages` como método alternativo si se adopta el despliegue oficial m
 Mantener, como mínimo:
 
 - `README.md`: presentación, tecnologías, instalación, comandos, arquitectura y despliegue.
-- `AGENTS.md`: instrucciones permanentes para agentes de código.
+- `DESARROLLO.md`: guía de desarrollo del proyecto.
 - `docs/migration/prototype-audit.md`: auditoría del prototipo.
 - `docs/migration/technology-equivalence.md`: mapa de migración.
 - `docs/migration/migration-roadmap.md`: fases y criterios.
@@ -661,7 +661,7 @@ Ramas de trabajo posibles:
 
 No crear todas las ramas por adelantado. Crear una rama por bloque de trabajo aprobado y mantener el alcance de cada Pull Request limitado.
 
-## 14. Entrega de Codex al finalizar
+## 14. Entrega al finalizar la migración
 
 Al terminar el trabajo autorizado, entregar un resumen que incluya:
 

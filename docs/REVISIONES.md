@@ -348,7 +348,7 @@ Confirmado: estructura inventario DSIII, blog tipo Obsidian con navegación izqu
 Reloj central y controles implementados en `feature/animatic-clock`. Evidencia y alcance según la fila de revisión: P01, P02, P12 y P13. La duración común de revisión configurada en 6 s y los fundidos/zoom usados para diagnosticar el recorrido son propuestas temporales, no decisiones artísticas aprobadas; revisar con D10 (gestos y rearme), D11 (tiempos y easing) y D13 (composición móvil y accesibilidad). La implementación no aprueba los storyboards, el ritmo ni la dirección artística; revisión humana pendiente. No implica merge ni entrega.
 
 ## Infraestructura de ingeniería (paquete 1.0)
-Añadida configuración de siete agentes, trazabilidad GitHub y controles locales. No se modifican los timings ni criterios del producto V1.1. El remoto se configuró después; la previsualización completa sigue sin aprobación.
+Se incorporaron la trazabilidad en GitHub y los controles locales. No se modifican los timings ni criterios del producto V1.1. El remoto se configuró después; la previsualización completa sigue sin aprobación.
 
 Formato de siguientes cambios: `AAAA-MM-DD | #Issue | Dxx/Pxx | antes → después y motivo | propuesta/aceptada/implementada/revisada/entregada | evidencia / PR`. No inventar números ni aprobar por el propietario.
 

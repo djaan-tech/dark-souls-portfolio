@@ -1,6 +1,6 @@
-# Prompt de arranque
+# Especificación del prototipo V1.1
 
-Lee AGENTS.md y el paquete completo antes de modificar archivos. Este proyecto es un homenaje fan-made no oficial, no comercial, inspirado en Dark Souls III. Quiero realizar únicamente la primera fase: una previsualización navegable de baja fidelidad para aprobar composición, movimientos y transiciones.
+Lee DESARROLLO.md y el paquete completo antes de modificar archivos. Este proyecto es un homenaje fan-made no oficial, no comercial, inspirado en Dark Souls III. La primera fase consiste en una previsualización navegable de baja fidelidad para aprobar composición, movimientos y transiciones.
 
 1. Revisa todas las fichas de secciones y docs; identifica contradicciones o decisiones aún pendientes. Usa los valores provisionales documentados cuando permitan avanzar y registra tus supuestos.
 2. Crea `prototype/` con HTML, CSS y JavaScript modular (Canvas 2D o SVG), sin modelos 3D, texturas, interfaces elaboradas ni dependencias de terceros. Usa las figuras y regiones de los wireframes. No uses las referencias como gráficos finales.

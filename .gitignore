@@ -15,7 +15,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 *.log
-.codex-local/
+.*-local/
 # Referencias privadas: versionar solo los README de procedencia.
 references/**
 !references/README.md

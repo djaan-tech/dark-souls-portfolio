@@ -24,6 +24,10 @@ test.afterEach(async ({ page }) => {
 test("Relato, inventario, Santuario, trayectoria, Herrería y Contacto", async ({
   page,
 }) => {
+  await expect(page.locator("#workspace")).not.toHaveAttribute(
+    "data-phone",
+    "",
+  );
   const el = (id: string) => page.locator("#" + id);
   const key = (key: string) => page.keyboard.press(key);
   await expect(el("music-audio")).toHaveAttribute("aria-pressed", "false");
@@ -217,6 +221,60 @@ test.describe("Móvil", () => {
     await expect.poll(() => color(0.75)).toBeLessThan(30);
     await session.detach();
   });
+  test("Los rombos abren las fichas debajo de la fecha en ambas orientaciones", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const tapMark = async (target: ReturnType<Page["locator"]>) => {
+      await target.waitFor();
+      const position = await target.evaluate((button) => {
+        const rect = button.getBoundingClientRect();
+        const mark = getComputedStyle(button, "::after");
+        return {
+          x: rect.x + button.clientLeft + parseFloat(mark.left),
+          y: rect.y + button.clientTop + parseFloat(mark.top),
+        };
+      });
+      await page.touchscreen.tap(position.x, position.y);
+    };
+    await tapMark(page.locator("#fire-hotspot"));
+    await page.locator('[data-close-dialog="travel"]').tap();
+    await page.locator("#next").tap();
+    await tapMark(page.locator("#shrine-candles"));
+    const lights = page.locator(".shrine-light");
+    const detail = page.locator("#milestone-detail");
+    await lights.first().waitFor();
+    for (const [width, height] of [
+      [320, 480],
+      [844, 390],
+    ]) {
+      await page.setViewportSize({ width, height });
+      for (const index of [0, 4, 6]) {
+        const light = lights.nth(index);
+        await tapMark(light);
+        await expect(light).toHaveAttribute("aria-expanded", "true");
+        await expect
+          .poll(() =>
+            detail.evaluate((el) => el.style.getPropertyValue("--cut")),
+          )
+          .toBe("0%");
+        const date = (await page.locator(".shrine-meta").boundingBox())!;
+        const box = (await detail.boundingBox())!;
+        expect(box.y).toBeGreaterThanOrEqual(date.y + date.height - 1);
+        expect(box.y).toBeLessThan(date.y + date.height + 8);
+        expect(box.y + box.height).toBeLessThan(height);
+        for (const button of await lights.all()) {
+          const candle = (await button.boundingBox())!;
+          expect(
+            box.y + box.height <= candle.y || box.x + box.width <= candle.x,
+          ).toBe(true);
+        }
+      }
+      await tapMark(lights.nth(6));
+      await expect(detail).toBeHidden();
+    }
+  });
+
   test("Pantalla estrecha con movimiento reducido y entrada táctil", async ({
     page,
   }) => {

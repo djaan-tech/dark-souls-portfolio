@@ -250,7 +250,7 @@ export function hearth(ctx, scene, time, heat = 1, titleOpacity = 1, layers, opa
   layers?.fire?.flame(x, y - 40 * scale, 37 * scale, 49 * scale);
   if (layers?.referencePalette) {
     const trails = layers.trails;
-    layers.fireSparks = display => motes(display, time, trails ? 94 : 76, 134,
+    layers.fireSparks = display => motes(display, time, Math.round((trails ? 94 : 76) * (layers.particles ?? 1)), 134,
       "#f5a85d", x, y + 17, 510, 458, opacity, true, trails);
   } else {
     motes(ctx, time, 76, 134, "#f5a85d", x, y + 17, 510, 458, .56 + (heat - 1) * .22);

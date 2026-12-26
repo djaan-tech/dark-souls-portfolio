@@ -163,3 +163,36 @@ html:not(.internal) .reader {
 }
 html:not(.internal) .reader-content h2 { text-shadow: 0 0 1.25rem #ffce8821; }
 html:not(.internal) #reader-tree [aria-current="true"] { box-shadow: inset 2px 0 #c5a57a; }
+
+/* Un rombo discreto señala los objetos del escenario. La zona de toque
+   y las coordenadas del lienzo se conservan al girar el teléfono. */
+[data-phone] :is(.hotspot, .speaker, .shrine-light, .forge-label)::after,
+[data-phone] #shrine-candles:is(:hover, :focus-visible)::after {
+  content: "";
+  position: absolute;
+  pointer-events: auto;
+  inset: var(--mark-y, -6px) auto auto 50%;
+  width: 9px;
+  height: 9px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border: 1px solid #fff4d8;
+  border-radius: 0;
+  background: radial-gradient(circle, #fff5d8 1.35px, #100e0bea 1.7px);
+  box-shadow: 0 0 0 1px #000b, 0 0 5px #000;
+  animation: none;
+  z-index: 1;
+}
+[data-phone] .shrine-light { --mark-y: 1px; }
+[data-phone] .shrine-light[aria-expanded="true"]::after { background: #fff3da; }
+[data-phone] #shrine-candles { --mark-y: 38%; }
+[data-phone] #about-hotspot { --mark-y: 45%; }
+[data-phone] .forge-label {
+  border-block: 1px solid;
+  border-image: linear-gradient(90deg, transparent, var(--edge, #877761) 30% 70%, transparent) 1;
+}
+[data-phone] .forge-label::after { left: 3%; top: 50%; width: 7px; height: 7px; }
+[data-phone] :is(.speaker, .hotspot)[aria-expanded="true"]::after { display: none; }
+[data-phone] .speaker:not(:focus-visible)::before,
+[data-phone] .shrine-target:not(:focus-visible) span,
+[data-phone] .shrine-target:not(:focus-visible)::before { opacity: 0; }
+[data-phone] .hotspot:hover:not(:focus-visible) { background: transparent; border-color: transparent; }

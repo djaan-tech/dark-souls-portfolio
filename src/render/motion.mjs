@@ -81,9 +81,9 @@ function sceneAt(ctx, scene, time, config, layers, opacity = 1) {
   }
 }
 
-function airborneEmbers(ctx, fire, time, clip, cameraY, alpha, dots = false, illuminate = false) {
+function airborneEmbers(ctx, fire, time, clip, cameraY, alpha, dots = false, illuminate = false, particles = 1) {
   ctx.save();
-  for (let i = 0; i < 110; i += 1) {
+  for (let i = 0; i < Math.round(110 * particles); i += 1) {
     const start = mix(clip.ignition[0], clip.burst[1], random(i + 8) ** .42);
     const age = time - start;
     if (age <= 0) continue;
@@ -288,6 +288,7 @@ export function drawScene(canvas, state, config, displayWidth) {
   const ctx = painter ? painter.begin(displayWidth, artwork, state.nativeGrid, tracking, elapsed) : display;
   const layers = painter ? { displayWidth, breathing: state.reducedMotion ? null : config.breathing } : null;
   if (layers) {
+    layers.particles = state.particles ?? 1;
     layers.referencePalette = state.monochrome;
     layers.pose = state.pose;
     layers.trails = state.ambience && !state.reducedMotion;
@@ -354,7 +355,7 @@ export function drawScene(canvas, state, config, displayWidth) {
       display.restore();
     }
     if (lit) layers.reflections?.(display);
-    if (surface) applyDotFlow(display, flow);
+    if (surface) applyDotFlow(display, flow, layers.particles < 1);
     else if (state.monochrome && !flow) revealLighting(display, state.reveal);
     // Solo las chispas de las hogueras y los golpes cruzan la capa gris.
     if (layers.fireSparks) {
@@ -369,7 +370,7 @@ export function drawScene(canvas, state, config, displayWidth) {
       const fire = fires[source];
       const shift = layers.pose?.ground;
       const origin = shift ? { x: fire.x + shift.x, y: fire.y + shift.y } : fire;
-      airborneEmbers(display, origin, time, clip, cameraY, opacity, true, state.monochrome);
+      airborneEmbers(display, origin, time, clip, cameraY, opacity, true, state.monochrome, layers.particles);
     }
     display.restore();
   } else if (state.monochrome) {

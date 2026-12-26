@@ -94,14 +94,15 @@ const grains = Array.from({ length: 142 }, (_, i) => ({
   size: .55 + random(i + 117) * .96, near: i % 9 === 0,
 }));
 
-function dust(ctx, scene, time, pose, wipe) {
+function dust(ctx, scene, time, pose, wipe, density = 1) {
   const low = scene === "contacto";
   const books = scene === "hoguera-archivos";
   ctx.save();
   const opacity = ctx.globalAlpha;
   ctx.fillStyle = "#fff";
-  for (const grain of grains) {
-    const { u, v, phase, period, drift, size, near } = grain;
+  const count = Math.round(grains.length * density);
+  for (let i = 0; i < count; i++) {
+    const { u, v, phase, period, drift, size, near } = grains[i];
     const t = (time / period + phase) % 1;
     const age = t < 0 ? t + 1 : t;
     const shift = (near ? pose?.ground : pose?.arches) ?? origin;
@@ -210,7 +211,7 @@ export function drawAtmosphere(ctx, scene, layers, reduced) {
   }
   ctx.globalCompositeOperation = "screen";
   ctx.drawImage(light.canvas, 0, 0, W, H);
-  if (!reduced) dust(ctx, scene, time, layers.pose, frame.wipe);
+  if (!reduced) dust(ctx, scene, time, layers.pose, frame.wipe, layers.particles);
   if (room.foreground) {
     // La huella sigue la profundidad de la losa. La entrada de luz queda
     // fija en la cámara y el título se compone por encima de los haces.

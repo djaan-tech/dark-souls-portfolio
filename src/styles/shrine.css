@@ -195,3 +195,44 @@ html:not(.internal) .shrine-curtain {
   html:not(.internal) .shrine-curtain { inset: auto .5rem 0 auto; transform: none; width: 70%; }
   html:not(.internal) #shrine-return { font-size: .78rem; }
 }
+
+/* La ficha se despliega desde la fecha. Su borde inferior se mueve sin
+   desplazar el encabezado ni las siete zonas de toque. */
+html [data-phone] #milestone-info {
+  position: absolute;
+  inset: max(4rem, calc(56% - min(36vw, 27dvh) - 10rem)) 0 auto;
+  padding: 0 4%;
+}
+html [data-phone] #milestone-detail {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: 100%;
+}
+[data-phone] .shrine-description {
+  padding: .5em 2% 1.55em;
+  mask-image: linear-gradient(to top, transparent calc(var(--cut) + 1em), black calc(var(--cut) + 1.45em));
+}
+[data-phone] .shrine-curtain::before, [data-phone] .shrine-curtain::after { bottom: calc(var(--cut) + .58em); }
+[data-phone] #shrine-map {
+  inset-block: 12% 0;
+  height: min(72vw, 54dvh, 100dvh - 16rem);
+}
+[data-phone] #shrine-return { bottom: max(.38rem, env(safe-area-inset-bottom)); }
+@media (orientation: portrait) and (max-height: 35rem) {
+  [data-phone] #shrine-map { inset-block: auto max(3.5rem, calc(2.75rem + env(safe-area-inset-bottom))); }
+}
+@media (orientation: landscape) {
+  html [data-phone] #milestone-info {
+    inset: 20% 60% auto 0;
+    padding: 0 1.4%;
+  }
+  [data-phone] #shrine-map {
+    inset: 12% 0 0 40%;
+    width: 60%;
+    height: min(37vw, 68dvh);
+  }
+  [data-phone] #shrine-return { left: 0; right: 60%; margin-inline: auto; width: max-content; }
+  [data-phone] .shrine-meta { gap: .45em; }
+  [data-phone] .shrine-description { padding-inline: 0; }
+}

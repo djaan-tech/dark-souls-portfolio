@@ -150,5 +150,7 @@ export function createDotFlow({ radius: baseRadius, displacement, hoverEase, hov
 
   // Mantener viva la estela si la rueda detiene el fundido del Santuario.
   const settling = () => changed || Boolean(tap) || time - lastMove < 1200;
-  return { move, leave, reset, frame, grid, sample, settling };
+  // Una pulsación breve puede terminar antes de que se procese su primer fotograma.
+  const hasPointer = () => Boolean(pointer || tap || active);
+  return { move, leave, reset, frame, grid, sample, settling, hasPointer };
 }

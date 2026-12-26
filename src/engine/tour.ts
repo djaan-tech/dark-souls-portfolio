@@ -1,3 +1,4 @@
+import { mobileFrames, phoneQuery } from "./mobile";
 import { formatTime } from "./presentation";
 import {
   createClock,
@@ -118,6 +119,10 @@ export function startTour(present: (state: ClockState) => void) {
 
   const timings = config.transitions;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const phone = window.matchMedia(phoneQuery);
+  const frames = mobileFrames();
+  let mobile = !internal && phone.matches;
+  ui.workspace.toggleAttribute("data-phone", mobile);
   const canvas = ui["scene-canvas"];
   canvas.width = width;
   canvas.height = height;
@@ -278,6 +283,8 @@ export function startTour(present: (state: ClockState) => void) {
   }
 
   let animationId = 0;
+  let idle = false;
+  let pausedForDialog = false;
   let previousScene: SceneId | undefined;
   let aboutOpen = false;
   const speech = setupSpeech(ui, () => {
@@ -529,6 +536,7 @@ export function startTour(present: (state: ClockState) => void) {
           ...state,
           reducedMotion: reducedMotion.matches,
           nativeGrid: !internal,
+          particles: mobile ? frames.density : 1,
           monochrome,
           ambience: Boolean(depth),
           reveal: enhanced ? null : color,
@@ -564,6 +572,7 @@ export function startTour(present: (state: ClockState) => void) {
         contact,
         mapPose,
         currentFlow,
+        mobile ? frames.density : 1,
       );
       if (focusLightsOnEntry && map.progress === 1 && !inventory) {
         focusLightsOnEntry = false;
@@ -604,6 +613,13 @@ export function startTour(present: (state: ClockState) => void) {
   }
 
   function update(state: ClockState) {
+    idle =
+      mobile &&
+      !state.transition &&
+      !state.zoneTitle &&
+      state.scene.id !== "archivos" &&
+      (!state.consultation ||
+        (state.consultation.progress === 1 && !state.consultation.returning));
     render(state);
     // El lector es HTML. La capa de puntos solo necesita fotogramas mientras
     // se desplaza la cámara o quedan partículas del último gesto.
@@ -626,17 +642,60 @@ export function startTour(present: (state: ClockState) => void) {
     }
   }
 
-  function animate() {
+  function animate(timestamp: number) {
     animationId = 0;
-    clock.tick(performance.now());
+    if (mobile && sceneDialogOpen()) {
+      pausedForDialog = true;
+      return;
+    }
+    if (
+      mobile &&
+      !frames.ready(
+        timestamp,
+        !idle ||
+          !!flow?.hasPointer() ||
+          !!flow?.settling() ||
+          shrine.animating(),
+      )
+    ) {
+      animationId = requestAnimationFrame(animate);
+      return;
+    }
+    const now = performance.now();
+    clock.tick(now);
+    update(clock.snapshot());
+    if (mobile) frames.record(performance.now() - now);
+  }
+
+  function resumeDialog() {
+    if (!pausedForDialog || sceneDialogOpen()) return;
+    pausedForDialog = false;
+    clock.resumeAt(performance.now());
     update(clock.snapshot());
   }
+  for (const dialog of [ui.travel, ui.contact, ui["forge-detail"]])
+    dialog.addEventListener("close", resumeDialog, { signal });
+  phone.addEventListener(
+    "change",
+    () => {
+      mobile = !internal && phone.matches;
+      ui.workspace.toggleAttribute("data-phone", mobile);
+      if (!mobile) pausedForDialog = false;
+      update(clock.snapshot());
+    },
+    { signal },
+  );
 
   function act(
     type: ClockAction,
     value?: string | number | boolean,
     now = performance.now(),
   ) {
+    // «Viajar» cierra el diálogo y navega antes del evento close.
+    if (pausedForDialog) {
+      clock.resumeAt(now);
+      if (!sceneDialogOpen()) pausedForDialog = false;
+    }
     const state = clock.dispatch(type, now, value);
     update(state);
     // Los controles de revisión y de recorrido pueden quedar debajo del visor.

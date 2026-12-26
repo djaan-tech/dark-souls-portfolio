@@ -185,7 +185,19 @@ function drawThread(ctx, a, b, t, palette) {
   ink(ctx, "#fff0c1");
 }
 
-function drawLight(ctx, node, seconds, sparkTime, palette, fire, reduced) {
+// En el móvil, los halos en reposo repiten la misma geometría local.
+// El lienzo sigue aplicando la escala, el color y la opacidad de cada vela.
+const halos = new WeakMap();
+function halo(path, seed, intensity, count) {
+  for (let i = 0; i < count; i++) {
+    const key = seed * 301 + i;
+    const a = random(key) * TAU;
+    const r = Math.sqrt(random(key + .3));
+    dot(path, Math.cos(a) * r * 63, Math.sin(a) * r * 43 - 8, (1.55 - r) * (1 + intensity * .32));
+  }
+}
+
+function drawLight(ctx, node, seconds, sparkTime, palette, fire, reduced, particles) {
   const { x, y, baseY = y, seed, intensity, record } = node;
   const [low, color, hot] = tones[record.categoria];
   const size = .82 + baseY / H * .38;
@@ -201,13 +213,21 @@ function drawLight(ctx, node, seconds, sparkTime, palette, fire, reduced) {
     softLight(ctx, 0, 19, 85, 15, color, glow * .7);
   }
   // Motas de luz alrededor de la llama.
-  for (let i = 0; i < 265; i++) {
-    const key = seed * 301 + i;
-    const a = random(key) * TAU;
-    const r = Math.sqrt(random(key + .3));
-    dot(ctx, Math.cos(a) * r * 63, Math.sin(a) * r * 43 - 8, (1.55 - r) * (1 + intensity * .32));
+  const count = particles < 1 ? 199 : 265;
+  if (particles < 1 && (intensity === 0 || intensity === 1)) {
+    if (!halos.has(node)) halos.set(node, []);
+    const paths = halos.get(node);
+    if (!paths[intensity]) {
+      paths[intensity] = new Path2D();
+      halo(paths[intensity], seed, intensity, count);
+    }
+    ctx.fillStyle = color;
+    ctx.globalAlpha = .53 + intensity * .27;
+    ctx.fill(paths[intensity]);
+  } else {
+    halo(ctx, seed, intensity, count);
+    ink(ctx, color, .53 + intensity * .27);
   }
-  ink(ctx, color, .53 + intensity * .27);
   ring(ctx, 0, 9, 33, 12, 1.25, 4.5);
   ring(ctx, 0, 12, 29, 10, 1.3, 4.5, 0, Math.PI);
   ink(ctx, palette.base);
@@ -245,7 +265,7 @@ function drawLight(ctx, node, seconds, sparkTime, palette, fire, reduced) {
     for (let j = 0; j < 3; j++) dot(ctx, cx, base - j * 3, 1.9);
     ink(ctx, hot);
   }
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < Math.round(14 * particles); i++) {
     const age = (sparkTime * (.78 + .41 * random(i)) + i / 14 + seed * .17) % 1;
     const dx = (random(i + seed * 23) - .5) * 38 + 6 * Math.sin(seed + i + age * 5);
     if (reduced || palette === review) dot(ctx, dx, -13 - age * (42 + intensity * 12), 1.8 * (1 - age * .8));
@@ -281,7 +301,7 @@ function drawNativeLayer(ctx, paint, { x, y }, margin = 0) {
 
 const origin = { x: 0, y: 0 };
 
-export function drawLights(ctx, nodes, connections, seconds, sparkPeriod, lit, reveal, fire, pose, flow, reduced = false) {
+export function drawLights(ctx, nodes, connections, seconds, sparkPeriod, lit, reveal, fire, pose, flow, reduced = false, particles = 1) {
   const palette = lit ? sanctuary : review;
   const sparkTime = seconds / sparkPeriod;
   const pavingOffset = pose?.columns ?? origin;
@@ -301,7 +321,7 @@ export function drawLights(ctx, nodes, connections, seconds, sparkPeriod, lit, r
     if (a && b) drawThread(ctx, a, b, sparkTime, palette);
   }
   for (const node of nodes.values()) {
-    drawLight(ctx, node, seconds, sparkTime, palette, fire, reduced);
+    drawLight(ctx, node, seconds, sparkTime, palette, fire, reduced, particles);
     if (lit) {
       const { x, y, seed, record, intensity } = node;
       const flicker = .57 + .09 * Math.sin(seconds * 4.2 + seed * 3) + .25 * intensity;
@@ -310,7 +330,7 @@ export function drawLights(ctx, nodes, connections, seconds, sparkPeriod, lit, r
     }
   }
   ctx.restore();
-  if (flow) applyDotFlow(ctx, flow);
+  if (flow) applyDotFlow(ctx, flow, particles < 1);
   else if (lit) revealLighting(ctx, reveal);
   fire?.draw(ctx);
 }

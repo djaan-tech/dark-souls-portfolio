@@ -104,8 +104,16 @@ export function createShrineView({ layer, info, canvas, hitos, onReturn }) {
     button.setAttribute("aria-label", `${record.titulo}, ${record.periodo}, ${record.categoria}`);
     button.setAttribute("aria-controls", curtain.id);
     button.setAttribute("aria-expanded", "false");
-    button.addEventListener("pointerenter", () => { hovered = record.id; showInfo(); });
-    button.addEventListener("pointerleave", () => { hovered = null; showInfo(); });
+    button.addEventListener("pointerenter", event => {
+      if (event.pointerType === "touch" && stage.closest("[data-phone]")) return;
+      hovered = record.id;
+      showInfo();
+    });
+    button.addEventListener("pointerleave", event => {
+      if (event.pointerType === "touch" && stage.closest("[data-phone]")) return;
+      hovered = null;
+      showInfo();
+    });
     button.addEventListener("focus", () => {
       hovered = null;
       focused = record.id;
@@ -115,6 +123,8 @@ export function createShrineView({ layer, info, canvas, hitos, onReturn }) {
     button.addEventListener("click", () => {
       // Enter or Space takes precedence over a pointer resting on another light.
       hovered = null;
+      // Algunos navegadores táctiles conservan el foco de la vela anterior.
+      if (focused !== record.id && stage.closest("[data-phone]")) focused = null;
       if (selected === record.id) {
         selected = null;
       } else {
@@ -149,7 +159,7 @@ export function createShrineView({ layer, info, canvas, hitos, onReturn }) {
       y: Math.round(offset.y * image.height / H) * H / image.height,
     };
   }
-  function render(progress, elapsedMs, timings, reducedMotion, monochrome, color, contact, pose, flow) {
+  function render(progress, elapsedMs, timings, reducedMotion, monochrome, color, contact, pose, flow, particles = 1) {
     const move = smooth(clamp(progress));
     const [start, dark, reveal, end] = timings.blackoutProgress;
     const settle = 1 - smooth(clamp((progress - reveal) / (1 - reveal)));
@@ -204,7 +214,7 @@ export function createShrineView({ layer, info, canvas, hitos, onReturn }) {
       ? { columns: snapLayer(pose.columns), ground: snapLayer(pose.ground) }
       : null;
     moveLights(mapPose?.ground.x ?? 0, mapPose?.ground.y ?? 0);
-    drawLights(ctx, nodes, connections, elapsedMs / 1000, timings.sparks, monochrome, color, contact, mapPose, flow, reducedMotion);
+    drawLights(ctx, nodes, connections, elapsedMs / 1000, timings.sparks, monochrome, color, contact, mapPose, flow, reducedMotion, particles);
   }
   function reset() {
     embers.hidden = true;
@@ -225,5 +235,6 @@ export function createShrineView({ layer, info, canvas, hitos, onReturn }) {
     for (const node of nodes.values()) node.intensity = 0;
     showInfo();
   }
-  return { render, reset };
+  const animating = () => Boolean(detail && (!selected || opening < 1));
+  return { render, reset, animating };
 }

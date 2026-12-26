@@ -6,7 +6,7 @@ import { revealLighting } from "./hearth-reveal.mjs";
 // tramas. La celda transporta su tinta gris sin volver a muestrear el dibujo.
 const buffers = new WeakMap();
 
-export function applyDotFlow(ctx, flow) {
+export function applyDotFlow(ctx, flow, mobile = false) {
   const { width, height, clientWidth } = ctx.canvas;
   const grid = pixelGrid(width, height, dotColumns(clientWidth, "santuario"));
   const { columns, rows, pitch } = grid;
@@ -18,6 +18,9 @@ export function applyDotFlow(ctx, flow) {
     cache = { size, shifts: new Int32Array(size * 2), strength: new Float32Array(size * 3) };
     buffers.set(ctx.canvas, cache);
   }
+  // La última pasada comprueba la extinción real de la estela, sin timeout.
+  // Incluso en reposo, mantener la misma composición en escala de grises.
+  if (mobile && cache.empty && !flow.hasPointer()) return revealLighting(ctx, null);
   const { shifts, strength } = cache;
   let left = columns, right = -1, top = rows, bottom = -1;
   for (let row = 0, i = 0; row < rows; row++) {
@@ -38,7 +41,8 @@ export function applyDotFlow(ctx, flow) {
       bottom = Math.max(bottom, row + Math.ceil(dy / pitch), row);
     }
   }
-  if (right < 0) return revealLighting(ctx, null);
+  cache.empty = right < 0;
+  if (cache.empty) return revealLighting(ctx, null);
 
   // Leer únicamente el área del gesto y su estela, en píxeles físicos.
   const x0 = Math.floor(grid.x - pitch / 2), y0 = Math.floor(grid.y - pitch / 2);
